@@ -1,184 +1,357 @@
-# ASTRASCHOOL V3
+# AstraSchool V3
 
-Plataforma de estudo de engenharia de software com a **LIA** — uma IA que diagnostica o
-nível do aluno, projeta o curso inteiro, escreve cada aula por completo, corrige os
-exercícios e acompanha o progresso.
+Plataforma local de estudos com a **LIA**, uma tutora de IA que diagnostica o nível do
+aluno, projeta módulos completos, escreve as aulas, corrige exercícios e acompanha o
+progresso ao longo do tempo.
 
-> Oferecimento — **Equipe Zeros / GMTT** · Fundador: **GiddyZero15 / AstraZero15**
+O projeto foi feito para rodar na máquina do próprio aluno. A interface, o servidor e os
+dados de estudo ficam localmente; as chamadas externas são principalmente para os modelos
+de IA do OpenRouter e para as cotações de mercado.
 
-`React 19` · `TypeScript` · `Vite` · `Express` · `tRPC` · `Drizzle` — **32.973 linhas** e
-**863 testes** em 71 arquivos.
+> Projeto de estudo e portfólio de **GiddyZero15**, desenvolvido como uma aplicação
+> completa — não apenas uma tela ligada a uma API de IA.
 
-![A planilha das finanças, com fórmulas recalculando e o gráfico da seleção](docs/tela-planilha.png)
+## O que a plataforma faz
 
-<sup>A coluna de valores está marcada; o gráfico embaixo veio dela. Os nomes das barras
-saíram da coluna **Descrição** — a planilha pulou a coluna "Tipo", que dizia "Fixo" em toda
-linha. A coluna **No ano** é fórmula: `=D2*12`.</sup>
+### Áreas de estudo
 
----
+A AstraSchool organiza o aprendizado em três áreas, cada uma com linguagem, regras,
+trilhas iniciais e forma de cobrança próprias:
 
-## O que há de engenharia aqui
+- **Engenharia de Software** — lógica, estruturas de dados, APIs, bancos de dados,
+  testes, arquitetura e outros temas de programação.
+- **Fortnite · UEFN** — criação de ilhas, dispositivos do editor e programação em Verse.
+- **Investimentos** — renda fixa, ações, fundos imobiliários, cripto, risco, impostos e
+  cálculos financeiros no contexto brasileiro.
 
-Quase tudo neste projeto poderia ter sido uma biblioteca de prateleira. As partes abaixo
-não foram, e cada uma tem um motivo.
+### Cursos gerados e acompanhados pela LIA
 
-### Um motor de planilha escrito do zero
+- Diagnóstico inicial de competências e perfil do aluno.
+- Criação de um módulo completo a partir de um tema.
+- Geração das aulas uma a uma, salvando o progresso conforme cada aula termina.
+- Se uma aula falhar durante a geração, ela pode ser refeita sem perder o módulo inteiro.
+- Aulas com explicações, exemplos, perguntas de verificação, quiz e exercícios.
+- Correção de exercícios pela LIA, com nota e retorno para o aluno.
+- Critério de domínio da aula baseado no desempenho, não apenas em marcar “concluída”.
+- Projeto final com entregáveis e critérios de aceitação avaliados separadamente.
 
-`client/src/lib/planilha.ts` — 910 linhas, sem dependência nenhuma.
+### Sessão de estudo e memória do aluno
 
-Tokenizador e **parser recursivo descendente** com precedência de operadores, avaliando
-fórmulas de verdade:
+- Tela **Hoje**, que monta a sessão do dia com revisão, próxima aula e conceitos fracos.
+- Revisão espaçada com cartões gerados a partir das aulas e dos erros do aluno.
+- **Cérebro da LIA**: registro de conceitos, domínio, eventos de aprendizagem e
+  lembranças sobre o aluno que podem ser usadas para personalizar as próximas aulas.
+- Perfil com XP, sequência de dias, estatísticas e radar de competências.
+- Caderno de anotações e leitor para transformar links em material de estudo.
 
-```
-=A1+B2*2          contas com precedência e parênteses
-=SOMA(A1:A10)     10 funções sobre intervalo ou lista solta
-=PRECO("PETR4")   a cotação real do mercado, viva, dentro da célula
-```
+### Laboratório de código
 
-O que o motor resolve, e por que cada um importa:
+O laboratório tem editor e exemplos para **16 linguagens**:
 
-- **Referência circular.** `=A1+A1` na própria A1 é recursão infinita — a aba congela e o
-  usuário não faz ideia do porquê. Uma pilha de visitação detecta o ciclo e devolve
-  `#CICLO`. Existe teste garantindo que o navegador não trava.
-- **Precedência.** Sem ela, `=2+3*4` daria 20. E ninguém desconfiaria olhando: o resultado
-  errado parece um resultado.
-- **Erro que contamina.** Uma célula com erro usada por outra devolve erro, não zero. Zero
-  silencioso aqui viraria "sua carteira vale R$ 0".
-- **Intervalo invertido.** `A10:A1` é aceito como `A1:A10`. Recusar seria pedantismo.
+JavaScript, TypeScript, Python, SQL, Java, C#, C++, C, Go, Rust, PHP, Ruby, Kotlin,
+Swift, Shell/Bash e Verse.
 
-A separação motor/tela é deliberada: é no motor que mora o que **erra em silêncio**, e é
-por isso que a maior parte dos testes aponta para lá.
+Quatro executam dentro do navegador:
 
-### A IA opera a planilha
-
-O aluno escreve *"organize minhas dívidas por prazo"* e a LIA devolve células — fórmulas
-inclusive. Três defeitos reais apareceram nesse caminho e viraram código:
-
-| Defeito observado | Correção |
+| Linguagem | Execução |
 |---|---|
-| O modelo gratuito devolvia JSON com chave duplicada ou prosa em volta | Reparo de JSON antes do `parse`, e o `parse` **dentro** da retentativa — a falha é intermitente |
-| O modelo escrevia `=SOMA(F:F)` numa célula da própria coluna F | `corrigirCiclos` encurta o intervalo automaticamente, em vez de confiar no prompt |
-| Nem todo modelo `:free` honra `json_schema` | O app troca para um que honra, sem o usuário saber que houve troca |
+| JavaScript | Worker isolado |
+| TypeScript | Tipos removidos e código executado no Worker |
+| Python | Python real via Pyodide/WebAssembly |
+| SQL | SQLite via sql.js/WebAssembly |
 
-O último é o mais instrutivo: o pedido estava certo e o modelo estava errado. Descobrir
-isso exigiu chamar a API de verdade e ler a resposta crua.
+As demais linguagens têm editor, exemplos e análise da LIA, com orientação para execução
+fora da plataforma. Verse, por exemplo, é corrigido pela LIA e testado no próprio UEFN.
 
-### Módulos inteiros, com falha isolada
+### Meu código
 
-`client/src/lib/courseBuilder.ts` — a LIA projeta o curso completo e **depois** redige cada
-aula, salvando conforme termina. O aluno lê a aula 1 enquanto o resto ainda está sendo
-escrito, e **uma aula que falha não derruba o curso** — ela fica marcada e pode ser refeita
-sozinha. Gerar tudo numa chamada só seria mais simples de escrever e perderia o módulo
-inteiro no primeiro timeout.
+O aluno pode enviar arquivos, uma pasta ou um repositório público do GitHub para a LIA:
 
-### A ponte Atlas → LIA
+- fazer uma visão geral do projeto;
+- explicar arquivos por partes;
+- responder perguntas sobre o código;
+- transformar o projeto em um módulo de estudo;
+- registrar erros e riscos encontrados como eventos de aprendizagem.
 
-O Atlas disseca um sistema (arquitetura, camadas, decisões, métricas) mas não escreve aula.
-A LIA escreve aula, mas partindo de uma frase solta. `atlasBridge.ts` gera um código que
-carrega o módulo do Atlas **inteiro** para dentro do pedido da LIA.
+Arquivos sensíveis são recusados pelo nome antes da leitura, incluindo arquivos de
+ambiente, chaves privadas e credenciais conhecidas.
 
-O código é autossuficiente de propósito. Guardar só um identificador seria bem menor — e
-colar o código na máquina de outra pessoa não acharia módulo nenhum.
+### Atlas e construtor de projeto
 
-### Cotação de mercado real
+- **Construir módulo (Atlas):** transforma uma intenção em uma especificação estruturada
+  de sistema e gera um código de ponte para levar esse módulo para a LIA.
+- **Construtor de projeto:** ajuda a planejar e acompanhar a construção de um projeto,
+  conectando especificação, etapas e aprendizado.
 
-`server/marketProxy.ts` busca no servidor, porque o navegador esbarra em CORS, e mantém
-cache de 30 s para não estourar o limite das APIs públicas. CoinGecko para cripto,
-Yahoo para ações — a brapi passou a exigir token.
+### Agenda, finanças e mercado
 
-Detalhe que só aparece testando contra a API real: papel brasileiro precisa do sufixo
-`.SA`, papel estrangeiro **não pode** tê-lo. `AAPL` responde 200; `AAPL.SA` responde 404.
+- Agenda de estudos e compromissos.
+- Controle financeiro com vencimentos.
+- Planilha própria com fórmulas, gráficos e integração com cotações.
+- Área de mercado com preços de criptomoedas e ações, histórico, carteira e indicadores.
 
-![Cotações reais de ações da B3 e de criptomoedas, com variação e minigráfico de 90 dias](docs/tela-mercado.png)
+![Planilha financeira da AstraSchool, com fórmulas e gráfico](docs/tela-planilha.png)
 
-<sup>Preços buscados na hora da captura. O minigráfico à direita é o histórico de 90 dias de
-cada ativo.</sup>
+![Tela de mercado com cotações e gráficos de histórico](docs/tela-mercado.png)
 
-### Código executando dentro do navegador
+## Destaques de engenharia
 
-| Linguagem | Como roda |
-|---|---|
-| JavaScript | Worker isolado, limite de 10 s |
-| TypeScript | O compilador oficial remove os tipos e o resultado roda no Worker — igual ao `tsx` |
-| Python | Python real via Pyodide (≈10 MB na primeira execução) |
-| SQL | SQLite em WebAssembly, banco novo a cada execução |
+### Motor de planilha escrito do zero
 
-As outras 12 linguagens (Verse entre elas) abrem editor, exemplo e análise da LIA, e dizem como rodar fora.
-Elas não executam aqui — isso exigiria compilador instalado, e a plataforma foi feita para
-funcionar em computador sem nada instalado.
+`client/src/lib/planilha.ts` implementa um motor de planilha sem depender de uma
+biblioteca pronta. Ele inclui tokenizador, parser recursivo descendente, precedência de
+operadores, intervalos, propagação de erros e detecção de referência circular.
 
-### Os testes cobrem o que falha calado
+Funções disponíveis:
 
-**863 testes.** Não testam se o botão renderiza; testam ciclo de referência,
-precedência de operador, divisão por zero, JSON quebrado de modelo gratuito, escala de
-gráfico e endereço de célula fora da grade.
-
----
-
-## Como abrir
-
-Dois cliques em **`ABRIR-ASTRASCHOOL.bat`**. O navegador abre sozinho.
-
-**Num computador novo, sem nada instalado, o atalho se vira sozinho.** Se não encontrar o
-Node.js, ele baixa uma cópia portátil (≈36 MB) para a pasta `runtime/` do próprio projeto e
-usa só ela. Depois baixa as dependências. Da segunda abertura em diante abre direto.
-
-O que ele **não** faz: não roda instalador, não pede senha de administrador, não altera o
-PATH do Windows e não mexe em nada fora desta pasta. Apagar a pasta remove tudo junto.
-
-> A pasta `runtime/` fica com cerca de 137 MB. O atalho **não apaga arquivo nenhum**, por
-> decisão de segurança — ele vai para o computador de outras pessoas. Para recuperar o
-> espaço, apague `runtime/node.zip` à mão; o aplicativo continua funcionando.
-
-Só é preciso **Windows 10 ou 11** (que já trazem `curl` e `tar`) e **internet na primeira
-abertura**.
-
-A aplicação usa a porta **3020**; se estiver ocupada, sobe na próxima livre, anuncia em
-`.astraschool-port` e o atalho abre esse endereço.
-
-## Áreas
-
-| Área | O que faz |
-|---|---|
-| **Meu perfil** | Diagnóstico de 14 competências, radar, XP, sequência de dias e estatísticas |
-| **Meus módulos** | A LIA projeta o curso inteiro e escreve cada aula por completo |
-| **Agenda** | Grade semanal de estudo e controle financeiro com vencimentos e planilha |
-| **ALB5 · Mercado** | Cotações de cripto e da B3 em tempo real, carteira e indicadores medidos |
-| **Construir módulo** | Atlas: intenção → especificação estruturada → código para a LIA |
-| **Caderno** | Anotações + leitor que transforma qualquer link em material de estudo |
-| **Laboratório** | Editor com 16 linguagens; JS, TS, Python e SQL executam no navegador |
-
-## Configuração
-
-As chaves da IA ficam **apenas no servidor** — o navegador nunca as recebe. Copie
-`.env.example` para `.env.local` e preencha:
-
-```
-OPENROUTER_API_KEY=
-OPENROUTER_API_KEY_2=
+```text
+SOMA  MEDIA  MIN  MAX  CONT  ARRED  ABS  SE  SOMASE  CONTSE  PRECO
 ```
 
-A segunda entra automaticamente quando a primeira é recusada. Dentro do app, em
-**Motor da LIA**, escolhe-se o modelo — sem digitar chave nenhuma. No **Automático** (o
-padrão), cada tarefa vai para o motor que se saiu melhor nela, e quando um motor cai ou
-congestiona outro assume sozinho. O catálogo fica em `shared/liaMotores.ts`.
+Exemplos:
 
-> **Limite diário.** Os modelos `:free` do OpenRouter têm cota de **50 requisições por dia
-> por conta** — não por chave. Duas chaves da mesma conta dividem a mesma cota, então a
-> segunda protege contra chave revogada, não contra o limite. Criar um módulo gasta 2 ou
-> mais requisições.
-
-## Desenvolvimento
-
-```bash
-pnpm install
-pnpm dev      # servidor de desenvolvimento
-pnpm check    # checagem de tipos
-pnpm test     # testes
-pnpm build    # build de produção
+```text
+=A1+B2*2
+=SOMA(A1:A10)
+=PRECO("PETR4")
 ```
+
+A função `PRECO` usa as cotações carregadas pela aplicação, permitindo montar uma
+planilha de carteira com valores atualizados.
+
+### IA com troca de motores e reparo de respostas
+
+As chaves do OpenRouter ficam somente no servidor. O proxy da LIA:
+
+- escolhe modelos conforme a tarefa;
+- tenta motores e chaves alternativas quando uma chamada falha;
+- diferencia falha de modelo, falha de chave e limite de cota;
+- repara respostas JSON quebradas ou acompanhadas de texto antes da validação;
+- consulta um catálogo vivo de modelos gratuitos e sua disponibilidade.
+
+O catálogo e as regras de escolha ficam em `shared/liaMotores.ts`, compartilhados entre
+cliente e servidor.
+
+### Persistência local com cofre
+
+As telas usam `localStorage`, mas uma camada chamada **cofre** espelha os dados do aluno
+em arquivos locais dentro de `dados/`. Isso permite recuperar cursos e progresso mesmo se
+o navegador for limpo ou se a aplicação abrir em outra porta.
+
+O servidor também mantém cópias de segurança e recusa gravações antigas que poderiam
+sobrescrever dados mais novos.
+
+A pasta `dados/` contém informações pessoais de estudo e **não é versionada**.
+
+### Servidor local protegido
+
+O servidor escuta em `127.0.0.1`. Uma camada de proteção recusa pedidos com origem ou
+host incompatíveis com a própria aplicação, reduzindo o risco de outro site aberto no
+navegador tentar acessar as rotas locais de IA, arquivos e laboratório.
+
+### Testes
+
+O repositório tem **71 arquivos de teste** e mais de **860 casos** escritos com Vitest e
+Testing Library.
+
+Os testes se concentram principalmente nas partes que podem falhar silenciosamente:
+motor de planilha, geração de cursos, prática e revisão, persistência, proxies, mercado,
+laboratório, Atlas, construtor de projeto e regras compartilhadas.
 
 ## Stack
 
-React 19 + Vite + Express + tRPC + Drizzle (banco opcional). Os dados de estudo ficam no
-navegador; nada sai da máquina além das chamadas à IA e às cotações de mercado.
+| Parte | Tecnologias |
+|---|---|
+| Interface | React 19, TypeScript, Vite, Tailwind CSS, Radix UI, Lucide |
+| Estado e dados no cliente | React Query, tRPC Client, Zod, SuperJSON |
+| Servidor | Node.js, Express, tRPC |
+| IA | OpenRouter, com proxy e seleção de modelos no servidor |
+| Banco opcional | MySQL com Drizzle ORM |
+| Código no navegador | Web Workers, Pyodide e sql.js |
+| Gráficos e conteúdo | Recharts, Mermaid e Streamdown |
+| Testes | Vitest, Testing Library e jsdom |
+| Gerenciador de pacotes | pnpm |
+
+## Arquitetura
+
+```text
+client/
+  src/
+    components/   Telas e componentes da interface
+    lib/          Regras de estudo, cursos, planilha, laboratório e persistência
+    contexts/     Contextos do React
+    hooks/        Hooks reutilizáveis
+    pages/        Páginas auxiliares
+
+server/
+  _core/          Entrada do servidor, Vite, OAuth, tRPC e infraestrutura
+  liaProxy.ts     Proxy e resiliência das chamadas de IA
+  marketProxy.ts  Cotações de mercado
+  atlasEngine.ts  Motor do Atlas
+  projectEngine.ts
+  readerProxy.ts  Leitura de links
+  cofreStore.ts   Persistência local dos dados do aluno
+  cerebroStore.ts Persistência do Cérebro da LIA
+  codigoFontes.ts Leitura segura de projetos enviados pelo aluno
+
+shared/
+  liaMotores.ts   Catálogo e regras dos motores de IA
+  atlasSpec.ts    Especificações do Atlas
+  projectSpec.ts  Especificações de projeto
+  jsonRepair.ts   Reparo de JSON retornado pelos modelos
+  types.ts        Tipos compartilhados
+
+drizzle/
+  schema.ts       Schema opcional do MySQL
+  migrations/     Migrações do banco
+
+docs/
+  tela-mercado.png
+  tela-planilha.png
+```
+
+A maior parte da lógica do produto fica fora das pastas `_core`, que concentram a
+infraestrutura herdada da estrutura inicial do projeto.
+
+## Como rodar localmente
+
+### Pré-requisitos
+
+- Node.js compatível com as dependências do projeto
+- pnpm
+- Uma chave do [OpenRouter](https://openrouter.ai/keys) para usar os recursos da LIA
+
+No Windows, também existe o arquivo `ABRIR-ASTRASCHOOL.bat`, feito para abrir a
+aplicação com dois cliques e preparar o ambiente local quando necessário.
+
+### Instalação
+
+```bash
+git clone https://github.com/GiddyZero15/astraschool-v3.git
+cd astraschool-v3
+pnpm install
+```
+
+### Configuração
+
+Copie o arquivo de exemplo:
+
+```bash
+cp .env.example .env.local
+```
+
+No Windows PowerShell:
+
+```powershell
+Copy-Item .env.example .env.local
+```
+
+Depois preencha pelo menos:
+
+```dotenv
+OPENROUTER_API_KEY=
+```
+
+A segunda chave é opcional:
+
+```dotenv
+OPENROUTER_API_KEY_2=
+```
+
+Nunca envie o `.env.local` para o GitHub. Ele já está coberto pelo `.gitignore`.
+
+### Desenvolvimento
+
+```bash
+pnpm dev
+```
+
+Por padrão, o servidor procura uma porta livre a partir de `3000` e escuta somente em
+`127.0.0.1`. Para escolher outra porta:
+
+```bash
+PORT=3020 pnpm dev
+```
+
+Para testar com uma pasta de dados separada:
+
+```bash
+pnpm dev:teste
+```
+
+Esse script usa a porta `3040` e a pasta `dados-de-teste`.
+
+### Verificações e testes
+
+```bash
+pnpm check
+pnpm test
+```
+
+### Build de produção
+
+```bash
+pnpm build
+pnpm start
+```
+
+O build gera a interface e o servidor em `dist/`. O comando `pnpm start` executa o
+servidor compilado em modo de produção.
+
+## Variáveis de ambiente
+
+As variáveis documentadas estão em [`.env.example`](.env.example):
+
+| Variável | Uso |
+|---|---|
+| `OPENROUTER_API_KEY` | Chave principal da IA, usada somente no servidor |
+| `OPENROUTER_API_KEY_2` | Chave alternativa opcional |
+| `DATABASE_URL` | Conexão opcional com MySQL |
+| `PORT` | Porta preferida do servidor |
+| `JWT_SECRET` | Segredo usado pela infraestrutura de autenticação |
+| `BUILT_IN_FORGE_API_URL` | URL opcional da integração Forge |
+| `BUILT_IN_FORGE_API_KEY` | Chave opcional da integração Forge |
+| `OAUTH_SERVER_URL` | Servidor OAuth opcional |
+| `OWNER_OPEN_ID` | Identificador opcional do proprietário |
+| `VITE_APP_ID` | Identificador público opcional da aplicação |
+| `VITE_OAUTH_PORTAL_URL` | Portal OAuth opcional |
+| `ASTRASCHOOL_DADOS` | Pasta local de dados do aluno |
+| `ASTRASCHOOL_WORKSPACE` | Pasta local de workspace |
+
+Somente a chave do OpenRouter é necessária para os recursos principais da LIA. As demais
+variáveis são opcionais ou pertencem às integrações de infraestrutura.
+
+## Banco de dados
+
+O banco MySQL é **opcional**. Sem `DATABASE_URL`, a plataforma funciona com os dados de
+estudo persistidos localmente pelo navegador e pelo cofre.
+
+Quando um banco for configurado, o schema atual fica em `drizzle/schema.ts` e as
+migrações podem ser geradas e aplicadas com:
+
+```bash
+pnpm db:push
+```
+
+O schema versionado atualmente contém a tabela de usuários usada pela infraestrutura de
+autenticação. Os cursos, o progresso e os demais dados de estudo não dependem desse banco.
+
+## Estado do projeto e limitações
+
+- É uma aplicação local de estudo e portfólio, não um serviço público multiusuário.
+- Os recursos da LIA dependem da disponibilidade e dos limites dos modelos do
+  OpenRouter. Modelos gratuitos podem sair do catálogo, ficar congestionados ou atingir
+  a cota diária da conta.
+- As cotações dependem de APIs externas e podem atrasar ou ficar indisponíveis.
+- Python via Pyodide pode demorar na primeira execução porque o ambiente precisa ser
+  carregado no navegador.
+- Java, C#, C++, C, Go, Rust, PHP, Ruby, Kotlin, Swift, Shell/Bash e Verse não executam
+  dentro da AstraSchool.
+- O banco MySQL e parte da infraestrutura OAuth são opcionais e não são o centro do
+  produto atual.
+- Os dados locais ficam na máquina do aluno; fazer backup da pasta `dados/` continua
+  sendo responsabilidade de quem usa.
+
+## Licença
+
+O `package.json` declara a licença **MIT**.
