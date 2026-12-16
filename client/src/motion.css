@@ -1,0 +1,143 @@
+/* ===== Movimento: presente onde ajuda, ausente onde atrapalha ===== */
+
+@keyframes astra-rise {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes astra-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes astra-slide-right {
+  from { opacity: 0; transform: translateX(-8px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes astra-pop {
+  0% { opacity: 0; transform: scale(0.96); }
+  60% { transform: scale(1.01); }
+  100% { opacity: 1; transform: scale(1); }
+}
+@keyframes astra-shimmer {
+  0% { background-position: -220% 0; }
+  100% { background-position: 220% 0; }
+}
+
+/* A troca de área entra de baixo, curta o bastante para não atrasar ninguém. */
+.nova-view,
+.course-studio,
+.diagnostic {
+  animation: astra-rise 0.26s ease-out both;
+}
+
+/* Blocos internos entram em cascata leve. */
+.stats-card,
+.course-item,
+.today-block,
+.resources-group,
+.module-row {
+  animation: astra-rise 0.3s ease-out both;
+}
+.stats-card:nth-child(2) { animation-delay: 0.04s; }
+.stats-card:nth-child(3) { animation-delay: 0.08s; }
+.stats-card:nth-child(4) { animation-delay: 0.12s; }
+.today-block:nth-child(2) { animation-delay: 0.05s; }
+.today-block:nth-child(3) { animation-delay: 0.1s; }
+.today-block:nth-child(4) { animation-delay: 0.15s; }
+
+/* Resposta da LIA e avaliações aparecem com destaque. */
+.practice-turn,
+.lab-review,
+.linkstudy-result,
+.practice-eval,
+.lab-issue {
+  animation: astra-pop 0.28s ease-out both;
+}
+
+.working-badge,
+.eval-card,
+.think-banner,
+.lesson-banner {
+  animation: astra-slide-right 0.3s ease-out both;
+}
+
+.lia-config-backdrop { animation: astra-fade 0.18s ease-out both; }
+.lia-config { animation: astra-pop 0.24s ease-out both; }
+
+/* Barras crescem em vez de aparecer prontas. */
+.stats-bar-track > i,
+.stats-xp > i,
+.course-bar > i {
+  transition: width 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.stats-column-track > i {
+  transition: height 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Enquanto a LIA escreve, um brilho percorre o bloco. */
+.course-progress {
+  background-image: linear-gradient(100deg, transparent 30%, rgba(124, 140, 255, 0.16) 50%, transparent 70%);
+  background-size: 220% 100%;
+  animation: astra-shimmer 1.9s linear infinite;
+}
+
+/* Botões e cartões reagem ao toque. */
+.course-build,
+.studio-primary,
+.practice-send,
+.linkstudy-form button,
+.lia-config-save {
+  transition: transform 0.14s ease, box-shadow 0.2s ease, filter 0.2s ease;
+}
+.course-build:hover:not(:disabled),
+.studio-primary:hover:not(:disabled),
+.practice-send:hover:not(:disabled),
+.linkstudy-form button:hover:not(:disabled),
+.lia-config-save:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.06);
+  box-shadow: 0 10px 26px -12px rgba(145, 132, 217, 0.7);
+}
+.course-build:active:not(:disabled),
+.studio-primary:active:not(:disabled),
+.practice-send:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.course-item,
+.stats-card,
+.model-card,
+.tool-chip,
+.practice-tool,
+.opt-chip,
+.resources-links a {
+  transition: transform 0.16s ease, border-color 0.18s ease, background 0.18s ease;
+}
+.course-item:hover,
+.model-card:hover,
+.resources-links a:hover {
+  transform: translateY(-2px);
+}
+
+.appnav-link,
+.nova-shell nav button {
+  transition: color 0.16s ease, background 0.16s ease;
+}
+
+/* Foco visível para quem navega pelo teclado. */
+:where(button, a, input, textarea, select):focus-visible {
+  outline: 2px solid #9184d9;
+  outline-offset: 2px;
+  border-radius: 8px;
+}
+
+/* Quem pediu menos movimento recebe menos movimento. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}

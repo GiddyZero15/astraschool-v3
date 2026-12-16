@@ -1,0 +1,234 @@
+/* ===== Painel de prática dentro da aula ===== */
+
+.course-done {
+  margin-top: 18px;
+  background: rgba(91, 229, 154, 0.12);
+  border: 1px solid rgba(91, 229, 154, 0.5);
+  border-radius: 10px;
+  padding: 10px 16px;
+  color: inherit;
+  cursor: pointer;
+  font-size: 0.88rem;
+}
+.course-done:hover {
+  border-color: #7ee1a8;
+}
+
+.practice {
+  margin-top: 22px;
+  padding-top: 20px;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+}
+.practice-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.practice-head > b {
+  font-size: 0.98rem;
+}
+.practice-think {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 99px;
+  padding: 7px 14px;
+  color: inherit;
+  cursor: pointer;
+  font-size: 0.82rem;
+}
+.practice-think:hover {
+  border-color: #9184d9;
+}
+.practice-think.on {
+  background: rgba(124, 140, 255, 0.16);
+  border-color: #9184d9;
+  color: #c9d0ff;
+}
+.practice-note {
+  margin: 10px 0 0;
+  padding: 9px 13px;
+  border-left: 3px solid #5d5294;
+  background: rgba(124, 140, 255, 0.08);
+  border-radius: 0 8px 8px 0;
+  font-size: 0.85rem;
+}
+
+.practice-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+}
+.practice-tool {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 99px;
+  padding: 8px 14px;
+  color: inherit;
+  cursor: pointer;
+  font-size: 0.83rem;
+}
+.practice-tool:hover:not(:disabled) {
+  border-color: #9184d9;
+}
+.practice-tool.active {
+  border-color: #9184d9;
+  background: rgba(145, 132, 217, 0.12);
+}
+.practice-tool:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.practice-badge {
+  font-style: normal;
+  font-size: 0.62rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  background: rgba(247, 183, 51, 0.18);
+  border: 1px solid rgba(247, 183, 51, 0.5);
+  color: #e0a56e;
+  border-radius: 99px;
+  padding: 1px 7px;
+}
+
+.practice-thread {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 16px;
+}
+.practice-turn {
+  padding: 12px 14px;
+  border-radius: 12px;
+  font-size: 0.92rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.practice-turn.user {
+  background: rgba(145, 132, 217, 0.12);
+  border: 1px solid rgba(145, 132, 217, 0.32);
+  align-self: flex-end;
+  max-width: 85%;
+  white-space: pre-wrap;
+}
+.practice-turn.assistant {
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+.practice-typing {
+  opacity: 0.6;
+  font-size: 0.85rem;
+}
+
+.practice-eval {
+  margin-top: 16px;
+  padding: 15px 17px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.03);
+  border-left-width: 3px;
+}
+.practice-eval.verdict-aprovado { border-left-color: #7ee1a8; }
+.practice-eval.verdict-parcial { border-left-color: #e0a56e; }
+.practice-eval.verdict-revisar { border-left-color: #ff6b6b; }
+.practice-eval-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.practice-eval-head b {
+  font-size: 1.3rem;
+  font-variant-numeric: tabular-nums;
+}
+.practice-eval-head span {
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  opacity: 0.75;
+}
+.practice-eval p {
+  margin: 10px 0;
+  font-size: 0.92rem;
+}
+.practice-eval > div > b {
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  opacity: 0.65;
+}
+.practice-eval ul {
+  margin: 5px 0 10px;
+  padding-left: 18px;
+  font-size: 0.87rem;
+  opacity: 0.85;
+}
+.practice-eval small {
+  display: block;
+  margin-top: 6px;
+  font-size: 0.76rem;
+  opacity: 0.6;
+}
+
+.practice-compose {
+  margin-top: 16px;
+}
+.practice-compose textarea {
+  width: 100%;
+  box-sizing: border-box;
+  resize: vertical;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 12px;
+  padding: 12px 14px;
+  color: inherit;
+  font: inherit;
+  font-size: 0.92rem;
+  outline: none;
+}
+.practice-compose textarea:focus {
+  border-color: rgba(145, 132, 217, 0.7);
+}
+.practice-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+  flex-wrap: wrap;
+}
+.practice-actions button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 10px;
+  padding: 9px 15px;
+  color: inherit;
+  cursor: pointer;
+  font-size: 0.84rem;
+}
+.practice-actions button:hover:not(:disabled) {
+  border-color: #9184d9;
+}
+.practice-actions button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.practice-send {
+  margin-left: auto;
+  background: linear-gradient(135deg, #9184d9, #5d5294) !important;
+  border-color: transparent !important;
+  color: #071016 !important;
+  font-weight: 600;
+}
+.practice-finish {
+  border-color: rgba(247, 183, 51, 0.6) !important;
+  color: #e0a56e !important;
+}

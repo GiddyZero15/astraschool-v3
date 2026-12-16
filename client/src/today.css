@@ -1,0 +1,136 @@
+/* ===== Plano diário e ponte entre linguagens ===== */
+
+.today,
+.lang-switch {
+  margin-top: 22px;
+  padding: 18px 20px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 14px;
+}
+.today-head {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.today-head b {
+  font-size: 0.98rem;
+}
+.today-head span {
+  margin-left: auto;
+  font-size: 0.76rem;
+  opacity: 0.6;
+  font-variant-numeric: tabular-nums;
+}
+.today-goal {
+  margin: 10px 0 14px;
+  font-size: 0.92rem;
+  color: #9184d9;
+}
+.today-empty {
+  margin: 10px 0 0;
+  font-size: 0.87rem;
+  opacity: 0.7;
+}
+.today-blocks {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  counter-reset: today;
+}
+.today-block {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 11px 13px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-left-width: 3px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.02);
+}
+.today-block.kind-revisao { border-left-color: #e0a56e; }
+.today-block.kind-aula { border-left-color: #9184d9; }
+.today-block.kind-pratica { border-left-color: #9184d9; }
+.today-block.kind-avaliacao { border-left-color: #7ee1a8; }
+.today-kind {
+  font-size: 0.64rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  opacity: 0.7;
+  padding-top: 3px;
+  white-space: nowrap;
+  min-width: 74px;
+}
+.today-block > div {
+  flex: 1;
+  min-width: 0;
+}
+.today-block b {
+  display: block;
+  font-size: 0.9rem;
+}
+.today-block small {
+  display: block;
+  font-size: 0.8rem;
+  opacity: 0.65;
+  margin-top: 2px;
+}
+.today-mastery {
+  display: inline-block;
+  margin-top: 5px;
+  font-style: normal;
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: #7ee1a8;
+}
+.today-min {
+  font-size: 0.76rem;
+  opacity: 0.6;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.bridge {
+  margin-top: 14px;
+  padding: 14px 16px;
+  border: 1px solid rgba(124, 140, 255, 0.4);
+  border-radius: 12px;
+  background: rgba(124, 140, 255, 0.07);
+}
+.bridge > b {
+  font-size: 0.86rem;
+  color: #c9d0ff;
+}
+.bridge > p {
+  margin: 7px 0 10px;
+  font-size: 0.88rem;
+  opacity: 0.85;
+}
+.bridge ul {
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 0.87rem;
+}
+.bridge code {
+  display: block;
+  margin-top: 5px;
+  font-family: ui-monospace, "JetBrains Mono", Consolas, monospace;
+  font-size: 0.8rem;
+  background: rgba(0, 0, 0, 0.28);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 6px;
+  padding: 6px 9px;
+  overflow-x: auto;
+}
+.bridge-new {
+  margin: 12px 0 0;
+  font-size: 0.82rem;
+  color: #e0a56e;
+}

@@ -1,0 +1,352 @@
+/* ===== Painel de configuração da LIA (modelo, chaves, roteamento) ===== */
+
+.lia-config-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(3, 6, 12, 0.72);
+  backdrop-filter: blur(6px);
+  overflow-y: auto;
+}
+.lia-config {
+  width: min(680px, 100%);
+  background: #12161f;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 16px;
+  padding: 22px 24px;
+  box-shadow: 0 30px 90px -30px rgba(0, 0, 0, 0.8);
+  color: #e9edf3;
+}
+.lia-config header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+}
+.lia-config header span {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 0.66rem;
+  letter-spacing: 0.14em;
+  color: #9184d9;
+}
+.lia-config header h3 {
+  margin: 6px 0 0;
+  font-size: 1.2rem;
+}
+.lia-config header button {
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 9px;
+  padding: 6px;
+  color: inherit;
+  cursor: pointer;
+  line-height: 0;
+}
+.lia-config header button:hover {
+  border-color: #ff6b6b;
+  color: #ff6b6b;
+}
+.lia-config > p {
+  margin: 12px 0 0;
+  font-size: 0.86rem;
+  opacity: 0.7;
+}
+
+/* motores disponíveis */
+.engine-list {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 16px;
+  max-height: 320px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+@media (max-width: 620px) {
+  .engine-list { grid-template-columns: 1fr; }
+}
+.engine {
+  text-align: left;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 12px;
+  padding: 13px 14px;
+  color: inherit;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s, transform 0.15s;
+}
+.engine:hover { border-color: rgba(145, 132, 217, 0.6); transform: translateY(-1px); }
+.engine.active { border-color: #9184d9; background: rgba(145, 132, 217, 0.1); }
+.engine-top { display: flex; align-items: center; gap: 8px; }
+.engine-top b { font-size: 0.94rem; }
+.engine-badge {
+  font-style: normal;
+  font-size: 0.6rem;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  border-radius: 99px;
+  padding: 2px 8px;
+  border: 1px solid currentColor;
+}
+.b-rápido { color: #7ee1a8; }
+.b-profundo { color: #9184d9; }
+.b-código { color: #e0a56e; }
+.b-estruturado { color: #6ec3e0; }
+.b-recomendado { color: #f0d27a; }
+.engine-check { margin-left: auto; color: #9184d9; line-height: 0; }
+.engine p { margin: 7px 0 0; font-size: 0.82rem; opacity: 0.72; line-height: 1.5; }
+.engine code { display: block; margin-top: 8px; font-size: 0.68rem; opacity: 0.45; word-break: break-all; }
+.lia-roles select {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 9px;
+  padding: 9px 11px;
+  color: inherit;
+  font: inherit;
+  font-size: 0.84rem;
+  outline: none;
+}
+.lia-roles select:focus { border-color: rgba(145, 132, 217, 0.7); }
+.auto-route > span { display: inline-flex; align-items: center; gap: 7px; }
+
+.lia-config-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  margin-top: 18px;
+}
+.lia-config-grid .span-two {
+  grid-column: 1 / -1;
+}
+@media (max-width: 620px) {
+  .lia-config-grid {
+    grid-template-columns: 1fr;
+  }
+}
+.lia-config label {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.lia-config label > span {
+  font-size: 0.8rem;
+  opacity: 0.75;
+}
+.lia-config input[type="text"],
+.lia-config input[type="password"],
+.lia-config input:not([type]) {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 10px;
+  padding: 11px 13px;
+  color: inherit;
+  font: inherit;
+  font-size: 0.9rem;
+  outline: none;
+}
+.lia-config input:focus {
+  border-color: rgba(145, 132, 217, 0.7);
+}
+.model-loading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.85rem;
+  opacity: 0.7;
+  padding: 10px 0;
+}
+.auto-route {
+  flex-direction: row !important;
+  align-items: center;
+  gap: 10px !important;
+  padding: 10px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.03);
+  cursor: pointer;
+}
+.auto-route input {
+  width: 16px;
+  height: 16px;
+  accent-color: #9184d9;
+}
+.lia-roles {
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 12px;
+  padding: 14px;
+  background: rgba(255, 255, 255, 0.02);
+}
+.lia-roles > b {
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  opacity: 0.7;
+}
+.lia-roles > div {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-top: 12px;
+}
+@media (max-width: 620px) {
+  .lia-roles > div {
+    grid-template-columns: 1fr;
+  }
+}
+.lia-config-error {
+  margin-top: 14px;
+  padding: 10px 13px;
+  border: 1px solid rgba(255, 107, 107, 0.6);
+  border-radius: 10px;
+  background: rgba(255, 107, 107, 0.1);
+  font-size: 0.85rem;
+}
+.lia-config footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+.lia-config-cancel,
+.lia-config-save {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border-radius: 11px;
+  padding: 11px 18px;
+  cursor: pointer;
+  font-size: 0.88rem;
+}
+.lia-config-cancel {
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: inherit;
+}
+.lia-config-cancel:hover {
+  border-color: rgba(255, 255, 255, 0.3);
+}
+.lia-config-save {
+  background: linear-gradient(135deg, #9184d9, #5d5294);
+  border: none;
+  color: #071016;
+  font-weight: 600;
+}
+
+/* ===== Catálogo vivo de motores (janela da LIA e Atlas) ===== */
+
+.motores-cabecalho {
+  margin-top: 14px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  padding: 10px 12px;
+  border: 1px solid rgba(145, 132, 217, 0.28);
+  border-radius: 10px;
+  background: rgba(145, 132, 217, 0.06);
+  font-size: 0.8rem;
+}
+.motores-cabecalho > span { flex: 1; min-width: 200px; opacity: 0.85; }
+.motores-cabecalho button,
+.motores-atlas button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: transparent;
+  border: 1px solid rgba(145, 132, 217, 0.55);
+  border-radius: 8px;
+  padding: 5px 10px;
+  color: #c9c1f5;
+  font-size: 0.76rem;
+  cursor: pointer;
+}
+.motores-cabecalho button:hover:not(:disabled),
+.motores-atlas button:hover:not(:disabled) { background: rgba(145, 132, 217, 0.16); }
+.motores-cabecalho button:disabled,
+.motores-atlas button:disabled { opacity: 0.6; cursor: progress; }
+.motores-erro {
+  flex-basis: 100%;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #f0b46e;
+  font-size: 0.76rem;
+}
+
+.motores-filas {
+  margin-top: 8px;
+  display: grid;
+  gap: 4px;
+  font-size: 0.76rem;
+}
+.motores-filas > div > span:first-child { opacity: 0.6; margin-right: 4px; }
+.motores-fila {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
+}
+.motores-fila > span { display: inline-flex; align-items: center; gap: 5px; }
+.motores-fila svg { opacity: 0.45; }
+.motores-fila.vazia { opacity: 0.6; font-style: italic; }
+
+.motor-saude {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex: none;
+  background: #6b7280;
+}
+.motor-saude.s-no-ar { background: #4ade80; box-shadow: 0 0 6px rgba(74, 222, 128, 0.6); }
+.motor-saude.s-instavel { background: #f0b46e; }
+.motor-saude.s-fora { background: #ef4444; }
+.motor-saude.s-desconhecida { background: #6b7280; }
+
+.motor-detalhes {
+  margin-top: 8px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  font-size: 0.72rem;
+  opacity: 0.8;
+}
+.motor-detalhes em {
+  font-style: normal;
+  font-size: 0.62rem;
+  letter-spacing: 0.08em;
+  border: 1px solid #6ec3e0;
+  color: #6ec3e0;
+  border-radius: 99px;
+  padding: 1px 6px;
+}
+.motor-detalhes strong { color: #f0b46e; font-weight: 600; }
+.engine.saiu { opacity: 0.45; cursor: not-allowed; }
+
+.motores-atlas {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin: 12px 0 0;
+  padding: 9px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.02);
+  font-size: 0.78rem;
+}
+.motores-atlas-rotulo {
+  font-size: 0.62rem;
+  letter-spacing: 0.14em;
+  opacity: 0.6;
+}
+.motores-atlas .motores-fila { flex: 1; min-width: 180px; }

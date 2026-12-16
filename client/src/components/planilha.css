@@ -1,0 +1,201 @@
+/*
+ * Planilha — no idioma Nocturne.
+ *
+ * Prefixo `pl-` conferido contra todos os .css antes de usar.
+ * A grade é telemetria: número em mono, rótulo em caixa alta, fio de 1px.
+ */
+
+.pl-caixa {
+  display: grid;
+  gap: 10px;
+  padding: 14px;
+  border-radius: 6px;
+  background: var(--nx-surface, #232532);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.05);
+}
+
+.pl-topo { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.pl-topo .nx-label { display: inline-flex; align-items: center; gap: 6px; }
+
+/* ── barra de fórmula ── */
+
+.pl-barra { display: flex; align-items: stretch; gap: 8px; }
+.pl-endereco {
+  display: grid;
+  place-items: center;
+  min-width: 52px;
+  padding: 0 10px;
+  border-radius: 4px;
+  background: rgba(145, 132, 217, 0.1);
+  box-shadow: inset 0 0 0 1px rgba(145, 132, 217, 0.3);
+  font-size: 12px;
+  color: var(--nx-accent, #9184d9);
+}
+.pl-barra input {
+  flex: 1;
+  min-width: 0;
+  padding: 8px 10px;
+  border: 1px solid var(--nx-campo-borda, rgba(255, 255, 255, 0.22)) !important;
+  border-radius: 4px;
+  background: var(--nx-campo, rgba(255, 255, 255, 0.055));
+  color: var(--nx-text, #e9e8f4);
+  font-family: var(--nx-mono, monospace);
+  font-size: 12px;
+  outline: none;
+}
+.pl-barra input:focus { border-color: var(--nx-campo-foco, rgba(145, 132, 217, 0.7)) !important; }
+
+.pl-erro {
+  margin: 0;
+  padding: 7px 10px;
+  border-radius: 4px;
+  background: rgba(224, 165, 110, 0.1);
+  box-shadow: inset 0 0 0 1px rgba(224, 165, 110, 0.32);
+  font-family: var(--nx-mono, monospace);
+  font-size: 11px;
+  color: var(--nx-warn, #e0a56e);
+}
+
+/* ── grade ── */
+
+/* Rola dentro da própria caixa: sem isto uma grade larga empurraria a página. */
+.pl-grade-rolagem { overflow: auto; max-height: 440px; border-radius: 4px; }
+
+.pl-grade { width: 100%; border-collapse: separate; border-spacing: 0; }
+
+.pl-grade th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  padding: 5px 8px !important;
+  background: #1b1d2b !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+  font-size: 10px !important;
+  font-weight: 400 !important;
+  letter-spacing: 0.14em !important;
+  color: color-mix(in srgb, var(--nx-text, #e9e8f4) 50%, transparent) !important;
+  text-align: center;
+}
+
+/* O número da linha também gruda, para não sumir na rolagem lateral. */
+.pl-grade th.pl-linha {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  top: auto;
+  width: 34px;
+  min-width: 34px;
+}
+.pl-grade th.pl-canto { position: sticky; left: 0; z-index: 3; width: 34px; }
+
+.pl-grade td {
+  padding: 0 !important;
+  height: 26px;
+  min-width: 92px;
+  border-right: 1px solid rgba(255, 255, 255, 0.04) !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.04) !important;
+  font-family: var(--nx-mono, monospace);
+  font-size: 12px;
+  color: var(--nx-text, #e9e8f4) !important;
+  cursor: cell;
+  /* O conteúdo é cortado, não esticado: uma célula larga desalinharia a
+     coluna inteira e a grade deixaria de parecer grade. */
+  max-width: 150px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding-inline: 8px !important;
+}
+
+.pl-grade td.num { text-align: right; }
+/* Fórmula em acento: dá para ver de relance o que é conta e o que é digitado. */
+.pl-grade td.form { color: var(--nx-accent, #9184d9) !important; }
+.pl-grade td.erro { color: var(--nx-warn, #e0a56e) !important; }
+
+.pl-grade td.sel {
+  box-shadow: inset 0 0 0 2px var(--nx-accent, #9184d9);
+  background: rgba(145, 132, 217, 0.07);
+}
+
+.pl-grade tbody:focus { outline: none; }
+.pl-grade tbody:focus-visible { outline: 2px solid var(--nx-accent, #9184d9); outline-offset: -2px; }
+
+.pl-grade td input {
+  width: 100%;
+  height: 24px;
+  padding: 0 !important;
+  border: none !important;
+  background: transparent !important;
+  color: var(--nx-text, #e9e8f4) !important;
+  font-family: var(--nx-mono, monospace);
+  font-size: 12px;
+  outline: none;
+}
+
+.pl-rodape { display: flex; }
+.pl-rodape .nx-label { font-size: 9px; line-height: 1.5; }
+
+@media (max-width: 900px) {
+  .pl-grade td { min-width: 76px; }
+  .pl-rodape { display: none; }
+}
+
+/* ── a LIA operando a grade ── */
+
+.pl-lia { display: flex; gap: 8px; flex-wrap: wrap; }
+.pl-lia input {
+  flex: 1 1 260px;
+  min-width: 0;
+  padding: 8px 10px;
+  border: 1px solid var(--nx-campo-borda, rgba(255, 255, 255, 0.22)) !important;
+  border-radius: 4px;
+  background: var(--nx-campo, rgba(255, 255, 255, 0.055));
+  color: var(--nx-text, #e9e8f4);
+  font: inherit;
+  font-size: 12px;
+  outline: none;
+}
+.pl-lia input:focus { border-color: var(--nx-campo-foco, rgba(145, 132, 217, 0.7)) !important; }
+
+/* A resposta em texto fica junto da grade que ela descreve. */
+.pl-recado {
+  margin: 0;
+  padding: 9px 11px;
+  border-radius: 4px;
+  background: rgba(145, 132, 217, 0.08);
+  box-shadow: inset 0 0 0 1px rgba(145, 132, 217, 0.28);
+  font-size: 12px;
+  line-height: 1.55;
+  color: var(--nx-text, #e9e8f4);
+  white-space: pre-wrap;
+}
+
+/* ── seleção de bloco ── */
+
+.pl-acoes { display: flex; gap: 8px; flex-wrap: wrap; }
+
+/* A célula do cursor mantém a moldura forte; as demais do bloco recebem só o
+   preenchimento, para o olho achar de onde a seleção parte. */
+.pl-grade td.bloco { background: rgba(145, 132, 217, 0.16); }
+
+/* Cabeçalho clicável: marca a linha ou a coluna inteira. */
+.pl-grade th.pl-cab { cursor: pointer; user-select: none; }
+.pl-grade th.pl-cab:hover { color: var(--nx-accent, #9184d9) !important; background: rgba(145, 132, 217, 0.1) !important; }
+
+/* Arrastar sobre a grade não deve selecionar o texto das células. */
+.pl-grade tbody { user-select: none; }
+
+/* O refazer é secundário: só o ícone, sem rótulo, para não competir com o
+   VOLTAR — que é o botão que o aluno procura quando erra. */
+.pl-acoes button:has(> svg + svg) { padding-inline: 9px; }
+
+/* ── gráfico do que está marcado ── */
+
+.pl-grafico {
+  display: grid;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 4px;
+  background: var(--nx-surface-2, rgba(255, 255, 255, 0.02));
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.05);
+}

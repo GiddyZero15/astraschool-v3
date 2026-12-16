@@ -1,0 +1,79 @@
+/* Atlas de Competências — visuais locais em CSS, sem arquivos externos. */
+.hero-art > img { display: none; }
+
+.atlas-mark {
+  width: 31px;
+  height: 31px;
+  flex: 0 0 auto;
+  position: relative;
+  display: block;
+  border: 2px solid #9184d9;
+  border-radius: 50%;
+  background: #0f4c5c;
+  box-shadow: inset 0 0 0 4px #0f4c5c;
+}
+.atlas-mark i { position: absolute; left: 50%; top: 50%; width: 2px; height: 24px; background: #e9ded0; transform: translate(-50%, -50%) rotate(45deg); }.atlas-mark i + i { transform: translate(-50%, -50%) rotate(-45deg); }.atlas-mark b { position: absolute; inset: 11px; display: block; background: #9184d9; border-radius: 50%; }
+
+.brand::before,
+.top-brand::before {
+  display: none;
+  content: "";
+  width: 31px;
+  height: 31px;
+  flex: 0 0 auto;
+  border: 2px solid #9184d9;
+  border-radius: 50%;
+  background:
+    linear-gradient(45deg, transparent 46%, #e9ded0 47% 53%, transparent 54%),
+    linear-gradient(-45deg, transparent 46%, #e9ded0 47% 53%, transparent 54%),
+    radial-gradient(circle, #9184d9 0 3px, transparent 4px),
+    #0f4c5c;
+  box-shadow: inset 0 0 0 4px #0f4c5c;
+}
+
+.top-brand::before {
+  width: 25px;
+  height: 25px;
+  border-width: 1.5px;
+  box-shadow: inset 0 0 0 3px #f6f2e9;
+}
+
+.hero-art {
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 77% 26%, rgba(223,109,58,.9) 0 3px, transparent 4px),
+    radial-gradient(ellipse at 56% 63%, rgba(223,109,58,.9) 0 3px, transparent 4px),
+    radial-gradient(ellipse at 84% 74%, rgba(223,109,58,.9) 0 3px, transparent 4px),
+    repeating-radial-gradient(ellipse at 69% 54%, transparent 0 14px, rgba(205,219,208,.23) 15px 16px, transparent 17px 25px),
+    linear-gradient(135deg, #173f47 0%, #215660 48%, #2d7075 100%);
+}
+
+.hero-art::before {
+  content: "";
+  position: absolute;
+  inset: 18% 9% 12% 20%;
+  border: 1px solid rgba(244,236,218,.36);
+  border-radius: 48% 52% 48% 52%;
+  transform: rotate(-15deg);
+  box-shadow: 34px -18px 0 -1px rgba(244,236,218,.23), -42px 45px 0 -1px rgba(244,236,218,.18), 63px 55px 0 -1px rgba(244,236,218,.15);
+}
+
+.hero-art::after { z-index: 1; }
+
+.visual-card::before,
+.lesson-art {
+  content: "";
+  display: block;
+  height: 132px;
+  background:
+    linear-gradient(120deg, transparent 0 42%, rgba(223,109,58,.82) 43% 44%, transparent 45% 100%),
+    repeating-linear-gradient(155deg, transparent 0 9px, rgba(226,235,226,.23) 10px 11px, transparent 12px 20px),
+    radial-gradient(circle at 78% 30%, rgba(223,109,58,.94) 0 4px, transparent 5px),
+    radial-gradient(circle at 32% 70%, rgba(223,109,58,.8) 0 3px, transparent 4px),
+    #123d49;
+}
+
+@media (max-width: 760px) {
+  .hero-art { display: block; min-height: 122px; }
+  .hero-art::after { background: linear-gradient(0deg, #092e38, transparent 65%); }
+}

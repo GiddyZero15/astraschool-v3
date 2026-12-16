@@ -1,0 +1,753 @@
+/*
+ * NOCTURNE — as telas por dentro.
+ *
+ * `nocturne.css` cuida da casca e da biblioteca de módulos. Aqui a mesma
+ * linguagem alcança as outras telas — perfil, agenda, mercado, Atlas, caderno
+ * e laboratório — sem reescrever a marcação de cada uma.
+ *
+ * O que a legenda do desenho manda, traduzido em regra:
+ *  · superfície plana com FIO de 1px, nunca borda grossa nem brilho de área;
+ *  · canto de 6px (12px só no que é painel grande), nunca 14–18px;
+ *  · rótulo em mono, caixa alta, espaçado; número em mono;
+ *  · sombra só como profundidade discreta — nada de glow colorido.
+ *
+ * `!important` aparece porque a camada anterior (`hightech.css`) usa
+ * `!important` nas mesmas propriedades. Sem empatar, ela venceria.
+ */
+
+/* ── tipografia das telas ── */
+
+
+/*
+ * O alcance desta camada sao as telas ANTIGAS.
+ *
+ * Escrito como `.nx-main h1`, o `!important` atropelava tambem o titulo do
+ * proprio redesenho: a biblioteca pedia 36px e recebia 34px, e o destaque
+ * pedia 28px e recebia 22px. Medido no navegador. A lista abaixo restringe a
+ * regra ao que veio do tema anterior.
+ */
+.nx-main :is(.nova-view, .atlas-builder, .agenda, .alb5, .notebook, .code-lab, .diag-card, .course-studio) h1 { font-size: 34px !important; font-weight: 500 !important; letter-spacing: -0.025em !important; line-height: 1.05 !important; }
+.nx-main :is(.nova-view, .atlas-builder, .agenda, .alb5, .notebook, .code-lab, .diag-card, .course-studio) h2 { font-size: 22px !important; font-weight: 500 !important; letter-spacing: -0.02em !important; }
+.nx-main :is(.nova-view, .atlas-builder, .agenda, .alb5, .notebook, .code-lab, .diag-card, .course-studio) h3 { font-size: 15px !important; font-weight: 500 !important; letter-spacing: -0.01em !important; }
+.nx-main :is(.nova-view, .atlas-builder, .agenda, .alb5, .notebook, .code-lab, .diag-card, .course-studio) :is(h1, h2, h3) { color: var(--nx-text) !important; }
+
+/*
+ * O "olho" acima do título de cada tela.
+ *
+ * Todas as telas já escrevem esse rótulo num `<span>` dentro do cabeçalho —
+ * era laranja em `rebuild.css`. Vira o rótulo de telemetria do desenho.
+ */
+.nx-main .nova-page-head > div > span,
+.nx-main .atlas-builder-head span,
+.nx-main .studio-eyebrow,
+.nx-main .alb5-head > div > span,
+.nx-main .agenda > header > div > span,
+.nx-main .diag-card > header > span {
+  font-family: var(--nx-mono) !important;
+  font-size: 10px !important;
+  font-weight: 400 !important;
+  letter-spacing: 0.2em !important;
+  text-transform: uppercase;
+  color: var(--nx-accent) !important;
+}
+
+.nx-main .nova-page-head p,
+.nx-main .atlas-builder-head p {
+  color: color-mix(in srgb, var(--nx-text) 58%, transparent) !important;
+  font-size: 14px !important;
+  line-height: 1.55 !important;
+}
+
+/* ── superfícies ──
+   A lista é explícita porque cada tela tem o prefixo dela; um seletor
+   genérico pegaria também as caixas que devem ficar transparentes. */
+
+.nx-main .diag-card,
+.nx-main .diag-block,
+.nx-main .diag-area,
+.nx-main .diag-radar,
+.nx-main .agenda-block,
+.nx-main .agenda-form,
+.nx-main .agenda-entry,
+.nx-main .agenda-next,
+.nx-main .alb5-mercado,
+.nx-main .alb5-analysis,
+.nx-main .alb5-form,
+.nx-main .alb5-empty,
+.nx-main .notebook-list,
+.nx-main .notebook-reader,
+.nx-main .code-lab,
+.nx-main .lab-editor,
+.nx-main .lab-output,
+.nx-main .lab-review,
+.nx-main .atlas-detail,
+.nx-main .atlas-request,
+.nx-main .atlas-empty,
+.nx-main .atlas-flow,
+.nx-main .atlas-validation,
+.nx-main .atlas-workspace > aside,
+.nx-main .atlas-detail-grid > article,
+.nx-main .atlas-camadas article,
+.nx-main .course-list,
+.nx-main .course-detail,
+.nx-main .course-unit,
+.nx-main .course-project,
+.nx-main .lia-builder,
+.nx-main .lia-research,
+.nx-main .lia-blueprint {
+  background: var(--nx-surface) !important;
+  border: none !important;
+  border-radius: 6px !important;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.05) !important;
+}
+
+/* Caixa dentro de caixa fica um degrau mais discreta, senão a tela vira um
+   xadrez de retângulos com o mesmo peso. */
+.nx-main .atlas-rule,
+.nx-main .atlas-output,
+.nx-main .atlas-intent,
+.nx-main .alb5-filtros,
+.nx-main .agenda-next-item,
+.nx-main .lab-issue,
+.nx-main .notebook-search,
+.nx-main .diag-chips,
+.nx-main .lia-brief {
+  background: var(--nx-surface-2) !important;
+  border: none !important;
+  border-radius: 4px !important;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.05) !important;
+}
+
+/* O acento é traço: a faixa colorida vira fio de 1px na borda esquerda. */
+.nx-main .atlas-decisoes article {
+  border-left: 1px solid var(--nx-accent) !important;
+  border-radius: 0 4px 4px 0 !important;
+  background: rgba(145, 132, 217, 0.05) !important;
+}
+
+/* ── nada de brilho de área ──
+   `hightech.css` acendia halo colorido em vários painéis; o Nocturne troca
+   isso por sombra neutra. A animação em órbita do Atlas some pelo mesmo
+   motivo: movimento aqui não indica sinal nenhum. */
+.nx-main .atlas-request { box-shadow: inset 0 0 0 1px rgba(145, 132, 217, 0.22) !important; }
+.nx-main .atlas-request::before { display: none !important; }
+.nx-main .atlas-empty::before { display: none !important; }
+.nx-main .atlas-request > button { box-shadow: none !important; }
+
+/* ── campos ── */
+
+/*
+ * TODO campo, nao uma lista de tipos.
+ *
+ * A primeira versao listava text, search e number — e o campo de hora da
+ * agenda e `type="time"`, entao caia numa regra global com `!important` que
+ * pintava fundo quase igual ao painel. Medido: contraste 1.06 no fundo e 1.36
+ * na borda. Caixa e radio ficam de fora porque tem desenho proprio.
+ */
+.nx-main input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+.nx-main textarea,
+.nx-main select {
+  background: var(--nx-campo) !important;
+  color: var(--nx-text) !important;
+  border: 1px solid var(--nx-campo-borda) !important;
+  border-radius: 4px !important;
+  box-shadow: none !important;
+  font-family: var(--nx-body) !important;
+  caret-color: var(--nx-accent);
+}
+/*
+ * Campo de CÓDIGO é mono.
+ *
+ * A regra acima impõe a fonte de texto a TODO campo, com `!important` — e
+ * levava junto o editor do laboratório, o dos exercícios da aula e o da
+ * entrega do projeto. Medido no navegador: os três saíam em Inter. Código em
+ * fonte proporcional não alinha: em Python e em Verse a indentação É a
+ * sintaxe, e ali quatro espaços e um tab ficavam com larguras diferentes.
+ *
+ * `spellcheck="false"` é como as telas já marcam um campo de código (texto
+ * corrido deixa o corretor ligado), então serve de sinal sem classe nova.
+ */
+.nx-main textarea[spellcheck="false"],
+.nx-main textarea.codigo {
+  font-family: var(--nx-mono) !important;
+  font-variant-ligatures: none;
+  tab-size: 4;
+}
+.nx-main input::placeholder,
+.nx-main textarea::placeholder {
+  color: color-mix(in srgb, var(--nx-text) 40%, transparent) !important;
+}
+.nx-main input:not([type="checkbox"]):not([type="radio"]):focus,
+.nx-main textarea:focus,
+.nx-main select:focus {
+  outline: none !important;
+  border-color: var(--nx-campo-foco) !important;
+  background: rgba(145, 132, 217, 0.09) !important;
+}
+
+/* O Atlas forçava campo CLARO no meio de uma tela escura — um retângulo
+   branco que saltava da página. */
+.nx-main .atlas-request textarea,
+.nx-main .atlas-request input {
+  color-scheme: dark !important;
+  color: var(--nx-text) !important;
+  background: var(--nx-campo) !important;
+  border-color: var(--nx-campo-borda) !important;
+}
+
+/* ── botões ──
+   Regra geral para os botões das telas antigas; o que já é `.nx-btn` fica
+   de fora, e os controles que são lista ou aba também. */
+
+.nx-main button:not(.nx-btn):not(.nx-card):not(.nx-seg button):not(.course-lesson):not(.course-item):not(.atlas-workspace > aside button):not(.resources-head):not(.resource-link button) {
+  border-radius: 4px !important;
+  font-family: var(--nx-body) !important;
+  letter-spacing: 0.04em;
+  box-shadow: none !important;
+}
+
+/* O botão principal de cada tela: fundo de acento a 10%, texto no acento e
+   fio — em vez do gradiente cheio que a camada anterior usava. */
+.nx-main .course-build,
+.nx-main .atlas-request > button,
+.nx-main .atlas-save,
+.nx-main .studio-primary,
+.nx-main .lia-create-button,
+.nx-main .diag-actions > button:first-child,
+.nx-main .agenda-form button[type="submit"],
+.nx-main .lab-actions > button:first-child {
+  background: rgba(145, 132, 217, 0.1) !important;
+  color: var(--nx-accent) !important;
+  border: 1px solid rgba(145, 132, 217, 0.45) !important;
+  font-weight: 500 !important;
+}
+.nx-main .course-build:hover:not(:disabled),
+.nx-main .atlas-request > button:hover:not(:disabled),
+.nx-main .atlas-save:hover,
+.nx-main .studio-primary:hover,
+.nx-main .lia-create-button:hover {
+  background: rgba(145, 132, 217, 0.18) !important;
+  border-color: var(--nx-accent) !important;
+}
+
+/* ── listas de navegação lateral dentro das telas ── */
+
+.nx-main .course-item,
+.nx-main .atlas-workspace > aside button {
+  border-radius: 4px !important;
+  background: transparent !important;
+}
+.nx-main .course-item.active,
+.nx-main .atlas-workspace > aside button.selected {
+  background: rgba(145, 132, 217, 0.08) !important;
+  box-shadow: inset 0 0 0 1px rgba(145, 132, 217, 0.25) !important;
+}
+
+/* ── números e rótulos em mono ──
+   "Cada painel é telemetria", diz a legenda 03. */
+
+.nx-main .atlas-count b,
+.nx-main .alb5-preco,
+.nx-main .alb5-var,
+.nx-main .agenda-total,
+.nx-main .diag-percent,
+.nx-main .course-percent {
+  font-family: var(--nx-mono) !important;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── etiquetas ── */
+
+.nx-main .tag,
+.nx-main .priority,
+.nx-main .course-tags,
+.nx-main .atlas-status {
+  border-radius: 2px !important;
+  font-family: var(--nx-mono) !important;
+  font-size: 10px !important;
+  letter-spacing: 0.1em !important;
+  text-transform: uppercase;
+}
+
+/* ── tabelas ── */
+
+.nx-main table {
+  border-radius: 6px !important;
+  border-color: rgba(255, 255, 255, 0.06) !important;
+}
+.nx-main th {
+  font-family: var(--nx-mono) !important;
+  font-size: 10px !important;
+  font-weight: 400 !important;
+  letter-spacing: 0.14em !important;
+  text-transform: uppercase;
+  background: rgba(255, 255, 255, 0.03) !important;
+  color: color-mix(in srgb, var(--nx-text) 55%, transparent) !important;
+}
+.nx-main td { border-color: rgba(255, 255, 255, 0.05) !important; }
+.nx-main td.alb5-num, .nx-main .alb5-tabela td { font-variant-numeric: tabular-nums; }
+
+/* ── barras de progresso: fio de 2px, como no desenho ── */
+
+.nx-main .course-bar,
+.nx-main .diag-bar,
+.nx-main .agenda-bar {
+  height: 2px !important;
+  border-radius: 0 !important;
+  background: rgba(255, 255, 255, 0.08) !important;
+  overflow: hidden;
+}
+.nx-main .course-bar > i,
+.nx-main .diag-bar > i,
+.nx-main .agenda-bar > i {
+  background: var(--nx-accent) !important;
+  box-shadow: 0 0 6px var(--nx-accent) !important;
+}
+
+/* ── a página antiga não precisa mais da própria largura ──
+   `.nx-main` já centraliza e espaça; a margem interna dobrada empurrava o
+   conteúdo para o meio da tela. */
+.nx-main .nova-view,
+.nx-main .atlas-builder,
+.nx-main .agenda,
+.nx-main .alb5 {
+  max-width: 1180px !important;
+  margin: 0 auto !important;
+  padding: 0 !important;
+}
+
+/* ── o leitor de link, que abre por cima de qualquer tela ── */
+
+.reader-shell, .link-reader {
+  background: var(--nx-bg) !important;
+  border-radius: 6px !important;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06), 0 40px 100px rgba(0, 0, 0, 0.6) !important;
+}
+
+@media (max-width: 900px) {
+  .nx-main h1 { font-size: 26px !important; }
+}
+
+/* ── as telas que ainda vinham do tema claro ──
+   Medido no navegador: mercado e caderno mantinham painel, aba e botão em
+   cinza-claro no meio de uma tela escura. */
+
+.nx-main .alb5,
+.nx-main .notebook,
+.nx-main .notebook-layout > aside {
+  background: transparent !important;
+  border: none !important;
+}
+
+.nx-main .alb5-panel,
+.nx-main .alb5-tabela,
+.nx-main .notebook-layout > aside {
+  background: var(--nx-surface) !important;
+  border: none !important;
+  border-radius: 6px !important;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.05) !important;
+  color: var(--nx-text) !important;
+}
+
+/* As abas do mercado viram o mesmo controle segmentado da biblioteca. */
+.nx-main .alb5-kind {
+  background: transparent !important;
+  color: color-mix(in srgb, var(--nx-text) 62%, transparent) !important;
+  border: 1px solid var(--nx-line-strong) !important;
+  border-radius: 4px !important;
+  font-family: var(--nx-body) !important;
+}
+.nx-main .alb5-kind.active,
+.nx-main .alb5-kind[aria-pressed="true"],
+.nx-main .alb5-kind.on {
+  background: rgba(145, 132, 217, 0.1) !important;
+  color: var(--nx-accent) !important;
+  border-color: rgba(145, 132, 217, 0.45) !important;
+}
+
+/* Botão de tela clara sobrando: o fundo cinza some e fica o fio. */
+.nx-main button:not(.nx-btn):not(.nx-card):not(.nx-seg button) {
+  color: var(--nx-text);
+}
+.nx-main .alb5 button:not(.nx-btn):not(.alb5-kind),
+.nx-main .notebook button:not(.nx-btn),
+.nx-main .agenda button:not(.nx-btn):not([type="submit"]) {
+  background: rgba(255, 255, 255, 0.03) !important;
+  border: 1px solid var(--nx-line-strong) !important;
+  color: var(--nx-text) !important;
+}
+.nx-main .alb5 button:not(.nx-btn):not(.alb5-kind):hover,
+.nx-main .notebook button:not(.nx-btn):hover {
+  border-color: rgba(145, 132, 217, 0.5) !important;
+  background: rgba(145, 132, 217, 0.08) !important;
+}
+
+/* A linha da tabela de mercado precisa continuar legível sobre o novo fundo. */
+.nx-main .alb5-tabela td,
+.nx-main .alb5-tabela th { color: var(--nx-text) !important; }
+.nx-main .alb5-tabela tbody tr:hover { background: rgba(145, 132, 217, 0.06) !important; }
+
+/* Últimos claros do laboratório, encontrados medindo a tela: a barra de ações
+   e os botões secundários ainda vinham do tema antigo. */
+.nx-main .lab-actions { background: transparent !important; }
+.nx-main .studio-secondary,
+.nx-main .lab-actions > button {
+  background: rgba(255, 255, 255, 0.03) !important;
+  color: var(--nx-text) !important;
+  border: 1px solid var(--nx-line-strong) !important;
+  border-radius: 4px !important;
+}
+.nx-main .studio-secondary:hover,
+.nx-main .lab-actions > button:hover:not(:disabled) {
+  border-color: rgba(145, 132, 217, 0.5) !important;
+  background: rgba(145, 132, 217, 0.08) !important;
+}
+
+/* ── avisos e caixas de estado ──
+   Achados medindo a tela com um ativo aberto: erro e risco ainda vinham do
+   tema claro — retângulo rosa-claro no meio de uma tela escura. */
+
+.nx-main .alb5-error,
+.nx-main .course-error,
+.nx-main .atlas-error,
+.nx-main .lia-builder-error {
+  background: rgba(224, 165, 110, 0.1) !important;
+  border: 1px solid rgba(224, 165, 110, 0.35) !important;
+  border-radius: 4px !important;
+  color: var(--nx-warn) !important;
+}
+
+.nx-main .alb5-risk {
+  border-radius: 4px !important;
+  border: 1px solid var(--nx-line-strong) !important;
+  background: var(--nx-surface-2) !important;
+  color: color-mix(in srgb, var(--nx-text) 70%, transparent) !important;
+}
+.nx-main .alb5-risk b { color: var(--nx-text) !important; }
+/* O nível do risco é o dado: alto em âmbar, baixo em verde. */
+.nx-main .alb5-risk.risk-alto { border-color: rgba(224, 165, 110, 0.4) !important; }
+.nx-main .alb5-risk.risk-alto b { color: var(--nx-warn) !important; }
+.nx-main .alb5-risk.risk-baixo { border-color: rgba(126, 225, 168, 0.35) !important; }
+.nx-main .alb5-risk.risk-baixo b { color: var(--nx-ok) !important; }
+
+.nx-main .alb5-notice,
+.nx-main .atlas-notice,
+.nx-main .course-ok {
+  background: rgba(126, 225, 168, 0.09) !important;
+  border: 1px solid rgba(126, 225, 168, 0.3) !important;
+  border-radius: 4px !important;
+  color: var(--nx-ok) !important;
+}
+
+/* Alta e baixa em toda a tela do mercado seguem o mesmo par de cores do
+   gráfico — verde sobe, âmbar cai. */
+.nx-main .alb5-change.up, .nx-main .up { color: var(--nx-ok) !important; }
+.nx-main .alb5-change.down, .nx-main .down { color: var(--nx-warn) !important; }
+
+/* Os cartões de indicador do mercado são `div` sem classe dentro de
+   `.alb5-stats` — só dá para alcançá-los pelo pai. */
+.nx-main .alb5-stats > div {
+  background: var(--nx-surface-2) !important;
+  border: none !important;
+  border-radius: 4px !important;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.05) !important;
+}
+.nx-main .alb5-stats > div > b {
+  font-family: var(--nx-mono) !important;
+  font-variant-numeric: tabular-nums;
+  font-weight: 500 !important;
+}
+.nx-main .alb5-stats > div > span {
+  font-family: var(--nx-mono) !important;
+  font-size: 10px !important;
+  letter-spacing: 0.14em !important;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--nx-text) 55%, transparent) !important;
+}
+
+/* O gráfico da semana na agenda respira mais que os blocos comuns. */
+.nx-main .agenda-grafico { display: grid; gap: 10px; padding: 14px 16px !important; }
+
+/* ── consertos de encaixe achados medindo a geometria ── */
+
+/*
+ * Os três indicadores do perfil somavam 287px numa caixa de 254px e o último
+ * saía 33px para fora. As colunas eram `auto`, que não encolhe; `minmax(0,1fr)`
+ * divide o que existe.
+ */
+.nx-main .diag-stats {
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+}
+.nx-main .diag-stats > div { min-width: 0; }
+
+/* O rotulo do indicador ("concluidos") saia 19px para fora da coluna de 78px.
+   Quebrar em duas linhas cabe; cortar com reticencias esconderia a palavra. */
+.nx-main .diag-stats > div > span {
+  display: block;
+  white-space: normal !important;
+  overflow-wrap: anywhere;
+  line-height: 1.3;
+}
+
+/* Rotulo do radar cortado por 6px: o SVG precisa de respiro lateral, e o
+   texto encolhe um ponto para o nome mais longo ("DevOps") caber inteiro. */
+/* O overflow precisa ir no PROPRIO svg: a primeira tentativa mirou o
+   container e o corte continuou. Medido: DevOps comecava 4px fora. */
+.nx-main .diag-radar,
+.nx-main svg.diag-radar,
+.nx-main .diag-radar svg { overflow: visible !important; }
+.nx-main .diag-radar text { font-size: 9px !important; }
+/* Com o texto podendo sair, o bloco ganha folga para nao encostar no vizinho. */
+.nx-main .diag-radar { padding-inline: 10px; }
+
+/* ── nada de conteúdo empurrado para fora ──
+ *
+ * O usuário mandou o print: na tela dele as competências apareciam como
+ * títulos soltos, SEM os botões de avaliação. Os botões existiam no DOM, mas
+ * `.diag-area` é flex com `nowrap` — quando o título e a escala de 361px não
+ * cabiam na largura, a escala era empurrada para fora e o pai cortava.
+ *
+ * Minha auditoria não pegou porque eu pulava pais com overflow não-visível, e
+ * `.nx-main` é um deles. Aqui o conteúdo passa a QUEBRAR em vez de sumir.
+ */
+.nx-main .diag-area {
+  flex-wrap: wrap !important;
+  row-gap: 8px;
+  height: auto !important;
+}
+.nx-main .diag-scale {
+  flex-wrap: wrap !important;
+  justify-content: flex-start;
+}
+.nx-main .diag-scale button { flex: 0 1 auto; }
+
+/* Os chips de linguagem e de experiência pela mesma razão. */
+.nx-main .diag-chips,
+.nx-main .diag-field > div,
+.nx-main .diag-grid { flex-wrap: wrap !important; }
+
+/*
+ * Trava geral: nenhuma linha de controles do miolo pode empurrar conteúdo
+ * para fora. Vale para as telas que ainda não conheço em detalhe.
+ */
+.nx-main [class*="-chips"],
+.nx-main [class*="-actions"],
+.nx-main [class*="-filtros"],
+.nx-main [class*="-tabs"] { flex-wrap: wrap; }
+
+/* ══════════════════════════ CABEÇALHO DE PÁGINA ══════════════════════════
+ *
+ * No desenho o cabeçalho NÃO é uma caixa: é uma régua fina com o rótulo em
+ * mono, o título grande e os controles na mesma linha. O tema anterior
+ * embrulhava tudo num painel com gradiente, borda azul e raio de 16px — 149px
+ * de altura para um título e uma frase, medido na tela da agenda. Era o que
+ * mais destoava da proposta.
+ */
+.nx-main .nova-page-head,
+.nx-main .atlas-builder-head,
+.nx-main .alb5-head {
+  position: relative;
+  display: flex !important;
+  align-items: flex-end !important;
+  justify-content: space-between;
+  gap: 20px;
+  flex-wrap: wrap;
+  margin: 0 0 22px !important;
+  padding: 0 0 16px !important;
+  background: none !important;
+  border: none !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+
+/* A régua de acento à esquerda, como no cabeçalho da biblioteca. */
+.nx-main .nova-page-head::after,
+.nx-main .atlas-builder-head::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -1px;
+  width: 72px;
+  height: 1px;
+  background: var(--nx-accent);
+}
+
+.nx-main .nova-page-head > div:first-child,
+.nx-main .atlas-builder-head > div:first-child { min-width: 0; }
+
+.nx-main .nova-page-head h1,
+.nx-main .atlas-builder-head h1 { margin: 6px 0 8px !important; }
+
+/*
+ * O ícone decorativo de 28px que cada tela punha no canto sai de cena.
+ * "O acento é traço, não área", diz a legenda 02 — um pictograma solto ali
+ * não informa nada e rouba a linha do título.
+ */
+.nx-main .nova-page-head > svg,
+.nx-main .alb5-head > svg { display: none !important; }
+
+/* As abas internas das telas seguem o mesmo controle segmentado da biblioteca. */
+.nx-main .agenda-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px; }
+
+/*
+ * Enfeites herdados que sobravam soltos na tela.
+ *
+ * Visto na captura, não na medição: um traço em "L" de 42×8px flutuando no
+ * canto superior direito de toda página, e um círculo de 260px com halo por
+ * trás do cabeçalho. Não marcam nada — o Nocturne usa `.nx-ticks` onde a
+ * marcação de canto tem função, e a legenda 02 é explícita: o acento é traço,
+ * não área.
+ */
+.nx-main .nova-page-head::before,
+.nx-main .code-lab::after,
+.nx-main .course-studio::after,
+.nx-main .lia-builder::after,
+.nx-main .notebook-layout::after { display: none !important; content: none !important; }
+
+/*
+ * Contraste medido, não estimado.
+ *
+ * O código do ativo saía em rgb(31,43,58) sobre rgb(35,37,50): contraste de
+ * 1.06 — invisível. A etiqueta cripto/ação ficava em 1.37. Meu auditor
+ * anterior não pegou porque só olhava elementos com fundo próprio opaco, e
+ * estes herdam o fundo do painel.
+ */
+.nx-main .alb5-tabela td b,
+.nx-main .alb5-tabela td strong { color: var(--nx-text) !important; }
+
+.nx-main .alb5-kind {
+  color: color-mix(in srgb, var(--nx-text) 80%, transparent) !important;
+  border-color: rgba(255, 255, 255, 0.16) !important;
+}
+
+.nx-main .alb5-disclaimer,
+.nx-main .alb5-tabela td small,
+.nx-main .alb5-search::placeholder {
+  color: color-mix(in srgb, var(--nx-text) 62%, transparent) !important;
+}
+
+/* Últimos contrastes abaixo de 3:1, medidos com o fundo efetivo da árvore. */
+.nx-main .diag-stats > div > b,
+.nx-main .stat-card b { color: var(--nx-text) !important; opacity: 1 !important; }
+.nx-main .diag-stats > div > span,
+.nx-main .stat-card span { color: color-mix(in srgb, var(--nx-text) 62%, transparent) !important; opacity: 1 !important; }
+.nx-main input::placeholder,
+.nx-main textarea::placeholder { color: color-mix(in srgb, var(--nx-text) 55%, transparent) !important; }
+
+/* Rótulos dos campos do caderno vinham em #455c60, do tema claro. */
+.nx-main .notebook-layout article label,
+.nx-main .notebook-layout article label > span { color: color-mix(in srgb, var(--nx-text) 72%, transparent) !important; }
+
+/* ── áreas de estudo ── */
+
+.nx-area-desc {
+  margin: 8px 0 0;
+  max-width: 62ch;
+  font-size: 14px;
+  line-height: 1.5;
+  color: color-mix(in srgb, var(--nx-text) 62%, transparent);
+}
+.nx-nav .nx-label + button { margin-top: 2px; }
+.nx-nav .nx-label:not(:first-child) { margin-top: 18px; }
+
+.nx-trilhas { display: grid; gap: 10px; }
+.nx-trilhas > div { display: flex; flex-wrap: wrap; gap: 8px; }
+.nx-trilha {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  border: 1px solid var(--nx-line-strong);
+  border-radius: 99px;
+  background: var(--nx-surface-2);
+  color: var(--nx-text);
+  font-family: var(--nx-body);
+  font-size: 12.5px;
+  cursor: pointer;
+  transition: border-color 160ms ease, background 160ms ease;
+}
+.nx-trilha:hover:not(:disabled) { border-color: var(--nx-accent); background: rgba(145, 132, 217, 0.1); }
+.nx-trilha:disabled { opacity: 0.45; cursor: progress; }
+
+.area-abas {
+  display: inline-flex;
+  margin: 0 0 18px;
+  border: 1px solid var(--nx-line-strong);
+  border-radius: 4px;
+  overflow: hidden;
+}
+.area-abas button {
+  padding: 9px 16px;
+  border: none;
+  background: transparent;
+  color: color-mix(in srgb, var(--nx-text) 62%, transparent);
+  font-family: var(--nx-body);
+  font-size: 13px;
+  cursor: pointer;
+}
+.area-abas button:hover { color: var(--nx-text); }
+.area-abas button.on { color: var(--nx-ok); box-shadow: inset 0 0 0 1px var(--nx-ok); }
+
+.area-fontes {
+  margin-top: 18px;
+  padding: 14px 16px;
+  border: 1px solid var(--nx-line-strong);
+  border-radius: 8px;
+  background: var(--nx-surface-2);
+}
+.area-fontes > b { font-size: 14px; }
+.area-fontes ul { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 8px; }
+.area-fontes li { display: grid; gap: 2px; }
+.area-fontes a { color: var(--nx-accent); font-weight: 600; text-decoration: none; }
+.area-fontes a:hover { text-decoration: underline; }
+.area-fontes span { font-size: 13px; color: color-mix(in srgb, var(--nx-text) 62%, transparent); }
+
+/* ───────────────────────── tela que quebrou ─────────────────────────
+ * O aviso fica no lugar da tela, com a casca viva em volta (ver ErrorBoundary).
+ * `.cheia` é a rede de fora: sem casca nenhuma, ocupa a janela.
+ */
+.tela-erro {
+  display: grid;
+  gap: 10px;
+  justify-items: start;
+  max-width: 760px;
+  padding: 26px 28px;
+  border: 1px solid rgba(224, 165, 110, 0.4);
+  border-radius: 10px;
+  background: rgba(224, 165, 110, 0.05);
+  color: var(--nx-text);
+  font-family: var(--nx-body);
+}
+.tela-erro > svg { color: var(--nx-warn); }
+.tela-erro h2 { margin: 0; font-size: 1.2rem; font-weight: 650; }
+.tela-erro p { margin: 0; max-width: 62ch; font-size: 0.93rem; line-height: 1.55; color: color-mix(in srgb, var(--nx-text) 80%, transparent); }
+.tela-erro-acoes { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+.tela-erro details { justify-self: stretch; margin-top: 6px; font-size: 0.8rem; color: color-mix(in srgb, var(--nx-text) 62%, transparent); }
+.tela-erro summary { cursor: pointer; }
+.tela-erro pre {
+  max-height: 220px;
+  margin: 8px 0 0;
+  padding: 10px 12px;
+  overflow: auto;
+  border: 1px solid var(--nx-line-strong);
+  border-radius: 6px;
+  background: rgba(0, 0, 0, 0.3);
+  font-family: var(--nx-mono);
+  font-size: 0.72rem;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.tela-erro.cheia {
+  max-width: none;
+  min-height: 100vh;
+  align-content: center;
+  justify-items: center;
+  padding: 40px 24px;
+  border: none;
+  border-radius: 0;
+  background: var(--nx-bg);
+  text-align: center;
+}
+.tela-erro.cheia details { max-width: 760px; text-align: left; }

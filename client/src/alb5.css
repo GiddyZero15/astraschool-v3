@@ -1,0 +1,628 @@
+/* ===== ALB5 — identidade própria: claro, cinza e mecânico ===== */
+
+.alb5 {
+  position: relative;
+  overflow: hidden;
+  min-height: 100%;
+  padding: 34px clamp(18px, 4vw, 48px) 70px;
+  color: #10141b;
+  --alb5-line: #dfe3e9;
+  --alb5-soft: #667085;
+  --alb5-up: #0b7a4b;
+  --alb5-down: #c0392b;
+  --alb5-accent: #1f2b3a;
+  --alb5-ink: #10141b;
+
+  /* fundo em camadas: luz difusa + malha técnica sobre cinza-claro frio */
+  background-color: #eef0f4;
+  background-image:
+    radial-gradient(1100px 520px at 12% -10%, rgba(255, 255, 255, 0.95), transparent 60%),
+    radial-gradient(760px 420px at 92% 8%, rgba(31, 43, 58, 0.07), transparent 62%),
+    linear-gradient(rgba(31, 43, 58, 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(31, 43, 58, 0.045) 1px, transparent 1px),
+    linear-gradient(168deg, #f6f7f9 0%, #e9ecf1 58%, #dfe3e9 100%);
+  background-size: auto, auto, 34px 34px, 34px 34px, auto;
+}
+
+/* linha de brilho no topo, como um painel de instrumentos ligando */
+.alb5::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, #1f2b3a 18%, #4a90d9 50%, #1f2b3a 82%, transparent);
+  opacity: 0.5;
+  z-index: 2;
+}
+
+/* engrenagens girando atrás do conteúdo */
+.alb5-gears {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 0;
+}
+.alb5-gears .gear {
+  position: absolute;
+  color: #1f2b3a;
+}
+/* engrenagens em profundidade: a de trás quase invisível, a da frente nítida */
+.gear-a { top: -90px; right: -80px; opacity: 0.05; animation: alb5-spin 42s linear infinite; }
+.gear-b { bottom: -30px; left: -60px; opacity: 0.07; animation: alb5-spin 28s linear infinite reverse; }
+.gear-c { top: 40%; right: 12%; opacity: 0.035; animation: alb5-spin 20s linear infinite; }
+@keyframes alb5-spin {
+  to { transform: rotate(360deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .alb5-gears .gear { animation: none; }
+}
+
+.alb5 > *:not(.alb5-gears) {
+  position: relative;
+  z-index: 1;
+}
+
+.alb5-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 18px;
+  flex-wrap: wrap;
+}
+.alb5-head span {
+  font-size: 0.66rem;
+  letter-spacing: 0.22em;
+  color: var(--alb5-soft);
+  font-weight: 700;
+}
+.alb5-head h1 {
+  margin: 8px 0 0;
+  font-size: clamp(1.7rem, 3.4vw, 2.4rem);
+  letter-spacing: -0.03em;
+  color: #11151c;
+}
+.alb5-head p {
+  margin: 8px 0 0;
+  color: var(--alb5-soft);
+  max-width: 58ch;
+  font-size: 0.94rem;
+}
+.alb5-head button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: #fff;
+  border: 1px solid var(--alb5-line);
+  border-radius: 10px;
+  padding: 10px 16px;
+  color: #1b1f27;
+  cursor: pointer;
+  font-size: 0.86rem;
+  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.06);
+}
+.alb5-head button:hover:not(:disabled) { border-color: #9aa2ae; }
+.alb5-head button:disabled { opacity: 0.6; cursor: not-allowed; }
+
+.alb5-disclaimer {
+  margin-top: 18px;
+  padding: 11px 15px;
+  border-left: 3px solid #8b93a0;
+  border-radius: 0 9px 9px 0;
+  background: rgba(139, 147, 160, 0.12);
+  font-size: 0.85rem;
+  color: #3a414c;
+}
+.alb5-error {
+  margin-top: 14px;
+  padding: 10px 14px;
+  border: 1px solid #e3a9a2;
+  border-radius: 9px;
+  background: #fbeeec;
+  color: #8f2c1f;
+  font-size: 0.86rem;
+}
+.alb5-empty {
+  color: var(--alb5-soft);
+  font-size: 0.88rem;
+  margin: 12px 0 0;
+}
+.alb5-updated {
+  display: block;
+  margin-top: 10px;
+  color: var(--alb5-soft);
+  font-size: 0.74rem;
+}
+
+/* cotações */
+.alb5-quotes {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(158px, 1fr));
+  gap: 10px;
+  margin-top: 20px;
+}
+.alb5-quote {
+  text-align: left;
+  background: #fff;
+  border: 1px solid var(--alb5-line);
+  border-radius: 12px;
+  padding: 13px 15px;
+  cursor: pointer;
+  color: inherit;
+  box-shadow: 0 1px 3px rgba(16, 24, 40, 0.05);
+  transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.alb5-quote:hover {
+  transform: translateY(-2px);
+  border-color: #9aa2ae;
+  box-shadow: 0 8px 18px -10px rgba(16, 24, 40, 0.3);
+}
+.alb5-quote.active {
+  border-color: var(--alb5-accent);
+  box-shadow: 0 0 0 1px var(--alb5-accent);
+}
+.alb5-quote-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.alb5-quote b { font-size: 0.9rem; letter-spacing: 0.02em; }
+.alb5-kind {
+  font-size: 0.58rem;
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  padding: 2px 7px;
+  border-radius: 99px;
+  border: 1px solid var(--alb5-line);
+  color: var(--alb5-soft);
+}
+.alb5-kind.cripto { background: #f0ecff; border-color: #d9d0ff; color: #5b47b8; }
+.alb5-kind.acao { background: #e9f2ff; border-color: #cfe0f7; color: #2f5f9e; }
+.alb5-quote strong {
+  display: block;
+  margin-top: 8px;
+  font-size: 1.12rem;
+  font-variant-numeric: tabular-nums;
+}
+.alb5-change {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 5px;
+  font-size: 0.78rem;
+  font-variant-numeric: tabular-nums;
+}
+.up { color: var(--alb5-up); }
+.down { color: var(--alb5-down); }
+
+/* painéis */
+.alb5-panel {
+  margin-top: 22px;
+  background: #fff;
+  border: 1px solid var(--alb5-line);
+  border-radius: 14px;
+  padding: 18px 20px;
+  box-shadow: 0 1px 3px rgba(16, 24, 40, 0.05);
+}
+.alb5-panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.alb5-panel-head h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 1.05rem;
+}
+.alb5-panel-head button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  background: var(--alb5-accent);
+  border: none;
+  border-radius: 9px;
+  padding: 8px 14px;
+  color: #fff;
+  cursor: pointer;
+  font-size: 0.82rem;
+}
+.alb5-panel-head button:disabled { opacity: 0.6; cursor: not-allowed; }
+.alb5-total { font-variant-numeric: tabular-nums; font-weight: 600; }
+
+.alb5-stats,
+.alb5-resume {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 10px;
+  margin-top: 14px;
+}
+.alb5-stats > div,
+.alb5-resume > div {
+  padding: 11px 13px;
+  border: 1px solid var(--alb5-line);
+  border-radius: 10px;
+  background: #fafbfc;
+}
+.alb5-stats b,
+.alb5-resume b {
+  display: block;
+  font-size: 1.18rem;
+  font-variant-numeric: tabular-nums;
+}
+.alb5-stats span,
+.alb5-resume span {
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--alb5-soft);
+}
+
+.alb5-risk {
+  margin-top: 12px;
+  padding: 11px 14px;
+  border-radius: 10px;
+  font-size: 0.88rem;
+  border-left: 3px solid;
+}
+.risk-baixo { border-color: #2f8f5b; background: #eef7f1; }
+.risk-médio { border-color: #b8871f; background: #fbf4e6; }
+.risk-alto { border-color: #c0392b; background: #fbeeec; }
+
+.alb5-analysis {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--alb5-line);
+}
+.alb5-analysis .richtext { color: #2a303a; }
+.alb5-analysis .rt-code {
+  background: #f0f2f5;
+  border-color: var(--alb5-line);
+}
+.alb5-analysis .rt-link { color: #2f5f9e; }
+.alb5-analysis .rt-pre {
+  background: #f7f8fa;
+  border-color: var(--alb5-line);
+}
+.alb5-analysis .rt-pre-bar { background: #eceef2; border-color: var(--alb5-line); }
+
+/* formulário e posições */
+.alb5-form {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 14px;
+}
+.alb5-form input,
+.alb5-form select {
+  background: #fff;
+  border: 1px solid var(--alb5-line);
+  border-radius: 9px;
+  padding: 9px 12px;
+  color: inherit;
+  font: inherit;
+  font-size: 0.86rem;
+  outline: none;
+}
+.alb5-form input { flex: 1 1 120px; min-width: 0; }
+.alb5-form input:focus,
+.alb5-form select:focus { border-color: var(--alb5-accent); }
+.alb5-form button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  background: var(--alb5-accent);
+  border: none;
+  border-radius: 9px;
+  padding: 9px 16px;
+  color: #fff;
+  cursor: pointer;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.alb5-positions {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin-top: 14px;
+}
+.alb5-position {
+  display: grid;
+  grid-template-columns: 72px 1fr auto auto auto;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--alb5-line);
+  border-radius: 10px;
+  background: #fafbfc;
+  font-size: 0.87rem;
+}
+.alb5-position b { font-variant-numeric: tabular-nums; }
+.alb5-position small { color: var(--alb5-soft); font-size: 0.76rem; }
+.alb5-position span { font-variant-numeric: tabular-nums; }
+.alb5-position button {
+  background: transparent;
+  border: none;
+  color: #a4abb6;
+  cursor: pointer;
+  line-height: 0;
+  padding: 3px;
+}
+.alb5-position button:hover { color: var(--alb5-down); }
+
+/* tabela de mercado, no formato de corretora */
+.alb5-mercado { margin-top: 18px; }
+
+.alb5-filtros { display: flex; gap: 6px; margin-bottom: 10px; }
+.alb5-filtros button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid var(--alb5-line);
+  background: #fff;
+  border-radius: 999px;
+  padding: 5px 13px;
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #55637a;
+  cursor: pointer;
+  transition: color 150ms ease, border-color 150ms ease, background 150ms ease;
+}
+.alb5-filtros button:hover { color: #1f2b3a; border-color: var(--alb5-accent); }
+.alb5-filtros button.ativo { background: #1f2b3a; border-color: #1f2b3a; color: #fff; }
+.alb5-filtros button i {
+  font-style: normal;
+  font-size: 0.72rem;
+  opacity: 0.7;
+  font-variant-numeric: tabular-nums;
+}
+
+.alb5-tabela {
+  width: 100%;
+  border-collapse: collapse;
+  background: #fff;
+  border: 1px solid var(--alb5-line);
+  border-radius: 12px;
+  overflow: hidden;
+}
+.alb5-tabela th {
+  padding: 0;
+  border-bottom: 1px solid var(--alb5-line);
+  background: #f7f9fc;
+}
+.alb5-tabela th button {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  width: 100%;
+  padding: 10px 14px;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 0.73rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #7a869c;
+  cursor: pointer;
+}
+.alb5-tabela th button:hover { color: #1f2b3a; }
+.alb5-tabela th.dir button { justify-content: flex-end; }
+
+.alb5-tabela td { padding: 11px 14px; border-bottom: 1px solid rgba(112, 151, 213, 0.1); }
+.alb5-tabela tr:last-child td { border-bottom: 0; }
+.alb5-tabela tbody tr { cursor: pointer; transition: background 140ms ease; }
+.alb5-tabela tbody tr:hover { background: #f4f8ff; }
+.alb5-tabela tbody tr.ativa { background: #eef4ff; box-shadow: inset 3px 0 0 var(--alb5-accent); }
+.alb5-tabela tbody tr:focus-visible { outline: 2px solid var(--alb5-accent); outline-offset: -2px; }
+
+.alb5-tabela td.esq { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.alb5-tabela td.esq b { font-size: 0.92rem; font-weight: 700; color: #1f2b3a; }
+.alb5-tabela td.esq small { flex-basis: 100%; font-size: 0.74rem; color: #8b97ab; }
+.alb5-tabela td.dir { text-align: right; }
+
+/* Números alinhados: em fonte tabular a vírgula fica na mesma coluna e dá
+   para comparar preço batendo o olho, que é o ponto de uma lista dessas. */
+.alb5-tabela td.preco {
+  font-variant-numeric: tabular-nums;
+  font-weight: 650;
+  font-size: 0.93rem;
+  color: #1f2b3a;
+  white-space: nowrap;
+}
+.alb5-tabela td.dir .alb5-change { font-variant-numeric: tabular-nums; justify-content: flex-end; }
+.alb5-sem-dado { color: #a7b1c2; }
+
+@media (max-width: 620px) {
+  .alb5-tabela td, .alb5-tabela th button { padding-left: 10px; padding-right: 10px; }
+  .alb5-tabela td.esq small { display: none; }
+}
+
+/* seletor de moeda */
+.alb5-moedas {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 12px;
+}
+.alb5-moedas button {
+  border: 1px solid var(--alb5-line);
+  background: #fff;
+  border-radius: 999px;
+  padding: 5px 13px;
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #55637a;
+  cursor: pointer;
+  transition: color 150ms ease, border-color 150ms ease, background 150ms ease;
+}
+.alb5-moedas button:hover:not(:disabled) { color: #1f2b3a; border-color: var(--alb5-accent); }
+.alb5-moedas button.ativa {
+  background: #1f2b3a;
+  border-color: #1f2b3a;
+  color: #fff;
+}
+.alb5-moedas button:disabled { opacity: 0.45; cursor: not-allowed; }
+.alb5-moedas small { font-size: 0.72rem; color: #7a869c; }
+
+/* busca de ativos */
+.alb5-search {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+/*
+ * A lista de resultados tem que passar POR CIMA das cotações.
+ *
+ * `.alb5 > *:not(.alb5-gears)` dá `z-index: 1` a TODOS os filhos, para eles
+ * ficarem acima das engrenagens do fundo. Isso empata a busca com o painel de
+ * cotações e, no empate, quem vem depois no HTML ganha — os cartões. Aumentar
+ * o `z-index` do dropdown não resolvia: ele fica preso no contexto de
+ * empilhamento criado pelo pai. Quem precisa subir é O PAI.
+ *
+ * O seletor repete `.alb5 >` de propósito: mesma especificidade da regra
+ * genérica, e vale a que vem depois no arquivo.
+ */
+.alb5 > .alb5-search {
+  z-index: 20;
+}
+
+.alb5-search input {
+  flex: 1;
+  background: #fff;
+  border: 1px solid var(--alb5-line);
+  border-radius: 11px;
+  padding: 12px 15px;
+  font: inherit;
+  font-size: 0.9rem;
+  color: inherit;
+  outline: none;
+  box-shadow: 0 1px 3px rgba(16, 24, 40, 0.05);
+}
+.alb5-search input:focus {
+  border-color: var(--alb5-accent);
+  box-shadow: 0 0 0 3px rgba(31, 43, 58, 0.09);
+}
+.alb5-found {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  z-index: 5;
+  max-height: 290px;
+  overflow-y: auto;
+  background: #fff;
+  border: 1px solid var(--alb5-line);
+  border-radius: 12px;
+  box-shadow: 0 18px 40px -18px rgba(16, 24, 40, 0.4);
+  padding: 5px;
+}
+.alb5-found button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  text-align: left;
+  background: transparent;
+  border: none;
+  border-radius: 8px;
+  padding: 9px 11px;
+  cursor: pointer;
+  color: inherit;
+  font-size: 0.86rem;
+}
+.alb5-found button:hover { background: #f2f4f7; }
+.alb5-found b { min-width: 66px; font-variant-numeric: tabular-nums; }
+.alb5-found span {
+  flex: 1;
+  color: var(--alb5-soft);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.alb5-found i { font-style: normal; }
+
+/* módulos de estudo do ALB5 */
+.alb5-learn-hint {
+  margin: 10px 0 0;
+  color: var(--alb5-soft);
+  font-size: 0.87rem;
+}
+.alb5-topics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 13px;
+}
+.alb5-topics button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  background: #f5f6f9;
+  border: 1px solid var(--alb5-line);
+  border-radius: 99px;
+  padding: 8px 14px;
+  color: inherit;
+  cursor: pointer;
+  font-size: 0.83rem;
+  transition: border-color 0.15s, background 0.15s, transform 0.15s;
+}
+.alb5-topics button:hover:not(:disabled) {
+  background: #fff;
+  border-color: var(--alb5-accent);
+  transform: translateY(-1px);
+}
+.alb5-topics button:disabled { opacity: 0.55; cursor: not-allowed; }
+.alb5-suggest {
+  background: transparent;
+  border: none;
+  border-bottom: 1px dashed currentColor;
+  padding: 0;
+  color: #2f5f9e;
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.87rem;
+}
+.alb5-suggest:hover { color: #1f2b3a; }
+.alb5-suggest:disabled { opacity: 0.6; cursor: not-allowed; }
+.alb5-module-msg {
+  margin: 12px 0 0;
+  padding: 11px 14px;
+  border-radius: 10px;
+  background: #eef4fb;
+  border-left: 3px solid #4a90d9;
+  font-size: 0.87rem;
+  color: #234;
+}
+@media (max-width: 640px) {
+  .alb5-position { grid-template-columns: 60px 1fr auto auto; }
+  .alb5-position small { grid-column: 1 / -1; }
+}
+
+/* Coluna de tendência: some antes de tudo quando a tela aperta — é a
+   informação mais dispensável da tabela. */
+.alb5-col-tendencia { width: 110px; white-space: nowrap; }
+@media (max-width: 900px) {
+  .alb5-col-tendencia { display: none; }
+}
+
+/* posição sem cotação: dizer, em vez de mostrar +0,0% como se fosse resultado */
+.alb5-sem-cotacao {
+  margin: 0 0 10px;
+  padding: 8px 12px;
+  border-left: 3px solid #e0a56e;
+  font-size: 0.85rem;
+  color: #e0a56e;
+}

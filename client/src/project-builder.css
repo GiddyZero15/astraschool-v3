@@ -1,0 +1,117 @@
+/* ===== Construtor de projeto — mesma paleta do Atlas, para os dois lerem como a mesma família de ferramenta. ===== */
+
+.projeto-builder { max-width: 1240px; margin: 0 auto; padding: 40px; }
+
+.projeto-builder-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 25px; margin-bottom: 24px; }
+.projeto-builder-head > div:first-child { max-width: 820px; }
+.projeto-builder-head span { display: flex; align-items: center; gap: 6px; color: #9184d9; font: 800 10px "IBM Plex Mono", monospace; letter-spacing: .1em; }
+.projeto-builder h1 { margin: 9px 0; font-size: clamp(32px, 4.4vw, 54px); line-height: .98; letter-spacing: -.05em; }
+.projeto-builder-head p { margin: 0; color: #607276; line-height: 1.55; }
+.projeto-count { display: flex; align-items: center; gap: 9px; min-width: 145px; padding: 15px; background: #dcefe8; border-radius: 10px; }
+.projeto-count b { font: 800 34px "IBM Plex Mono", monospace; color: #0c4b58; }
+.projeto-count span { font-size: 11px; line-height: 1.35; }
+
+.projeto-request { padding: 24px; background: #0e424e; border-radius: 15px; color: #eef7f3; box-shadow: 0 18px 40px rgba(11, 49, 57, .14); }
+.projeto-request label { display: grid; gap: 7px; margin-top: 12px; }
+.projeto-request label > span { font-size: 12px; font-weight: 800; }
+.projeto-request textarea { width: 100%; min-height: 90px; padding: 12px; color: #203d41; background: #fdfbf5; border: 1px solid #9cc4bd; border-radius: 8px; font: inherit; resize: vertical; }
+.projeto-request > button { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 16px; padding: 13px 17px; color: #143d46 !important; background: #ed946c; border-radius: 9px; font-weight: 900; border: none; }
+.projeto-request > button:disabled { opacity: .7; }
+
+.projeto-area-escolha { display: flex; gap: 8px; }
+/* !important: o redesenho (nocturne-views.css) tem uma regra genérica para
+   botão de tela antiga que pinta o texto de var(--nx-text) sem !important —
+   mais específica que uma classe só, então ganhava mesmo sem querer. Contra
+   fundo escuro passava batido; contra o fundo claro de "Salvar no caderno"
+   virava texto quase branco em cima de quase branco, invisível. */
+.projeto-area-escolha button { padding: 9px 14px; color: #cbe2da !important; background: #1c5964; border: 1px solid #2c7684; border-radius: 7px; font-size: 12px; font-weight: 800; }
+.projeto-area-escolha button.on { color: #143d46 !important; background: #ed946c; border-color: #ed946c; }
+
+.projeto-notice { display: flex; align-items: center; gap: 7px; margin: 15px 0; padding: 10px 12px; color: #2d6b4e; background: #e2f0e9; border-radius: 8px; font-size: 13px; }
+.projeto-error { display: flex; align-items: flex-start; gap: 10px; margin: 15px 0; padding: 12px; color: #873d2d; background: #fff0e9; border-radius: 8px; }
+.projeto-error button { margin-top: 6px; padding: 6px 10px; color: #873d2d !important; background: #ffd9c7; border-radius: 6px; font-size: 12px; font-weight: 800; }
+
+.projeto-workspace { display: grid; grid-template-columns: 280px minmax(0, 1fr); gap: 17px; margin-top: 18px; }
+.projeto-workspace > aside { align-self: start; padding: 12px; background: #fffdf8; border: 1px solid #d8dfd8; border-radius: 11px; }
+.projeto-workspace > aside header { display: flex; align-items: center; gap: 7px; padding: 6px 5px 12px; color: #234d54; font-size: 13px; }
+.projeto-workspace > aside > p { padding: 7px; color: #6a7977; font-size: 12px; line-height: 1.55; }
+.projeto-workspace > aside button { width: 100%; display: flex; align-items: center; gap: 8px; padding: 11px 7px; text-align: left; background: transparent; border: none; border-top: 1px solid #e5e8e1; }
+.projeto-workspace > aside button.selected { background: #e5f1eb; border-radius: 7px; }
+.projeto-workspace > aside button > span:first-child { width: 7px; height: 7px; flex: 0 0 auto; border-radius: 50%; background: #e0a56e; }
+.projeto-workspace > aside button > span.ready { background: #4d9471; }
+.projeto-workspace > aside button div { min-width: 0; flex: 1; }
+.projeto-workspace > aside button b { display: block; overflow: hidden; color: #23434a; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; }
+.projeto-workspace > aside button small { color: #71817f; font-size: 10px; }
+
+.projeto-vazio { display: grid; place-items: center; min-height: 430px; padding: 40px; text-align: center; background: #fffdf8; border: 1px dashed #b8cec6; border-radius: 11px; }
+.projeto-vazio svg { color: #3a7b85; }
+.projeto-vazio h2 { margin: 13px 0 5px; }
+.projeto-vazio p { max-width: 420px; margin: 0; color: #6b7a78; line-height: 1.6; }
+
+.projeto-detalhe { padding: 24px; background: #fffdf8; border: 1px solid #d8dfd8; border-radius: 11px; }
+.projeto-detalhe > header { display: flex; justify-content: space-between; gap: 18px; }
+.projeto-detalhe > header > div:first-child > span { color: #9184d9; font: 800 10px "IBM Plex Mono", monospace; }
+.projeto-detalhe h2 { margin: 7px 0; font-size: 28px; letter-spacing: -.04em; }
+.projeto-detalhe header p { max-width: 670px; margin: 0; color: #5e7073; line-height: 1.55; }
+.projeto-detalhe header small { display: block; margin-top: 8px; color: #8b7160; }
+.projeto-status { display: flex; align-items: center; gap: 6px; height: max-content; padding: 8px; color: #376d57; background: #e2f0e9; border-radius: 7px; font-size: 12px; font-weight: 800; white-space: nowrap; }
+.projeto-status.needs-information { color: #8a552d; background: #fff0dd; }
+
+.projeto-aviso-uefn { display: flex; align-items: center; gap: 8px; margin: 14px 0 0; padding: 10px 12px; color: #8a552d; background: #fff0dd; border-radius: 8px; font-size: 12px; line-height: 1.45; }
+
+.projeto-grid { display: grid; grid-template-columns: 1fr 1.3fr; gap: 14px; margin-top: 16px; }
+.projeto-grid > article { padding: 15px; border: 1px solid #e1e4dc; border-radius: 9px; min-width: 0; }
+.projeto-detalhe h3 { display: flex; align-items: center; gap: 6px; margin: 0 0 12px; color: #1c4d57; font-size: 15px; }
+.projeto-detalhe h3 svg { color: #9184d9; }
+
+.projeto-arvore { display: grid; gap: 2px; padding: 0; margin: 0; list-style: none; font-size: 12px; }
+.projeto-arvore li { display: flex; align-items: baseline; gap: 6px; padding: 5px 0; border-bottom: 1px solid #f1f3ee; }
+.projeto-arvore li svg { flex: 0 0 auto; color: #77908a; }
+.projeto-arvore li b { color: #23434a; font-weight: 700; }
+.projeto-arvore li small { color: #79817d; font-size: 10.5px; }
+
+.projeto-arquivo { margin-top: 8px; padding: 10px; background: #f4f0e8; border-radius: 7px; }
+.projeto-arquivo summary { display: flex; align-items: center; gap: 7px; cursor: pointer; font-size: 12px; font-weight: 800; color: #23434a; }
+.projeto-arquivo summary small { color: #79817d; font-weight: 400; margin-left: 4px; }
+.projeto-arquivo pre { margin: 10px 0; padding: 10px; overflow: auto; max-height: 320px; color: #eef7f3; background: #16343b; border-radius: 7px; font-size: 11.5px; line-height: 1.55; }
+.projeto-arquivo button { display: flex; align-items: center; gap: 6px; padding: 6px 9px; color: #145462 !important; background: #e2f0e9; border-radius: 6px; font-size: 11px; font-weight: 800; }
+
+.projeto-setup { margin-top: 16px; padding: 15px; border: 1px solid #e1e4dc; border-radius: 9px; }
+.projeto-setup ol { margin: 0; padding-left: 19px; color: #405b60; font-size: 12.5px; line-height: 1.6; }
+
+.projeto-riscos { margin-top: 16px; padding: 15px; background: #fff0dd; border-radius: 9px; }
+.projeto-riscos h3 { color: #8a552d; }
+.projeto-riscos h3 svg { color: #ed956d; }
+.projeto-riscos ul { margin: 0; padding-left: 19px; color: #8a552d; font-size: 12.5px; line-height: 1.6; }
+
+.projeto-validacao { margin-top: 16px; padding: 15px; background: #edf3ef; border: 1px solid #d3e1d9; border-radius: 9px; }
+.projeto-validacao > div { display: flex; gap: 10px; align-items: flex-start; }
+.projeto-validacao h3 { margin: 0; }
+.projeto-validacao p { margin: 4px 0 0; color: #526968; font-size: 12px; line-height: 1.45; }
+.projeto-validacao ul { display: flex; flex-wrap: wrap; gap: 7px; padding: 0; margin: 14px 0 0; list-style: none; }
+.projeto-validacao li { display: flex; align-items: center; gap: 4px; padding: 5px 7px; color: #3d6d57; background: #dbebe2; border-radius: 5px; font-size: 10px; }
+.projeto-validacao li.invalid { color: #9a5b34; background: #ffeddc; }
+.projeto-faltando { margin-top: 12px !important; color: #894f2c !important; }
+
+.projeto-acoes { display: flex; gap: 10px; margin-top: 16px; flex-wrap: wrap; }
+.projeto-baixar, .projeto-salvar { display: flex; align-items: center; gap: 7px; padding: 10px 13px; border-radius: 7px; font-size: 12px; font-weight: 800; border: none; }
+.projeto-baixar { color: #143d46 !important; background: #ed946c; }
+.projeto-salvar { color: #145462 !important; background: #e2f0e9; }
+
+.projeto-ponte { margin-top: 20px; padding: 16px; background: #103e49; border-radius: 10px; color: #eef7f3; }
+.projeto-ponte h3 { display: flex; align-items: center; gap: 6px; margin: 0 0 8px; }
+.projeto-ponte h3 svg { color: #ed956d; }
+.projeto-ponte p { margin: 0 0 10px; color: #cbe2da; font-size: 12.5px; line-height: 1.5; }
+.projeto-ponte-codigo { width: 100%; padding: 8px; color: #cbe2da; background: #16343b; border: 1px solid #2c7684; border-radius: 6px; font-family: "IBM Plex Mono", monospace; font-size: 11px; resize: none; }
+.projeto-ponte button { display: flex; align-items: center; gap: 7px; margin-top: 10px; padding: 9px 12px; color: #143d46 !important; background: #ed946c; border-radius: 7px; font-size: 12px; font-weight: 800; }
+
+.projeto-json { margin-top: 14px; color: #6a7977; font-size: 11px; }
+.projeto-json pre { max-height: 300px; overflow: auto; padding: 10px; background: #16343b; color: #cbe2da; border-radius: 7px; }
+
+@media (max-width: 820px) {
+  .projeto-builder { padding: 25px 17px; }
+  .projeto-builder-head { align-items: flex-start; flex-direction: column; }
+  .projeto-grid, .projeto-workspace { grid-template-columns: 1fr; }
+  .projeto-workspace > aside { max-height: 260px; overflow: auto; }
+  .projeto-detalhe > header { align-items: flex-start; flex-direction: column; }
+}

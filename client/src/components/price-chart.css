@@ -1,0 +1,72 @@
+/*
+ * Gráfico de preço — no idioma Nocturne.
+ *
+ * Prefixo `pc-` conferido contra todos os .css antes de usar.
+ */
+
+.pc-caixa {
+  display: grid;
+  gap: 8px;
+  padding: 12px 14px;
+  border-radius: 6px;
+  background: var(--nx-surface-2, rgba(255, 255, 255, 0.02));
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.05);
+}
+
+.pc-topo,
+.pc-rodape { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+
+.pc-var {
+  font-family: var(--nx-mono, monospace);
+  font-size: 12px;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+.pc-var.alta { color: var(--nx-ok, #7ee1a8); }
+.pc-var.baixa { color: var(--nx-warn, #e0a56e); }
+.pc-var.lado { color: var(--nx-accent, #9184d9); }
+
+/* O desenho estica na largura, e o eixo fica por cima em posição absoluta —
+   dentro do SVG o texto esticaria junto com o `preserveAspectRatio="none"`. */
+.pc-tela { position: relative; }
+.pc-tela svg { display: block; width: 100%; height: auto; }
+
+.pc-eixo {
+  position: absolute;
+  inset: 0 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 2px 0;
+  pointer-events: none;
+}
+.pc-eixo span {
+  padding: 1px 5px;
+  border-radius: 2px;
+  background: rgba(10, 12, 20, 0.72);
+  font-size: 10px;
+  color: color-mix(in srgb, var(--nx-text, #e9e8f4) 62%, transparent);
+}
+
+.pc-vazio { place-items: center; text-align: center; padding: 26px 16px; }
+.pc-vazio p {
+  margin: 6px 0 0;
+  max-width: 340px;
+  font-size: 12px;
+  line-height: 1.55;
+  color: color-mix(in srgb, var(--nx-text, #e9e8f4) 55%, transparent);
+}
+
+/* ── linha miúda da tabela ── */
+
+.pc-spark { display: inline-flex; align-items: center; justify-content: center; }
+.pc-spark svg { display: block; }
+
+/* Enquanto o histórico não chega, um traço no lugar — sem isto a coluna
+   inteira "pula" de largura quando os gráficos aparecem. */
+.pc-spark-vazio {
+  display: block;
+  width: 100%;
+  height: 1px;
+  background: rgba(255, 255, 255, 0.08);
+}

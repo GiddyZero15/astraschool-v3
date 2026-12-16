@@ -1,0 +1,55 @@
+/*
+ * Gráfico de barras — Nocturne.
+ * Prefixo `bc-` conferido contra todos os .css antes de usar.
+ */
+
+.bc-caixa { display: grid; gap: 6px; }
+
+.bc-barras { display: flex; align-items: flex-end; gap: 6px; }
+
+.bc-coluna { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; height: 100%; min-width: 0; }
+
+.bc-valor {
+  font-size: 10px;
+  text-align: center;
+  margin-bottom: 4px;
+  color: color-mix(in srgb, var(--nx-text, #e9e8f4) 55%, transparent);
+  min-height: 13px;
+}
+
+/* O trilho guarda a altura para a barra crescer de baixo para cima. */
+.bc-trilho { flex: 1; display: flex; align-items: flex-end; }
+
+.bc-trilho i {
+  display: block;
+  width: 100%;
+  min-height: 2px;
+  border-radius: 2px 2px 0 0;
+  background: rgba(145, 132, 217, 0.35);
+  transition: height 300ms ease;
+}
+
+/* Hoje é o único que ganha o acento cheio — é a informação que se procura. */
+.bc-trilho i.nx-hoje {
+  background: var(--nx-accent, #9184d9);
+  box-shadow: 0 0 10px rgba(145, 132, 217, 0.45);
+}
+
+.bc-rotulos { display: flex; gap: 6px; }
+.bc-rotulos span {
+  flex: 1;
+  text-align: center;
+  font-family: var(--nx-mono, monospace);
+  font-size: 9px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--nx-text, #e9e8f4) 45%, transparent);
+}
+.bc-rotulos span.nx-hoje { color: var(--nx-accent, #9184d9); }
+
+.bc-vazio {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: color-mix(in srgb, var(--nx-text, #e9e8f4) 50%, transparent);
+}

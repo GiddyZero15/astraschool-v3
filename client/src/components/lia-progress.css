@@ -1,0 +1,155 @@
+/*
+ * Painel de "a LIA está trabalhando".
+ *
+ * Prefixo `liawork` de propósito: `.lia-progress` já existe no index.css como
+ * uma barrinha de 7px verde-clara, e reusar o nome deixava este painel
+ * espremido e ilegível. Nome de classe novo se confere antes de usar.
+ *
+ * As cores vêm dos tokens do tema (--nova-*). A primeira versão montava tudo
+ * com `color-mix(currentColor)`, que herdava a cor do texto de onde caísse.
+ * Cor de painel se declara, não se adivinha.
+ */
+
+.liawork {
+  position: relative;
+  display: grid;
+  gap: 0.85rem;
+  padding: 1.05rem 1.2rem;
+  border: 1px solid var(--nova-line, rgba(139, 171, 225, 0.18));
+  border-radius: 16px;
+  background:
+    radial-gradient(120% 160% at 0% 0%, rgba(145, 132, 217, 0.09), transparent 60%),
+    var(--nova-panel, rgba(13, 20, 37, 0.78));
+  box-shadow: 0 10px 34px rgba(0, 0, 0, 0.28);
+  color: var(--nova-ink, #f5f8ff);
+  overflow: hidden;
+}
+
+/* Fio de luz no topo: mostra atividade sem competir com o conteúdo. */
+.liawork::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--nova-cyan, #9184d9), var(--nova-violet, #9184d9), transparent);
+  opacity: 0.75;
+  animation: liawork-varredura 2.4s var(--nova-ease, ease) infinite;
+}
+
+@keyframes liawork-varredura {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(100%); }
+}
+
+.liawork-compact {
+  padding: 0.75rem 0.95rem;
+  gap: 0.6rem;
+  border-radius: 13px;
+}
+
+.liawork > header {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.liawork > header > svg {
+  flex: none;
+  color: var(--nova-cyan, #9184d9);
+}
+
+.liawork > header > div {
+  display: grid;
+  gap: 0.2rem;
+  min-width: 0;
+}
+
+.liawork > header b {
+  font-size: 0.98rem;
+  font-weight: 650;
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+  color: var(--nova-ink, #f5f8ff);
+}
+
+.liawork > header small {
+  font-size: 0.8rem;
+  line-height: 1.3;
+  color: var(--nova-muted, #9caac3);
+  font-variant-numeric: tabular-nums;
+}
+
+.liawork-bar {
+  height: 6px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: rgba(139, 171, 225, 0.14);
+}
+
+.liawork-bar > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--nova-cyan, #9184d9), var(--nova-violet, #9184d9));
+  box-shadow: 0 0 14px rgba(145, 132, 217, 0.45);
+  /* Anda suave: saltos bruscos dão impressão de travada. */
+  transition: width 900ms var(--nova-ease, ease);
+}
+
+.liawork-mente > button {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  width: 100%;
+  padding: 0.4rem 0;
+  border: 0;
+  background: none;
+  color: var(--nova-muted, #9caac3);
+  font: inherit;
+  font-size: 0.83rem;
+  cursor: pointer;
+  transition: color 160ms ease;
+}
+
+.liawork-mente > button:hover { color: var(--nova-ink, #f5f8ff); }
+.liawork-mente > button > span { flex: 1; text-align: left; }
+.liawork-mente svg { flex: none; transition: transform 200ms var(--nova-ease, ease); }
+.liawork-mente svg.girado { transform: rotate(180deg); }
+
+.liawork-mente-corpo {
+  max-height: 12rem;
+  overflow-y: auto;
+  margin-top: 0.4rem;
+  padding: 0.8rem 0.9rem;
+  border: 1px solid var(--nova-line, rgba(139, 171, 225, 0.18));
+  border-radius: 12px;
+  background: rgba(6, 10, 20, 0.55);
+}
+
+.liawork-mente-nota {
+  display: block;
+  margin-bottom: 0.55rem;
+  font-size: 0.72rem;
+  line-height: 1.4;
+  color: var(--nova-muted, #9caac3);
+  opacity: 0.8;
+}
+
+.liawork-mente-corpo p {
+  margin: 0;
+  font-size: 0.82rem;
+  line-height: 1.65;
+  color: var(--nova-muted, #9caac3);
+  /* O raciocínio vem em texto corrido, com quebras que importam. */
+  white-space: pre-wrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .liawork-bar > span { transition: none; }
+  .liawork::before { animation: none; }
+}
+
+@media (max-width: 640px) {
+  .liawork { padding: 0.9rem 1rem; border-radius: 14px; }
+  .liawork > header b { font-size: 0.92rem; }
+}

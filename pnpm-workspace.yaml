@@ -1,0 +1,17 @@
+packages:
+  - .
+
+# NÃO habilite `onlyBuiltDependencies` aqui.
+#
+# O pnpm avisa "Ignored build scripts: @tailwindcss/oxide, esbuild" na
+# instalação. O aviso é feio, mas é SÓ um aviso: esses dois pacotes trazem
+# binário pronto por plataforma, e sem rodar script nenhum o Tailwind gera o
+# CSS normalmente e o `pnpm build` passa — foi medido.
+#
+# Habilitar esses scripts para calar o aviso QUEBROU a instalação no
+# computador de um amigo: o lockfile tem quatro versões de esbuild e a 0.28.2
+# falhou no script de instalação dela, derrubando o `pnpm install` inteiro e
+# deixando o app sem subir.
+#
+# Aviso feio numa janela que ninguém lê é melhor que instalação que não
+# termina na máquina dos outros.

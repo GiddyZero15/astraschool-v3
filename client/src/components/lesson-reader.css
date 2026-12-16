@@ -1,0 +1,505 @@
+/*
+ * Leitor de aula.
+ *
+ * Prefixo `aula-`, conferido contra o index.css antes de usar: reusar um nome
+ * já existente foi o que deixou o painel de progresso espremido e verde.
+ *
+ * A ideia visual é dar a cada parte da aula um peso diferente, para o olho
+ * achar o que procura sem reler tudo: o resumo puxa a leitura, os conceitos
+ * viram cartões, o exercício é um bloco fechado com suas ações, e a revisão
+ * esconde a resposta até o aluno pedir.
+ */
+
+.aula {
+  display: grid;
+  gap: 1.6rem;
+  color: var(--nova-ink, #f5f8ff);
+}
+
+/* --- abas da aula --- */
+.aula-abas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding-bottom: 2px;
+  border-bottom: 1px solid var(--nova-line, rgba(139, 171, 225, 0.18));
+}
+.aula-abas button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0.55rem 0.95rem;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: none;
+  color: var(--nova-muted, #9caac3);
+  font: inherit;
+  font-size: 0.87rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: color 160ms ease, border-color 160ms ease;
+}
+.aula-abas button:hover { color: var(--nova-ink, #f5f8ff); }
+.aula-abas button.ativa {
+  color: var(--nova-cyan, #9184d9);
+  border-bottom-color: var(--nova-cyan, #9184d9);
+}
+.aula-abas svg { flex: none; }
+
+/* --- checklist do que o aluno tem que saber fazer --- */
+.aula-checklist { display: grid; gap: 0.5rem; margin: 0; padding: 0; list-style: none; }
+.aula-checklist li {
+  position: relative;
+  padding: 0.6rem 0.9rem 0.6rem 2.1rem;
+  border: 1px solid rgba(126, 225, 168, 0.28);
+  border-radius: 11px;
+  background: rgba(126, 225, 168, 0.06);
+  font-size: 0.92rem;
+  line-height: 1.55;
+}
+.aula-checklist li::before {
+  content: "✓";
+  position: absolute;
+  left: 0.85rem;
+  color: var(--nova-mint, #7ee1a8);
+  font-weight: 700;
+}
+
+/* --- aprofundamento e mundo real --- */
+.aula-aprofundar, .aula-mundo {
+  padding: 0.9rem 1.05rem;
+  border: 1px solid var(--nova-line, rgba(139, 171, 225, 0.18));
+  border-radius: 13px;
+  background: var(--nova-panel, rgba(13, 20, 37, 0.78));
+  font-size: 0.94rem;
+}
+
+/* --- erros comuns --- */
+.aula-erros { display: grid; gap: 0.6rem; }
+.aula-erro {
+  padding: 0.85rem 1rem;
+  border-left: 3px solid var(--nova-orange, #e0a56e);
+  border-radius: 0 11px 11px 0;
+  background: rgba(224, 165, 110, 0.07);
+}
+.aula-erro > b { display: block; margin-bottom: 0.4rem; font-size: 0.94rem; color: var(--nova-orange, #e0a56e); }
+.aula-erro p { margin: 0 0 0.3rem; font-size: 0.88rem; line-height: 1.55; color: var(--nova-muted, #9caac3); }
+.aula-erro p:last-child { margin-bottom: 0; }
+.aula-erro p > span { font-weight: 650; color: var(--nova-ink, #f5f8ff); }
+
+/* --- glossário --- */
+.aula-glossario { display: grid; gap: 0.5rem; margin: 0; }
+.aula-glossario > div {
+  display: grid;
+  gap: 0.15rem;
+  padding: 0.6rem 0.85rem;
+  border: 1px solid var(--nova-line, rgba(139, 171, 225, 0.18));
+  border-radius: 10px;
+}
+.aula-glossario dt { font-size: 0.9rem; font-weight: 650; color: var(--nova-cyan, #9184d9); }
+.aula-glossario dd { margin: 0; font-size: 0.87rem; line-height: 1.5; color: var(--nova-muted, #9caac3); }
+
+/* --- resumo: entrada da aula, maior e mais claro --- */
+.aula-resumo {
+  margin: 0;
+  padding-left: 0.95rem;
+  border-left: 3px solid var(--nova-cyan, #9184d9);
+  font-size: 1.02rem;
+  line-height: 1.7;
+  color: var(--nova-ink, #f5f8ff);
+}
+
+/* --- blocos --- */
+.aula-bloco { display: grid; gap: 0.85rem; }
+
+.aula-bloco > h4 {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin: 0;
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--nova-muted, #9caac3);
+}
+
+.aula-bloco > h4 > svg { color: var(--nova-cyan, #9184d9); }
+
+/* --- conceitos --- */
+.aula-conceitos { display: grid; gap: 0.7rem; }
+
+.aula-conceito {
+  padding: 0.9rem 1.05rem;
+  border: 1px solid var(--nova-line, rgba(139, 171, 225, 0.18));
+  border-radius: 13px;
+  background: var(--nova-panel, rgba(13, 20, 37, 0.78));
+}
+
+.aula-conceito > b {
+  display: block;
+  margin-bottom: 0.35rem;
+  font-size: 0.98rem;
+  font-weight: 650;
+  color: var(--nova-cyan, #9184d9);
+}
+
+/* --- exemplo guiado --- */
+.aula-cenario {
+  margin: 0;
+  font-size: 0.95rem;
+  line-height: 1.65;
+  color: var(--nova-muted, #9caac3);
+}
+
+.aula-passo-a-passo {
+  padding: 0.85rem 1rem;
+  border-left: 2px solid var(--nova-line, rgba(139, 171, 225, 0.18));
+  font-size: 0.93rem;
+}
+
+/* --- exercícios --- */
+.aula-exercicios {
+  display: grid;
+  gap: 0.85rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: none;
+}
+
+.aula-exercicio {
+  display: grid;
+  gap: 0.7rem;
+  padding: 1rem 1.15rem;
+  border: 1px solid var(--nova-line, rgba(139, 171, 225, 0.18));
+  border-radius: 14px;
+  background: var(--nova-panel, rgba(13, 20, 37, 0.78));
+}
+
+.aula-exercicio-topo { display: flex; gap: 0.75rem; align-items: flex-start; }
+
+.aula-numero {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 1.65rem;
+  height: 1.65rem;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--nova-cyan, #9184d9), var(--nova-violet, #9184d9));
+  color: #071016;
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.aula-criterio {
+  margin: 0;
+  padding: 0.5rem 0.7rem;
+  border-radius: 9px;
+  background: rgba(126, 225, 168, 0.1);
+  font-size: 0.86rem;
+  line-height: 1.55;
+  color: var(--nova-mint, #7ee1a8);
+}
+
+.aula-criterio > b { color: inherit; font-weight: 650; }
+
+.aula-exercicio-acoes { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+
+.aula-exercicio-acoes button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.4rem 0.75rem;
+  border-radius: 999px;
+  border: 1px solid var(--nova-line, rgba(139, 171, 225, 0.18));
+  background: transparent;
+  color: var(--nova-muted, #9caac3);
+  font: inherit;
+  font-size: 0.82rem;
+  cursor: pointer;
+  transition: color 160ms ease, border-color 160ms ease, background 160ms ease;
+}
+
+.aula-exercicio-acoes button:hover {
+  color: var(--nova-ink, #f5f8ff);
+  border-color: var(--nova-cyan, #9184d9);
+  background: rgba(145, 132, 217, 0.08);
+}
+
+.aula-lab-botao { color: var(--nova-cyan, #9184d9) !important; }
+
+.aula-dica {
+  padding: 0.75rem 0.95rem;
+  border-radius: 11px;
+  border: 1px dashed rgba(224, 165, 110, 0.4);
+  background: rgba(224, 165, 110, 0.07);
+  font-size: 0.9rem;
+}
+
+/* --- cartões de revisão --- */
+.aula-cartoes {
+  display: grid;
+  gap: 0.6rem;
+  grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+}
+
+.aula-cartao {
+  display: grid;
+  gap: 0.35rem;
+  padding: 0.85rem 1rem;
+  border: 1px solid var(--nova-line, rgba(139, 171, 225, 0.18));
+  border-radius: 12px;
+  background: var(--nova-panel, rgba(13, 20, 37, 0.78));
+  color: var(--nova-ink, #f5f8ff);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 160ms ease, transform 160ms var(--nova-ease, ease);
+}
+
+.aula-cartao:hover { border-color: var(--nova-violet, #9184d9); transform: translateY(-1px); }
+.aula-cartao.revelado { border-color: var(--nova-mint, #7ee1a8); }
+.aula-cartao > b { font-size: 0.93rem; font-weight: 650; line-height: 1.4; }
+.aula-cartao > span { font-size: 0.88rem; line-height: 1.55; color: var(--nova-muted, #9caac3); }
+.aula-cartao > small { font-size: 0.75rem; color: var(--nova-muted, #9caac3); opacity: 0.65; }
+
+/* --- links --- */
+.aula-links { display: grid; gap: 0.5rem; margin: 0; padding: 0; list-style: none; }
+
+.aula-links > li {
+  display: grid;
+  gap: 0.15rem;
+  padding-left: 0.85rem;
+  border-left: 2px solid var(--nova-line, rgba(139, 171, 225, 0.18));
+}
+
+.aula-links a { color: var(--nova-cyan, #9184d9); font-size: 0.92rem; text-decoration: none; }
+.aula-links a:hover { text-decoration: underline; }
+.aula-links span { font-size: 0.84rem; color: var(--nova-muted, #9caac3); }
+
+/* --- convite para o próximo nível, ao concluir o módulo --- */
+.course-evoluir {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin: 1.1rem 0;
+  padding: 1.05rem 1.2rem;
+  border: 1px solid rgba(126, 225, 168, 0.32);
+  border-radius: 15px;
+  background:
+    radial-gradient(120% 180% at 100% 0%, rgba(126, 225, 168, 0.12), transparent 65%),
+    var(--nova-panel, rgba(13, 20, 37, 0.78));
+}
+
+.course-evoluir > div { display: grid; gap: 0.25rem; min-width: 0; }
+.course-evoluir b { font-size: 1rem; font-weight: 650; color: var(--nova-mint, #7ee1a8); }
+.course-evoluir p { margin: 0; font-size: 0.9rem; line-height: 1.6; color: var(--nova-muted, #9caac3); }
+.course-evoluir strong { color: var(--nova-ink, #f5f8ff); font-weight: 650; }
+
+.course-evoluir > button {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.6rem 1.1rem;
+  border: 0;
+  border-radius: 999px;
+  background: linear-gradient(135deg, var(--nova-mint, #7ee1a8), var(--nova-cyan, #9184d9));
+  color: #071016;
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 650;
+  cursor: pointer;
+  transition: transform 160ms var(--nova-ease, ease), filter 160ms ease;
+}
+
+.course-evoluir > button:hover:not(:disabled) { transform: translateY(-1px); filter: brightness(1.06); }
+.course-evoluir > button:disabled { opacity: 0.5; cursor: not-allowed; }
+
+@media (prefers-reduced-motion: reduce) {
+  .aula-cartao { transition: none; }
+  .aula-cartao:hover { transform: none; }
+  .course-evoluir > button { transition: none; }
+  .course-evoluir > button:hover:not(:disabled) { transform: none; }
+}
+
+@media (max-width: 640px) {
+  .aula { gap: 1.25rem; }
+  .aula-exercicio { padding: 0.85rem 0.95rem; }
+  .aula-cartoes { grid-template-columns: 1fr; }
+}
+
+/* --- prática interativa --- */
+.aula-ir-praticar {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.4rem;
+  padding: 0.7rem 1.1rem;
+  border-radius: 10px;
+  border: 1px solid var(--nova-cyan, #9184d9);
+  background: rgba(145, 132, 217, 0.14);
+  color: var(--nova-ink, #f5f8ff);
+  font-weight: 650;
+  cursor: pointer;
+}
+.aula-ir-praticar:hover { background: rgba(145, 132, 217, 0.26); }
+
+.pratica-placar {
+  display: grid;
+  gap: 0.5rem;
+  padding: 0.8rem 1rem;
+  border-radius: 12px;
+  border: 1px solid var(--nova-line, rgba(139, 171, 225, 0.18));
+  background: var(--nova-panel, rgba(13, 20, 37, 0.78));
+}
+.pratica-placar > div:first-child { display: flex; flex-wrap: wrap; gap: 0.4rem 1rem; align-items: baseline; }
+.pratica-placar b { font-size: 0.95rem; }
+.pratica-placar span { font-size: 0.85rem; color: var(--nova-muted, #9caac3); }
+.pratica-placar.completa { border-color: var(--nova-mint, #7ee1a8); }
+.pratica-placar.completa b { color: var(--nova-mint, #7ee1a8); }
+.pratica-barra { height: 4px; border-radius: 99px; background: rgba(255, 255, 255, 0.08); overflow: hidden; }
+.pratica-barra i { display: block; height: 100%; background: var(--nova-cyan, #9184d9); transition: width 400ms ease; }
+.pratica-placar.completa .pratica-barra i { background: var(--nova-mint, #7ee1a8); }
+
+.pratica-quiz { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.9rem; }
+.pratica-pergunta {
+  padding: 0.9rem 1rem;
+  border-radius: 12px;
+  border: 1px solid var(--nova-line, rgba(139, 171, 225, 0.18));
+  background: var(--nova-panel, rgba(13, 20, 37, 0.78));
+}
+.pratica-pergunta.certa { border-color: rgba(126, 225, 168, 0.55); }
+.pratica-pergunta.errada { border-color: rgba(239, 107, 107, 0.55); }
+.pratica-pergunta-topo { display: flex; gap: 0.75rem; align-items: flex-start; }
+.pratica-alternativas { display: grid; gap: 0.45rem; margin-top: 0.7rem; }
+.pratica-alternativa {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  width: 100%;
+  text-align: left;
+  padding: 0.55rem 0.75rem;
+  border-radius: 9px;
+  border: 1px solid var(--nova-line, rgba(139, 171, 225, 0.18));
+  background: rgba(255, 255, 255, 0.02);
+  color: var(--nova-ink, #f5f8ff);
+  font-size: 0.9rem;
+  line-height: 1.45;
+  cursor: pointer;
+}
+.pratica-alternativa:hover:not(:disabled) { border-color: var(--nova-cyan, #9184d9); background: rgba(145, 132, 217, 0.08); }
+.pratica-alternativa:disabled { cursor: default; }
+.pratica-alternativa > i {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 50%;
+  border: 1px solid currentColor;
+  font-style: normal;
+  font-size: 0.75rem;
+  opacity: 0.8;
+}
+.pratica-alternativa > span { flex: 1; }
+.pratica-alternativa.correta { border-color: var(--nova-mint, #7ee1a8); background: rgba(126, 225, 168, 0.1); }
+.pratica-alternativa.correta > svg { color: var(--nova-mint, #7ee1a8); }
+.pratica-alternativa.escolhida-errada { border-color: #ef6b6b; background: rgba(239, 107, 107, 0.1); }
+.pratica-alternativa.escolhida-errada > svg { color: #ef6b6b; }
+.pratica-alternativa.apagada { opacity: 0.5; }
+.pratica-explicacao {
+  margin-top: 0.7rem;
+  padding: 0.6rem 0.8rem;
+  border-left: 3px solid var(--nova-cyan, #9184d9);
+  font-size: 0.88rem;
+  color: var(--nova-muted, #9caac3);
+}
+.pratica-explicacao > b { color: var(--nova-ink, #f5f8ff); }
+.pratica-pergunta.certa .pratica-explicacao { border-left-color: var(--nova-mint, #7ee1a8); }
+.pratica-pergunta.errada .pratica-explicacao { border-left-color: #ef6b6b; }
+.pratica-quiz-fim {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  margin-top: 0.9rem;
+  font-size: 0.9rem;
+}
+.pratica-quiz-fim button,
+.pratica-rodar,
+.pratica-corrigir {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.45rem 0.8rem;
+  border-radius: 8px;
+  border: 1px solid var(--nova-line, rgba(139, 171, 225, 0.28));
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--nova-ink, #f5f8ff);
+  font-size: 0.82rem;
+  cursor: pointer;
+}
+.pratica-corrigir { border-color: var(--nova-cyan, #9184d9); background: rgba(145, 132, 217, 0.16); font-weight: 650; }
+.pratica-corrigir:hover:not(:disabled) { background: rgba(145, 132, 217, 0.28); }
+.pratica-rodar:hover:not(:disabled), .pratica-quiz-fim button:hover { border-color: var(--nova-cyan, #9184d9); }
+.pratica-rodar:disabled, .pratica-corrigir:disabled { opacity: 0.55; cursor: not-allowed; }
+
+.pratica-editor {
+  width: 100%;
+  box-sizing: border-box;
+  margin-top: 0.75rem;
+  padding: 0.7rem 0.85rem;
+  border-radius: 9px;
+  border: 1px solid var(--nova-line, rgba(139, 171, 225, 0.22));
+  background: rgba(3, 6, 12, 0.55);
+  color: var(--nova-ink, #f5f8ff);
+  font: inherit;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  resize: vertical;
+}
+.pratica-editor.codigo { font-family: "JetBrains Mono", "Cascadia Code", Consolas, monospace; font-size: 0.84rem; tab-size: 4; white-space: pre; }
+.pratica-editor:focus { outline: none; border-color: var(--nova-cyan, #9184d9); }
+.pratica-nota { display: block; margin-top: 0.4rem; font-size: 0.78rem; color: var(--nova-muted, #9caac3); }
+.pratica-saida {
+  margin: 0.6rem 0 0;
+  padding: 0.6rem 0.8rem;
+  max-height: 14rem;
+  overflow: auto;
+  border-radius: 8px;
+  background: rgba(0, 0, 0, 0.45);
+  font-size: 0.8rem;
+  white-space: pre-wrap;
+}
+.pratica-erro { margin: 0.5rem 0 0; color: #f0b46e; font-size: 0.85rem; }
+
+.pratica-correcao {
+  margin-top: 0.8rem;
+  padding: 0.8rem 0.95rem;
+  border-radius: 10px;
+  border: 1px solid var(--nova-line, rgba(139, 171, 225, 0.2));
+  background: rgba(255, 255, 255, 0.025);
+  display: grid;
+  gap: 0.6rem;
+  font-size: 0.88rem;
+}
+.pratica-correcao header { display: flex; align-items: center; gap: 0.5rem; }
+.pratica-correcao header small { color: var(--nova-muted, #9caac3); }
+.pratica-nota-final { margin-left: auto; font-size: 1.25rem; font-weight: 700; }
+.pratica-nota-final small { font-size: 0.7rem; opacity: 0.6; }
+.pratica-correcao > div > span { font-size: 0.74rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--nova-muted, #9caac3); }
+.pratica-correcao ul { margin: 0.25rem 0 0; padding-left: 1.2rem; line-height: 1.5; }
+.pratica-proximo { margin: 0; }
+.pratica-correcao.v-certo { border-color: rgba(126, 225, 168, 0.55); }
+.pratica-correcao.v-certo header b, .pratica-correcao.v-certo .pratica-nota-final { color: var(--nova-mint, #7ee1a8); }
+.pratica-correcao.v-quase { border-color: rgba(224, 165, 110, 0.55); }
+.pratica-correcao.v-quase header b, .pratica-correcao.v-quase .pratica-nota-final { color: var(--nova-orange, #e0a56e); }
+.pratica-correcao.v-refazer { border-color: rgba(239, 107, 107, 0.5); }
+.pratica-correcao.v-refazer header b, .pratica-correcao.v-refazer .pratica-nota-final { color: #ef6b6b; }
+.pratica-exercicio.v-certo { border-color: rgba(126, 225, 168, 0.4); }
