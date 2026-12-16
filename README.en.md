@@ -304,6 +304,43 @@ pnpm start
 The build outputs the interface and the server into `dist/`. The `pnpm start` command
 runs the compiled server in production mode.
 
+## PWA on Android and iPhone
+
+AstraSchool can be installed as a PWA, but it remains a local application:
+**the PC must stay on with the server running** for LIA, synchronization,
+market data, and other `/api` routes. Offline, the service worker opens the
+previously visited interface and data already stored on the device; API and
+LIA responses are never cached.
+
+By default, the server listens only on `127.0.0.1`. To use it from a phone,
+explicitly enable mobile mode in the PC's `.env.local`:
+
+```dotenv
+ASTRASCHOOL_MOBILE_MODE=1
+ASTRASCHOOL_MOBILE_PAIRING_TOKEN=<redacted>
+```
+
+Use a random token with at least 32 characters. Without one, the server
+refuses to expose itself. Then run the production build (`pnpm build` and
+`pnpm start`) and open the PC address on the phone. On the first visit, enter
+the token on the pairing screen. The token is not embedded in the app: the
+server creates an `HttpOnly`, `SameSite=Strict` session cookie valid for 30
+days. Rotating the token on the PC invalidates paired sessions.
+
+For installation and service-worker registration outside `localhost`, Android
+and iPhone require **HTTPS** (or a private network/secure tunnel that provides
+HTTPS, such as an authenticated tunnel). Opening `http://PC-IP:3000` on the
+same Wi-Fi may load the interface and pair, but the browser may not offer
+installation or a service worker. Do not expose the port directly to the
+internet without HTTPS and a clear understanding of the risk: authenticated
+routes include local lab features.
+
+- **Android/Chrome:** open the HTTPS address, tap **Install** when AstraSchool
+  or Chrome offers it, or use the browser menu > **Install app/Add to Home
+  screen**.
+- **iPhone/Safari:** open the HTTPS address, tap **Share** > **Add to Home
+  Screen** > **Add**.
+
 ## Environment variables
 
 The documented variables are in [`.env.example`](.env.example):
@@ -323,6 +360,10 @@ The documented variables are in [`.env.example`](.env.example):
 | `VITE_OAUTH_PORTAL_URL` | Optional OAuth portal |
 | `ASTRASCHOOL_DADOS` | Local student data folder |
 | `ASTRASCHOOL_WORKSPACE` | Local workspace folder |
+| `ASTRASCHOOL_MOBILE_MODE` | Opt-in for phone PWA access; off by default |
+| `ASTRASCHOOL_MOBILE_PAIRING_TOKEN` | Long pairing token, required in mobile mode |
+| `ASTRASCHOOL_HOST` | Network interface in mobile mode (`0.0.0.0` only in that mode) |
+| `ASTRASCHOOL_MOBILE_SECURE_COOKIE` | Forces the `Secure` cookie behind HTTPS/a tunnel |
 
 Only the OpenRouter key is required for LIA's main features. The other variables are
 optional or belong to infrastructure integrations.

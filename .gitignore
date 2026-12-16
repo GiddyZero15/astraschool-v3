@@ -135,3 +135,6 @@ dados-de-teste/
 *.pem
 *.key
 credentials*.json
+
+# Ícones PWA gerados por scripts/generate-pwa-icons.mjs
+client/public/icons/*.png

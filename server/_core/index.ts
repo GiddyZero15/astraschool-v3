@@ -17,22 +17,21 @@ import { registerReaderRoutes } from "../readerProxy";
 import { registerMarketRoutes } from "../marketProxy";
 import { clearPortFileOnExit, writePortFile } from "../portFile";
 import { guardAgainstCrashes } from "../resilience";
-import { registerLocalGuard } from "../localGuard";
+import { mobileAccessConfig, registerMobileAccess, registerMobileAccessRoutes } from "../mobileAccess";
 import { carregarCatalogo, registerMotoresRoutes } from "../motoresCatalogo";
 import { registerCerebroRoutes } from "../cerebroStore";
 import { registerCodigoRoutes } from "../codigoFontes";
 import { registerCofreRoutes } from "../cofreStore";
 
-/**
- * Só a própria máquina. Antes o servidor escutava em todas as interfaces: na
- * mesma rede Wi-Fi, qualquer um alcançava a LIA (com as chaves do aluno) e as
- * rotas do laboratório, que gravam e executam arquivos. O atalho já abre
- * http://127.0.0.1, então nada muda para quem usa.
- */
-const HOST = "127.0.0.1";
-
 dotenv.config({ path: ".env.local" });
 dotenv.config();
+
+/**
+ * Padrão: só a própria máquina. O modo mobile é opt-in e só sobe com token
+ * longo de pareamento; mobileAccessConfig recusa expor o servidor sem ele.
+ */
+const mobileAccess = mobileAccessConfig();
+const HOST = mobileAccess.host;
 
 function isPortAvailable(port: number): Promise<boolean> {
   return new Promise(resolve => {
@@ -59,10 +58,11 @@ async function startServer() {
   const server = createServer(app);
   // Configure body parser with larger size limit for file uploads
   // Antes da leitura do corpo: pedido recusado nem chega a ser lido.
-  registerLocalGuard(app);
+  registerMobileAccess(app, mobileAccess);
   // Só JSON: nenhuma tela manda formulário, e aceitar formulário era o que
   // deixava outro site disparar as rotas daqui sem passar pelo CORS.
   app.use(express.json({ limit: "50mb" }));
+  registerMobileAccessRoutes(app, mobileAccess);
   registerStorageProxy(app);
   registerOAuthRoutes(app);
   registerLiaProxy(app);
@@ -105,6 +105,7 @@ async function startServer() {
     writePortFile(port);
     clearPortFileOnExit();
     console.log(`Server running on http://${HOST}:${port}/`);
+    if (mobileAccess.enabled) console.log("Modo mobile ativo: acesso remoto à API exige pareamento.");
   });
 }
 

@@ -10,6 +10,9 @@ import "./index.css";
 import "./neutral.css";
 import "./local-art.css";
 import "./simple-study.css";
+import "./pwa.css";
+import PwaGate from "./components/PwaGate";
+import { registerServiceWorker } from "./lib/pwa";
 
 const queryClient = new QueryClient();
 
@@ -88,8 +91,10 @@ void abrirCofre()
     createRoot(document.getElementById("root")!).render(
       <trpc.Provider client={trpcClient} queryClient={queryClient}>
         <QueryClientProvider client={queryClient}>
-          <App />
+          <PwaGate><App /></PwaGate>
         </QueryClientProvider>
       </trpc.Provider>
     );
   });
+
+registerServiceWorker();

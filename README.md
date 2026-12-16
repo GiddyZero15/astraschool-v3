@@ -300,6 +300,43 @@ pnpm start
 O build gera a interface e o servidor em `dist/`. O comando `pnpm start` executa o
 servidor compilado em modo de produção.
 
+## PWA no Android e iPhone
+
+O AstraSchool pode ser instalado como PWA, mas continua sendo uma aplicação
+local: **o PC precisa estar ligado e com o servidor rodando** para a LIA,
+sincronização, mercado e demais rotas `/api`. Offline, o service worker abre a
+interface já visitada e os dados que já estão no aparelho; respostas da API e
+da LIA nunca são guardadas no cache.
+
+Por padrão o servidor escuta somente em `127.0.0.1`. Para usar no celular,
+ative explicitamente o modo mobile no `.env.local` do PC:
+
+```dotenv
+ASTRASCHOOL_MOBILE_MODE=1
+ASTRASCHOOL_MOBILE_PAIRING_TOKEN=<redacted>
+```
+
+Use um token aleatório com pelo menos 32 caracteres. Sem ele, o servidor
+recusa subir exposto. Depois rode o build de produção (`pnpm build` e
+`pnpm start`) e abra o endereço do PC no celular. Na primeira visita, digite o
+token na tela de pareamento. O token não é embutido no aplicativo: o servidor
+cria um cookie de sessão `HttpOnly` e `SameSite=Strict` válido por 30 dias.
+Trocar o token no PC invalida as sessões pareadas.
+
+Para instalar e registrar o service worker fora de `localhost`, Android e
+iPhone exigem **HTTPS** (ou uma rede privada/túnel seguro que entregue HTTPS,
+como um túnel autenticado). Acessar por `http://IP-do-PC:3000` na mesma Wi-Fi
+pode abrir a interface e parear, mas o navegador pode não oferecer instalação
+nem service worker. Não exponha a porta diretamente à internet sem HTTPS e
+sem entender o risco: as rotas autenticadas incluem funções locais do
+laboratório.
+
+- **Android/Chrome:** abra o endereço HTTPS, toque em **Instalar** quando o
+  AstraSchool ou o Chrome oferecer, ou use o menu do navegador >
+  **Instalar app/Adicionar à tela inicial**.
+- **iPhone/Safari:** abra o endereço HTTPS, toque em **Compartilhar** >
+  **Adicionar à Tela de Início** > **Adicionar**.
+
 ## Variáveis de ambiente
 
 As variáveis documentadas estão em [`.env.example`](.env.example):
@@ -319,6 +356,10 @@ As variáveis documentadas estão em [`.env.example`](.env.example):
 | `VITE_OAUTH_PORTAL_URL` | Portal OAuth opcional |
 | `ASTRASCHOOL_DADOS` | Pasta local de dados do aluno |
 | `ASTRASCHOOL_WORKSPACE` | Pasta local de workspace |
+| `ASTRASCHOOL_MOBILE_MODE` | Opt-in para acesso PWA pelo celular; desligado por padrão |
+| `ASTRASCHOOL_MOBILE_PAIRING_TOKEN` | Token longo de pareamento, obrigatório no modo mobile |
+| `ASTRASCHOOL_HOST` | Interface de rede no modo mobile (padrão `0.0.0.0` só nesse modo) |
+| `ASTRASCHOOL_MOBILE_SECURE_COOKIE` | Força cookie `Secure` atrás de HTTPS/túnel |
 
 Somente a chave do OpenRouter é necessária para os recursos principais da LIA. As demais
 variáveis são opcionais ou pertencem às integrações de infraestrutura.
@@ -351,6 +392,7 @@ autenticação. Os cursos, o progresso e os demais dados de estudo não dependem
   dentro da AstraSchool.
 - O banco MySQL e parte da infraestrutura OAuth são opcionais e não são o centro do
   produto atual.
+- A PWA não torna o AstraSchool independente do PC: offline ela abre a interface e dados já no aparelho, mas LIA e sincronização exigem o servidor acessível.
 - Os dados locais ficam na máquina do aluno; fazer backup da pasta `dados/` continua
   sendo responsabilidade de quem usa.
 
