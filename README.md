@@ -1,5 +1,7 @@
 # AstraSchool V3
 
+**Português** | [English](README.en.md)
+
 Plataforma local de estudos com a **LIA**, uma tutora de IA que diagnostica o nível do
 aluno, projeta módulos completos, escreve as aulas, corrige exercícios e acompanha o
 progresso ao longo do tempo.
