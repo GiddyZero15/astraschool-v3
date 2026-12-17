@@ -25,13 +25,14 @@ type Props = {
   onAbrirAula: (destino: DestinoDaAula) => void;
   onAbrirCerebro: () => void;
   onAbrirArea: (area: AreaId) => void;
+  onAbrirAtlas?: () => void;
 };
 
 function saudacao(hora: number): string {
   return hora < 5 ? "Boa madrugada" : hora < 12 ? "Bom dia" : hora < 18 ? "Boa tarde" : "Boa noite";
 }
 
-export function Hoje({ nome, onAbrirAula, onAbrirCerebro, onAbrirArea }: Props) {
+export function Hoje({ nome, onAbrirAula, onAbrirCerebro, onAbrirArea, onAbrirAtlas }: Props) {
   const [revisando, setRevisando] = useState(false);
   // Sobe a cada revisão fechada: a sessão é recalculada com o baralho novo.
   const [versao, setVersao] = useState(0);
@@ -84,6 +85,17 @@ export function Hoje({ nome, onAbrirAula, onAbrirCerebro, onAbrirArea }: Props) 
           </div>
         </dl>
       </header>
+
+      {onAbrirAtlas && (
+        <button type="button" className="hoje-atlas" onClick={onAbrirAtlas}>
+          <Sparkles size={20} aria-hidden="true" />
+          <span>
+            <strong>Atlas — construir módulo</strong>
+            <small>Diga o assunto e o Atlas com a LIA criam um módulo inteiro do zero para você.</small>
+          </span>
+          <ArrowRight size={18} aria-hidden="true" />
+        </button>
+      )}
 
       {sessao.semModulos ? (
         <div className="hoje-vazio">

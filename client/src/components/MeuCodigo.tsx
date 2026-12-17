@@ -118,7 +118,7 @@ function EscolherFonte({ aoCarregar, podeCancelar, aoCancelar }: { aoCarregar: (
           onDrop={(e) => { e.preventDefault(); escolher(e.dataTransfer.files); }}
         >
           <Upload size={22} />
-          <p>Arraste os arquivos para cá, ou escolha:</p>
+          <p>Arraste arquivos, uma pasta ou um .zip para cá, ou escolha:</p>
           <div>
             <label className="meucodigo-botao">
               Escolher arquivos
@@ -127,6 +127,10 @@ function EscolherFonte({ aoCarregar, podeCancelar, aoCancelar }: { aoCarregar: (
             <label className="meucodigo-botao">
               Escolher uma pasta
               <input ref={seletorDePasta} type="file" multiple hidden onChange={(e) => escolher(e.target.files)} disabled={carregando} />
+            </label>
+            <label className="meucodigo-botao">
+              Escolher um .zip
+              <input type="file" accept=".zip,application/zip" hidden onChange={(e) => escolher(e.target.files)} disabled={carregando} />
             </label>
           </div>
         </div>
@@ -264,14 +268,24 @@ function Projeto({ projeto, aoTrocar, onAbrirArea }: { projeto: ProjetoDeCodigo;
       {erro && <p className="meucodigo-erro">{erro}</p>}
 
       <div className="meucodigo-corpo">
-        <aside className="meucodigo-arquivos" aria-label="Arquivos do projeto">
-          {projeto.arquivos.map((a) => {
+        <aside className="meucodigo-arquivos" aria-label="Árvore de arquivos do projeto">
+          {projeto.arquivos.map((a, indice) => {
+            const pasta = a.caminho.includes("/") ? a.caminho.slice(0, a.caminho.lastIndexOf("/")) : "";
+            const pastaAnterior = indice > 0 && projeto.arquivos[indice - 1]!.caminho.includes("/")
+              ? projeto.arquivos[indice - 1]!.caminho.slice(0, projeto.arquivos[indice - 1]!.caminho.lastIndexOf("/"))
+              : "";
+            return (
+              <React.Fragment key={a.caminho}>
+                {pasta && pasta !== pastaAnterior && <div className="meucodigo-pasta" aria-hidden="true">{pasta}/</div>}
+                {(() => {
             const n = problemasPorArquivo.get(a.caminho)?.length ?? 0;
             return (
               <button key={a.caminho} className={a.caminho === arquivoAberto.caminho && aba === "arquivo" ? "on" : ""} onClick={() => { setAberto(a.caminho); setLinhaAlvo(null); setAba("arquivo"); }} title={`${a.linguagem} · ${a.linhas} linhas`}>
-                <span>{a.caminho}</span>
+                <span style={{ paddingLeft: `${(a.caminho.split("/").length - 1) * 12}px` }}>{a.caminho.split("/").pop()}</span>
                 {n > 0 && <i>{n}</i>}
               </button>
+                ); })()}
+              </React.Fragment>
             );
           })}
         </aside>
@@ -289,6 +303,12 @@ function Projeto({ projeto, aoTrocar, onAbrirArea }: { projeto: ProjetoDeCodigo;
             ) : (
               <div className="meucodigo-vazio">
                 <p>A LIA lê o projeto inteiro e devolve: o que ele faz, como rodar, a estrutura, os problemas com a linha e o que estudar a seguir.</p>
+                <p className="meucodigo-nota">
+                  Antes de gastar pedido: são {projeto.arquivos.length} arquivo(s),{" "}
+                  {projeto.arquivos.reduce((soma, a) => soma + a.linhas, 0)} linhas, em{" "}
+                  {Array.from(new Set(projeto.arquivos.map((a) => a.linguagem))).join(", ")}.
+                  A análise usa 1 pedido da sua cota e fica guardada neste aparelho.
+                </p>
                 <button type="button" className="meucodigo-botao forte" onClick={analisar} disabled={jobVisao?.status === "rodando"}>
                   {jobVisao?.status === "rodando" ? <><LoaderCircle size={14} className="spin" /> A LIA está estudando o projeto…</> : <><Sparkles size={14} /> Analisar o projeto</>}
                 </button>
@@ -397,6 +417,19 @@ function VisaoGeralDoProjeto({ projeto, analises, aoIrParaProblema, aoReanalisar
           <ul>{visao.proximosPassos.map((p, i) => <li key={i}>{p}</li>)}</ul>
         </section>
       )}
+
+      <section>
+        <h3>Roteiro para refazer este projeto</h3>
+        <ol>
+          <li>Comece pela estrutura: recrie as pastas e os arquivos vazios, na ordem da árvore ao lado.</li>
+          {visao.estrutura.slice(0, 5).map((e) => (
+            <li key={e.caminho}>Refaça <b>{e.caminho}</b> — {e.papel} Abra o arquivo, peça a explicação e reescreva com suas palavras antes de olhar de novo.</li>
+          ))}
+          {visao.comoRodar.length > 0 && <li>Faça rodar cedo: {visao.comoRodar[0]}</li>}
+          {visao.problemas.length > 0 && <li>Depois conserte os {visao.problemas.length} problema(s) apontados acima, um por vez, entendendo o porquê de cada um.</li>}
+          <li>Por fim, mude uma coisa sua no projeto — é aí que ele vira seu.</li>
+        </ol>
+      </section>
 
       <section className="meucodigo-ensinar">
         <div>

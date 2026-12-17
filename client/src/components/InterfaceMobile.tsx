@@ -1,9 +1,10 @@
 import React, { useEffect, useMemo, useState } from "react";
 import {
-  BarChart3, BookOpen, Brain, CalendarDays, Code2, Compass, FileCode2, Gamepad2,
+  BarChart3, BookOpen, Brain, CalendarDays, ChevronLeft, Compass, FileCode2,
   Hammer, Home, Menu, MessageCircle, NotebookPen, Braces, Search, SlidersHorizontal,
-  Sparkles, TrendingUp,
+  Sparkles,
 } from "lucide-react";
+import { ArteDaArea } from "./ArteDaArea";
 import { AREAS_DE_ESTUDO, ORDEM_DAS_AREAS, areaDoCurso, type AreaId } from "../lib/areas";
 import { loadCourses } from "../lib/courseBuilder";
 import { getProfile, getProgress } from "../lib/learner";
@@ -24,12 +25,6 @@ import type { DestinoDaAula } from "./Hoje";
  */
 
 export type AbaMobile = "inicio" | "estudar" | "lia" | "progresso" | "mais";
-
-const ICONE_DA_AREA: Record<AreaId, typeof Code2> = {
-  engenharia: Code2,
-  uefn: Gamepad2,
-  investimentos: TrendingUp,
-};
 
 /** Progresso real de uma área: aulas concluídas sobre o total dos módulos dela. */
 export function progressoDaArea(area: AreaId): { feitas: number; total: number; fracao: number } {
@@ -78,11 +73,13 @@ export function TopoMobile({
   onAbrirAula,
   onAbrirConfig,
   onIrPara,
+  onAbrirArea,
 }: {
   nome: string;
   onAbrirAula: (destino: DestinoDaAula) => void;
   onAbrirConfig: () => void;
   onIrPara: (aba: AbaMobile) => void;
+  onAbrirArea: (area: AreaId) => void;
 }) {
   const [termo, setTermo] = useState("");
   const resultados = useMemo(() => buscarNosModulos(termo), [termo]);
@@ -121,26 +118,24 @@ export function TopoMobile({
           </div>
         )}
       </div>
-      <div className="mt-areas" aria-label="Suas áreas de estudo">
+      <div className="mt-prateleira" aria-label="Suas áreas de estudo">
         {ORDEM_DAS_AREAS.map((area) => {
-          const Icone = ICONE_DA_AREA[area];
           const progresso = progressoDaArea(area);
-          const volta = 2 * Math.PI * 26;
           return (
-            <button key={area} className="mt-area" onClick={() => onIrPara("estudar")}>
-              <span className="mt-area-anel">
-                <svg viewBox="0 0 60 60" aria-hidden="true">
-                  <circle cx="30" cy="30" r="26" className="mt-anel-fundo" />
-                  <circle
-                    cx="30" cy="30" r="26" className="mt-anel-feito"
-                    strokeDasharray={volta}
-                    strokeDashoffset={volta * (1 - progresso.fracao)}
-                  />
-                </svg>
-                <Icone size={20} aria-hidden="true" />
+            <button
+              key={area}
+              className="mt-cartao-area"
+              onClick={() => onAbrirArea(area)}
+              aria-label={`Abrir ${AREAS_DE_ESTUDO[area].nome}`}
+            >
+              <ArteDaArea area={area} className="mt-cartao-arte" />
+              <span className="mt-cartao-texto">
+                <strong>{AREAS_DE_ESTUDO[area].curto}</strong>
+                <em>{progresso.total ? `${progresso.feitas}/${progresso.total} aulas` : "começar agora"}</em>
+                <span className="mt-cartao-barra" aria-hidden="true">
+                  <i style={{ width: `${Math.round(progresso.fracao * 100)}%` }} />
+                </span>
               </span>
-              <small>{AREAS_DE_ESTUDO[area].nome}</small>
-              <em>{progresso.total ? `${progresso.feitas}/${progresso.total} aulas` : "começar"}</em>
             </button>
           );
         })}
@@ -196,6 +191,41 @@ export function ChipsDeArea({ area, onTrocar }: { area: AreaId; onTrocar: (area:
   );
 }
 
+/**
+ * A faixa da área aberta: capa ilustrada, nome e progresso real.
+ * É a entrada da camada nova na tela de estudar — a área se anuncia com
+ * imagem própria em vez de cair direto na biblioteca do layout de PC.
+ */
+export function FaixaDaArea({ area }: { area: AreaId }) {
+  const progresso = progressoDaArea(area);
+  return (
+    <section className="mt-faixa-area" aria-label={AREAS_DE_ESTUDO[area].nome}>
+      <ArteDaArea area={area} className="mt-faixa-arte" />
+      <div className="mt-faixa-texto">
+        <strong>{AREAS_DE_ESTUDO[area].nome}</strong>
+        <small>
+          {progresso.total
+            ? `${progresso.feitas} de ${progresso.total} aulas concluídas`
+            : "Nenhum módulo ainda — crie o primeiro abaixo"}
+        </small>
+        <span className="mt-cartao-barra" aria-hidden="true">
+          <i style={{ width: `${Math.round(progresso.fracao * 100)}%` }} />
+        </span>
+      </div>
+    </section>
+  );
+}
+
+/** Voltar previsível da camada mobile: sempre para onde a pessoa estava. */
+export function BotaoVoltar({ onVoltar }: { onVoltar: () => void }) {
+  return (
+    <button className="mt-voltar" onClick={onVoltar} aria-label="Voltar para a tela anterior">
+      <ChevronLeft size={20} aria-hidden="true" />
+      <span>Voltar</span>
+    </button>
+  );
+}
+
 export function SeletorDeTema({ tema, onTrocar }: { tema: TemaId; onTrocar: (tema: TemaId) => void }) {
   return (
     <div className="mt-temas" role="radiogroup" aria-label="Tema da interface">
@@ -220,7 +250,7 @@ export type DestinoDoMais =
   | "caderno" | "agenda" | "perfil";
 
 const FERRAMENTAS: Array<{ id: DestinoDoMais; label: string; detalhe: string; icon: typeof Brain }> = [
-  { id: "atlas", label: "Construir módulo", detalhe: "Atlas e LIA criam um módulo do zero", icon: Sparkles },
+  { id: "atlas", label: "Atlas — construir módulo", detalhe: "Atlas e LIA criam um módulo do zero", icon: Sparkles },
   { id: "construtor", label: "Construtor de projeto", detalhe: "Projeto guiado, passo a passo", icon: Hammer },
   { id: "cerebro", label: "Cérebro da LIA", detalhe: "O que ela lembra de você", icon: Brain },
   { id: "laboratorio", label: "Laboratório", detalhe: "Escrever e executar código", icon: Braces },
