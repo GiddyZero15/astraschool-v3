@@ -18,9 +18,20 @@ Ela roda de dois jeitos:
 > Projeto de estudo e portfólio, desenvolvido como uma aplicação completa —
 > não apenas uma tela ligada a uma API de IA.
 
-**Versão atual / Current version: v3.1.0** — AstraSchool Mobile (PWA) — versão 3.1.0 ·
-AstraSchool PC (local) — versão 3.1.0. O que mudou em cada versão está no
+**Versão atual / Current version: v3.2.0** — AstraSchool Mobile (PWA) — versão 3.2.0 ·
+AstraSchool PC (local) — versão 3.2.0. O que mudou em cada versão está no
 [CHANGELOG.md](CHANGELOG.md).
+
+## Novidades da v3.2.0
+
+Interface nova no celular, ligada às funções reais: **motor de temas** com
+seletor salvo no aparelho — **AstraSchool original** (padrão, idêntico ao de
+antes) e tema **Meta**, com navegação inferior flutuante (Início, Estudar,
+LIA, Progresso, Mais), busca de verdade nos seus módulos, círculos das áreas
+com progresso real e cartões arredondados, sempre nas cores originais. Novas
+telas: **Conversar com a LIA** (chat real, com a sua chave e a memória do
+Cérebro), **Progresso** e **Mais** com todas as ferramentas. Nenhuma função
+foi cortada. Detalhes em português e inglês no [CHANGELOG.md](CHANGELOG.md).
 
 ## Novidades da v3.1.0
 

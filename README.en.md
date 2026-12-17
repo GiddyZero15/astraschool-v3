@@ -18,9 +18,20 @@ It runs in two ways:
 > A study and portfolio project, built as a complete application — not just a
 > screen wired to an AI API.
 
-**Current version / Versão atual: v3.1.0** — AstraSchool Mobile (PWA) — version 3.1.0 ·
-AstraSchool Desktop (local) — version 3.1.0. What changed in each version is in
+**Current version / Versão atual: v3.2.0** — AstraSchool Mobile (PWA) — version 3.2.0 ·
+AstraSchool Desktop (local) — version 3.2.0. What changed in each version is in
 [CHANGELOG.md](CHANGELOG.md).
+
+## What's new in v3.2.0
+
+New mobile interface, wired to the real features: a **theme engine** with a
+picker saved on the device — **AstraSchool original** (the default, identical
+to before) and the **Meta** theme, with floating bottom navigation (Home,
+Study, LIA, Progress, More), real search across your modules, area circles
+with real progress and rounded cards, always in the original colors. New
+screens: **Chat with LIA** (a real chat, with your own key and the Brain's
+memory), **Progress** and **More** with every tool. No feature was cut.
+Details in Portuguese and English in [CHANGELOG.md](CHANGELOG.md).
 
 ## What's new in v3.1.0
 

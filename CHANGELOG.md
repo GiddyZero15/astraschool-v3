@@ -9,6 +9,49 @@ Every release is a new milestone: previous versions are never overwritten.
 - **Celular / Mobile:** AstraSchool Mobile (PWA) — versão indicada em cada seção.
 - **PC / Desktop:** AstraSchool PC (local) / AstraSchool Desktop (local) — versão indicada em cada seção.
 
+## v3.2.0 — 2026-12-17
+
+**AstraSchool Mobile (PWA) — versão 3.2.0** · **AstraSchool PC (local) — versão 3.2.0**
+**AstraSchool Mobile (PWA) — version 3.2.0** · **AstraSchool Desktop (local) — version 3.2.0**
+
+### Português
+
+Interface nova no celular, ligada às funções reais — nada de dado de exemplo.
+
+- **Motor de temas:** seletor em "Temas e mais" (e na aba Mais do celular),
+  preferência salva no aparelho. **AstraSchool original** continua o padrão,
+  idêntico ao de antes; o tema **Meta** traz a interface nova mantendo as
+  cores originais. A estrutura já aceita temas futuros.
+- **Interface mobile nova (tema Meta):** navegação inferior flutuante
+  (Início, Estudar, LIA, Progresso, Mais), topo com avatar, busca de verdade
+  nos seus módulos e aulas, círculos das áreas com o progresso real de cada
+  uma, chips de área na biblioteca e cartões arredondados. No PC o tema só
+  arredonda — a estrutura de colunas não muda.
+- **Conversar com a LIA:** chat de verdade, com a sua chave e a memória do
+  Cérebro no contexto; a conversa fica neste aparelho.
+- **Progresso e Mais:** sequência, aulas concluídas, XP, domínio dos
+  conceitos, revisões vencidas e todas as ferramentas reunidas — nenhuma
+  função foi cortada; Atlas e LIA seguem criando módulos do zero.
+
+### English
+
+New mobile interface, wired to the real features — no sample data.
+
+- **Theme engine:** picker under "Temas e mais" (and the phone's More tab),
+  preference saved on the device. **AstraSchool original** stays the default,
+  identical to before; the **Meta** theme brings the new interface while
+  keeping the original colors. The structure already accepts future themes.
+- **New mobile interface (Meta theme):** floating bottom navigation (Home,
+  Study, LIA, Progress, More), header with avatar, real search across your
+  modules and lessons, area circles with each area's real progress, area
+  chips in the library and rounded cards. On desktop the theme only rounds
+  corners — the column layout is unchanged.
+- **Chat with LIA:** a real chat, with your own key and the Brain's memory in
+  context; the conversation stays on this device.
+- **Progress and More:** streak, completed lessons, XP, concept mastery, due
+  reviews and every tool gathered in one place — no feature was cut; Atlas
+  and LIA still create modules from scratch.
+
 ## v3.1.0 — 2026-12-16
 
 **AstraSchool Mobile (PWA) — versão 3.1.0** · **AstraSchool PC (local) — versão 3.1.0**

@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { BookMarked, Brain, Braces, CalendarCheck, CalendarDays, Code2, Compass, FileCode2, Gamepad2, Hammer, Menu, NotebookPen, SlidersHorizontal, Sparkles, TrendingUp } from "lucide-react";
+import { BarChart3, BookMarked, Brain, Braces, CalendarCheck, CalendarDays, Code2, Compass, FileCode2, Gamepad2, Hammer, Menu, MessageCircle, NotebookPen, Palette, SlidersHorizontal, Sparkles, TrendingUp } from "lucide-react";
 import { AtlasModuleBuilder } from "./components/AtlasModuleBuilder";
 import { ProjectBuilder } from "./components/ProjectBuilder";
 import { Notebook, type NotebookDraft } from "./components/Notebook";
@@ -18,6 +18,9 @@ import { Cerebro } from "./components/Cerebro";
 import { MeuCodigo } from "./components/MeuCodigo";
 import { Hoje, type DestinoDaAula } from "./components/Hoje";
 import { SeusDados } from "./components/SeusDados";
+import { LiaChat } from "./components/LiaChat";
+import { BarraInferior, ChipsDeArea, TelaMais, TelaProgresso, TopoMobile, type AbaMobile } from "./components/InterfaceMobile";
+import { aplicarTema, assinarTema, temaAtual, type TemaId } from "./lib/temas";
 import { useFoco } from "./lib/foco";
 import { sincronizarCerebro } from "./lib/cerebro";
 import { languageIdFromName } from "./lib/labLanguages";
@@ -50,14 +53,16 @@ import "./metodo.css";
 // Por último: o redesenho manda na casca e na paleta de todas as telas.
 import "./nocturne.css";
 import "./nocturne-views.css";
+// Por último de todos: o tema escolhido manda na casca (original = sem efeito).
+import "./temas.css";
 
-type View = AreaId | "hoje" | "cerebro" | "codigo" | "perfil" | "agenda" | "atlas" | "construtor" | "caderno" | "laboratorio";
+type View = AreaId | "hoje" | "cerebro" | "codigo" | "perfil" | "agenda" | "atlas" | "construtor" | "caderno" | "laboratorio" | "lia" | "progresso" | "mais";
 type Profile = { name: string; goal: string; minutes: number; experience: string; style: string; tracks: string[]; language: string };
 const profileKey = "atlas-v2-profile";
 const fallback: Profile = { name: "", goal: "", minutes: 60, experience: "iniciante", style: "passo a passo", tracks: [], language: "Python" };
 
 /** Versão mostrada na barra de estado. */
-const VERSAO = "3.0";
+const VERSAO = "3.2";
 
 type ItemDoMenu = { id: View; label: string; icon: typeof Sparkles };
 
@@ -73,6 +78,9 @@ const AREAS_NO_MENU: ItemDoMenu[] = [
   { id: "investimentos", label: AREAS_DE_ESTUDO.investimentos.nome, icon: TrendingUp },
 ];
 const FERRAMENTAS_NO_MENU: ItemDoMenu[] = [
+  { id: "lia", label: "Conversar com a LIA", icon: MessageCircle },
+  { id: "progresso", label: "Progresso", icon: BarChart3 },
+  { id: "mais", label: "Temas e mais", icon: Palette },
   { id: "cerebro", label: "Cérebro da LIA", icon: Brain },
   { id: "codigo", label: "Meu código", icon: FileCode2 },
   { id: "atlas", label: "Construir módulo", icon: Sparkles },
@@ -96,7 +104,19 @@ const TRILHA: Record<View, string> = {
   construtor: "CONSTRUTOR",
   caderno: "CADERNO",
   laboratorio: "LAB",
+  lia: "LIA",
+  progresso: "PROGRESSO",
+  mais: "MAIS",
 };
+
+/** Qual aba da navegação inferior (tema Meta) cada tela acende. */
+function abaDaTela(view: View): AbaMobile {
+  if (view === "hoje") return "inicio";
+  if (ehArea(view)) return "estudar";
+  if (view === "lia") return "lia";
+  if (view === "progresso") return "progresso";
+  return "mais";
+}
 
 /** Lembra a aba de Investimentos entre uma visita e outra, enquanto a página vive. */
 let abaDeInvestimentos: "modulos" | "mercado" = "modulos";
@@ -216,6 +236,9 @@ export default function App() {
   const [draft, setDraft] = useState<NotebookDraft | null>(null);
   const [labSeed, setLabSeed] = useState<LabSeed | null>(null);
   const [configOpen, setConfigOpen] = useState(false);
+  const [tema, setTema] = useState<TemaId>(temaAtual);
+  // A aba Estudar volta para a última área aberta, não sempre para Engenharia.
+  const [ultimaArea, setUltimaArea] = useState<AreaId>("engenharia");
   const [sessaoDesde] = useState(() => Date.now());
   const trabalhos = useActiveJobs();
 
@@ -244,6 +267,10 @@ export default function App() {
   // com o mais novo. No modo independente, sincronizarCerebro é só local.
   useEffect(() => { void sincronizarCerebro(); }, []);
 
+  // O tema salvo neste aparelho entra antes da primeira pintura útil e
+  // qualquer troca (seletor na tela Mais) reflete na hora.
+  useEffect(() => { aplicarTema(temaAtual()); return assinarTema(setTema); }, []);
+
   function saveToNotebook(entry: { title: string; body: string; tags: string[] }) {
     setDraft({ ...entry, createdAt: Date.now() });
     setView("caderno");
@@ -252,8 +279,15 @@ export default function App() {
   function irPara(tela: View) {
     // Navegar pelo menu abre a biblioteca da área, não a última aula pedida pela tela de hoje.
     setDestino(null);
+    if (ehArea(tela)) setUltimaArea(tela);
     setView(tela);
     setMenuOpen(false);
+  }
+
+  function irParaAba(aba: AbaMobile) {
+    if (aba === "inicio") irPara("hoje");
+    else if (aba === "estudar") irPara(ultimaArea);
+    else irPara(aba);
   }
 
   function abrirAula(aula: DestinoDaAula) {
@@ -356,6 +390,14 @@ export default function App() {
         </aside>
 
         <main className="nx-main">
+          {tema === "meta" && (
+            <TopoMobile
+              nome={profile.name}
+              onAbrirAula={abrirAula}
+              onAbrirConfig={() => setConfigOpen(true)}
+              onIrPara={irParaAba}
+            />
+          )}
           {/* Cada tela com a sua rede: a que quebrar não leva o menu junto. */}
           <ErrorBoundary tela={view}>
           {view === "hoje" && (
@@ -379,6 +421,8 @@ export default function App() {
             </>
           )}
 
+          {tema === "meta" && ehArea(view) && <ChipsDeArea area={view} onTrocar={(area) => irPara(area)} />}
+
           {ehArea(view) && (
             <TelaDaArea
               key={view}
@@ -395,6 +439,19 @@ export default function App() {
                   abrir={destino && destino.area === view ? destino : null}
                 />
               }
+            />
+          )}
+
+          {view === "lia" && <LiaChat nome={profile.name} />}
+
+          {view === "progresso" && <TelaProgresso onAbrirCerebro={() => irPara("cerebro")} />}
+
+          {view === "mais" && (
+            <TelaMais
+              tema={tema}
+              onTrocarTema={setTema}
+              onIrPara={(destino) => irPara(destino)}
+              onAbrirConfig={() => setConfigOpen(true)}
             />
           )}
 
@@ -448,6 +505,8 @@ export default function App() {
       </div>
 
       <StatusStrip versao={VERSAO} temDiagnostico={Boolean(getProfile())} />
+
+      {tema === "meta" && <BarraInferior aba={abaDaTela(view)} onIrPara={irParaAba} />}
 
       <GlobalReader onSaveToNotebook={saveToNotebook} />
 

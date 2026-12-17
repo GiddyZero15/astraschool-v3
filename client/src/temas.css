@@ -1,0 +1,247 @@
+/*
+ * TEMAS — motor por tokens + data-tema (ver lib/temas.ts).
+ *
+ * "original": nenhuma regra daqui se aplica; o nocturne segue idêntico.
+ * "meta": a interface nova do protótipo aprovado — navegação inferior
+ * flutuante, cartões de raio grande, botões e busca em pílula, chat estilo
+ * mensageiro — sempre nas cores originais do AstraSchool
+ * (#161826 fundo, #232532 superfície, #9184d9 acento). No PC o tema Meta só
+ * arredonda e suaviza; a estrutura de colunas não muda (celular primeiro).
+ * Temas futuros entram como novas seções [data-tema="..."] neste arquivo.
+ */
+
+:root {
+  --tema-raio-cartao: 10px;
+  --tema-raio-botao: 8px;
+}
+html[data-tema="meta"] {
+  --tema-raio-cartao: 22px;
+  --tema-raio-botao: 999px;
+}
+
+/* A casca mobile nova só existe no tema Meta em largura de celular. */
+.mt-topo, .mt-barra, .mt-chips { display: none; }
+
+/* ── telas novas (LIA, Progresso, Mais): funcionam em qualquer tema ── */
+
+.lia-chat {
+  display: flex; flex-direction: column; gap: 12px;
+  max-width: 760px; margin: 0 auto; min-height: min(72dvh, 760px);
+}
+.lia-chat-topo { display: flex; align-items: center; gap: 12px; }
+.lia-chat-topo div { flex: 1; display: grid; }
+.lia-chat-topo small { color: color-mix(in srgb, var(--nx-text) 58%, transparent); }
+.lia-chat-avatar {
+  display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%;
+  background: var(--nx-accent-deep); color: var(--nx-accent);
+  border: 1px solid color-mix(in srgb, var(--nx-accent) 45%, transparent);
+}
+.lia-chat-limpar {
+  display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%;
+  border: 1px solid var(--nx-line-strong); background: var(--nx-surface); color: var(--nx-text); cursor: pointer;
+}
+.lia-chat-corpo { flex: 1; display: flex; flex-direction: column; gap: 10px; }
+.lia-chat-vazio { display: grid; gap: 14px; padding: 18px; border-radius: var(--tema-raio-cartao); background: var(--nx-surface); }
+.lia-chat-vazio p { margin: 0; line-height: 1.55; }
+.lia-chat-sugestoes { display: flex; flex-wrap: wrap; gap: 8px; }
+.lia-chat-sugestoes button {
+  padding: 9px 14px; border-radius: 999px; cursor: pointer;
+  border: 1px solid color-mix(in srgb, var(--nx-accent) 50%, transparent);
+  background: transparent; color: var(--nx-text); font: inherit; font-size: 14px;
+}
+.lia-balao {
+  max-width: 85%; padding: 12px 16px; line-height: 1.55; white-space: pre-wrap;
+  border-radius: 20px; animation: mt-subir 240ms ease both;
+}
+.lia-balao.aluno {
+  align-self: flex-end; background: var(--nx-accent-700); color: #fff;
+  border-bottom-right-radius: 6px;
+}
+.lia-balao.lia {
+  align-self: flex-start; background: var(--nx-surface); color: var(--nx-text);
+  border-bottom-left-radius: 6px;
+}
+.lia-balao.digitando { display: flex; gap: 5px; align-items: center; padding: 16px; }
+.lia-balao.digitando span {
+  width: 7px; height: 7px; border-radius: 50%; background: var(--nx-accent);
+  animation: mt-digitando 1s ease-in-out infinite;
+}
+.lia-balao.digitando span:nth-child(2) { animation-delay: 150ms; }
+.lia-balao.digitando span:nth-child(3) { animation-delay: 300ms; }
+.lia-chat-erro { color: var(--nx-warn); margin: 0; }
+.lia-chat-compositor { display: flex; gap: 8px; align-items: center; }
+.lia-chat-compositor input {
+  flex: 1; min-height: 48px; padding: 0 18px; border-radius: 999px;
+  border: 1px solid var(--nx-campo-borda); background: var(--nx-campo);
+  color: var(--nx-text); font: inherit;
+}
+.lia-chat-compositor button {
+  display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%;
+  border: none; background: var(--nx-accent); color: #14121f; cursor: pointer;
+}
+.lia-chat-compositor button:disabled { opacity: .45; cursor: not-allowed; }
+
+.mt-mais, .mt-progresso { max-width: 760px; margin: 0 auto; display: grid; gap: 14px; }
+.mt-mais h1, .mt-progresso h1 { margin: 0; font-size: 30px; }
+.mt-mais h2 { margin: 10px 0 0; font-size: 15px; color: color-mix(in srgb, var(--nx-text) 65%, transparent); }
+.mt-temas { display: grid; gap: 10px; }
+.mt-temas button {
+  display: grid; gap: 3px; text-align: left; padding: 16px; cursor: pointer;
+  border-radius: var(--tema-raio-cartao); border: 1px solid var(--nx-line-strong);
+  background: var(--nx-surface); color: var(--nx-text); font: inherit;
+}
+.mt-temas button.on { border-color: var(--nx-accent); box-shadow: 0 0 0 1px var(--nx-accent) inset; }
+.mt-temas small, .mt-mais-lista small { color: color-mix(in srgb, var(--nx-text) 58%, transparent); }
+.mt-mais-lista { display: grid; gap: 8px; }
+.mt-mais-lista button {
+  display: flex; align-items: center; gap: 14px; text-align: left; padding: 14px 16px;
+  border-radius: var(--tema-raio-cartao); border: 1px solid var(--nx-line);
+  background: var(--nx-surface); color: var(--nx-text); font: inherit; cursor: pointer;
+}
+.mt-mais-lista button > span:last-child { display: grid; gap: 2px; }
+.mt-mais-icone {
+  display: grid; place-items: center; width: 42px; height: 42px; flex: none;
+  border-radius: 50%; background: var(--nx-accent-deep); color: var(--nx-accent);
+}
+.mt-progresso-cartoes { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+.mt-progresso-cartoes div {
+  display: grid; gap: 2px; padding: 18px; border-radius: var(--tema-raio-cartao);
+  background: var(--nx-surface);
+}
+.mt-progresso-cartoes strong { font-size: 30px; }
+.mt-progresso-cartoes small { color: color-mix(in srgb, var(--nx-text) 58%, transparent); }
+.mt-progresso-revisar {
+  display: flex; align-items: center; gap: 14px; text-align: left; padding: 16px;
+  border-radius: var(--tema-raio-cartao); border: 1px solid color-mix(in srgb, var(--nx-accent) 45%, transparent);
+  background: var(--nx-surface); color: var(--nx-text); font: inherit; cursor: pointer;
+}
+.mt-progresso-revisar span { display: grid; gap: 2px; }
+.mt-progresso-revisar small { color: color-mix(in srgb, var(--nx-text) 58%, transparent); }
+
+@keyframes mt-subir { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes mt-digitando { 0%, 100% { opacity: .3; transform: translateY(0); } 50% { opacity: 1; transform: translateY(-3px); } }
+@media (prefers-reduced-motion: reduce) {
+  .lia-balao, .lia-balao.digitando span { animation: none; }
+}
+
+/* ── tema Meta no PC: só arredonda, não muda a estrutura ── */
+html[data-tema="meta"] .nx-btn,
+html[data-tema="meta"] .nx-nav button { border-radius: var(--tema-raio-botao); }
+html[data-tema="meta"] .nx-runtime,
+html[data-tema="meta"] .nx-who { border-radius: var(--tema-raio-cartao); }
+
+/* ── tema Meta no celular: a interface nova ── */
+@media (max-width: 820px) {
+  html[data-tema="meta"] .nx-shell { grid-template-rows: minmax(0, 1fr); }
+  html[data-tema="meta"] .nx-topbar,
+  html[data-tema="meta"] .nx-rail,
+  html[data-tema="meta"] .nx-rail-right,
+  html[data-tema="meta"] .nx-status { display: none !important; }
+  html[data-tema="meta"] .nx-main {
+    padding: calc(14px + env(safe-area-inset-top)) 16px calc(112px + env(safe-area-inset-bottom));
+  }
+  html[data-tema="meta"] .nx-main button,
+  html[data-tema="meta"] .nx-main input,
+  html[data-tema="meta"] .nx-main select,
+  html[data-tema="meta"] .nx-main textarea { border-radius: var(--tema-raio-botao); }
+  html[data-tema="meta"] .nx-main section,
+  html[data-tema="meta"] .nx-main article { border-radius: var(--tema-raio-cartao); }
+
+  html[data-tema="meta"] .mt-topo { display: grid; gap: 14px; margin-bottom: 18px; }
+  .mt-topo-linha { display: flex; align-items: center; gap: 12px; }
+  .mt-avatar {
+    display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%;
+    border: 2px solid var(--nx-accent); background: var(--nx-accent-deep);
+    color: var(--nx-text); font: inherit; font-weight: 700; cursor: pointer;
+  }
+  .mt-marca { flex: 1; font-size: 21px; }
+  .mt-marca strong { color: var(--nx-accent); }
+  .mt-acao {
+    display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%;
+    border: 1px solid var(--nx-line-strong); background: var(--nx-surface);
+    color: var(--nx-text); cursor: pointer;
+  }
+  .mt-busca {
+    position: relative; display: flex; align-items: center; gap: 10px;
+    padding: 0 16px; min-height: 50px; border-radius: 999px;
+    background: var(--nx-surface); border: 1px solid var(--nx-line);
+    color: color-mix(in srgb, var(--nx-text) 60%, transparent);
+  }
+  .mt-busca input {
+    flex: 1; min-width: 0; border: none; background: transparent; outline: none;
+    color: var(--nx-text); font: inherit;
+  }
+  .mt-busca-resultados {
+    position: absolute; z-index: 30; top: calc(100% + 8px); left: 0; right: 0;
+    display: grid; gap: 4px; padding: 10px; border-radius: 20px;
+    background: var(--nx-surface); border: 1px solid var(--nx-line-strong);
+    box-shadow: 0 18px 44px rgba(0, 0, 0, .5);
+  }
+  .mt-busca-resultados p { margin: 6px; }
+  .mt-busca-resultados button {
+    display: flex; align-items: center; gap: 10px; text-align: left; padding: 10px 12px;
+    border: none; border-radius: 14px; background: transparent; color: var(--nx-text);
+    font: inherit; cursor: pointer;
+  }
+  .mt-busca-resultados button span { display: grid; }
+  .mt-busca-resultados small { color: color-mix(in srgb, var(--nx-text) 58%, transparent); }
+
+  .mt-areas { display: flex; gap: 18px; overflow-x: auto; padding: 2px 2px 6px; }
+  .mt-area {
+    display: grid; justify-items: center; gap: 3px; flex: none; padding: 0;
+    border: none; background: transparent; color: var(--nx-text); font: inherit; cursor: pointer;
+  }
+  .mt-area-anel { position: relative; display: grid; place-items: center; width: 64px; height: 64px; color: var(--nx-accent); }
+  .mt-area-anel svg { position: absolute; inset: 0; transform: rotate(-90deg); }
+  .mt-anel-fundo { fill: var(--nx-surface); stroke: var(--nx-line-strong); stroke-width: 3; }
+  .mt-anel-feito {
+    fill: none; stroke: var(--nx-accent); stroke-width: 3; stroke-linecap: round;
+    transition: stroke-dashoffset 400ms ease;
+  }
+  .mt-area em { font-style: normal; font-size: 11px; color: color-mix(in srgb, var(--nx-text) 55%, transparent); }
+
+  html[data-tema="meta"] .mt-chips { display: flex; gap: 8px; overflow-x: auto; margin-bottom: 14px; padding-bottom: 2px; }
+  .mt-chips button {
+    flex: none; padding: 9px 16px; border-radius: 999px; cursor: pointer;
+    border: 1px solid var(--nx-line-strong); background: var(--nx-surface);
+    color: var(--nx-text); font: inherit; font-size: 14px;
+  }
+  .mt-chips button.on { background: var(--nx-accent); border-color: var(--nx-accent); color: #14121f; font-weight: 700; }
+
+  html[data-tema="meta"] .mt-barra {
+    position: fixed; z-index: 50; left: 14px; right: 14px;
+    bottom: calc(12px + env(safe-area-inset-bottom));
+    display: grid; grid-template-columns: repeat(5, 1fr);
+    padding: 6px; border-radius: 999px;
+    background: color-mix(in srgb, var(--nx-surface) 92%, transparent);
+    border: 1px solid var(--nx-line-strong);
+    box-shadow: 0 16px 40px rgba(0, 0, 0, .5);
+    backdrop-filter: blur(14px);
+  }
+  .mt-barra-indicador {
+    position: absolute; top: 6px; bottom: 6px; left: 6px;
+    width: calc((100% - 12px) / 5); border-radius: 999px;
+    background: var(--nx-accent-deep);
+    transition: transform 260ms ease;
+  }
+  .mt-barra button {
+    position: relative; z-index: 1; display: grid; justify-items: center; gap: 2px;
+    min-height: 52px; padding: 7px 0 5px; border: none; border-radius: 999px;
+    background: transparent; color: color-mix(in srgb, var(--nx-text) 62%, transparent);
+    font: inherit; cursor: pointer; transition: color 200ms ease, transform 120ms ease;
+  }
+  .mt-barra button:active { transform: scale(.94); }
+  .mt-barra button.on { color: var(--nx-accent); }
+  .mt-barra small { font-size: 11px; }
+
+  html[data-tema="meta"] .lia-chat { min-height: calc(100dvh - 250px); }
+  html[data-tema="meta"] .lia-chat-compositor {
+    position: sticky; bottom: calc(96px + env(safe-area-inset-bottom));
+    padding: 6px; border-radius: 999px;
+    background: color-mix(in srgb, var(--nx-bg) 88%, transparent);
+    backdrop-filter: blur(12px);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .mt-barra-indicador, .mt-anel-feito, .mt-barra button { transition: none; }
+  }
+}
