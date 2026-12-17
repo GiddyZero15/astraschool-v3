@@ -30,7 +30,7 @@
   font-weight: 600;
   cursor: pointer;
   color: #071016;
-  background: linear-gradient(135deg, #9184d9, #5d5294);
+  background: linear-gradient(135deg, #a79ae0, #9184d9);
 }
 .course-build:disabled {
   opacity: 0.55;

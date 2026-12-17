@@ -751,3 +751,259 @@
   text-align: center;
 }
 .tela-erro.cheia details { max-width: 760px; text-align: left; }
+/* ═══════════════ legibilidade medida (v3.5) ═══════════════
+ *
+ * Varredura com contraste calculado (WCAG AA: 4,5:1 texto, 3:1 texto
+ * grande/controle) sobre os fundos reais — #161826 e a superfície
+ * #232532. O que sobrou das telas claras não era o painel (já escuro
+ * acima), era o TEXTO de dentro: teal e cinza de tema claro sobre
+ * superfície escura, painel claro solto e estado ativo apagado pela
+ * regra genérica de botão. Correção aqui, na camada que já traduz as
+ * telas antigas, usando os tokens — vale em todos os temas escuros.
+ */
+
+/* Foco de teclado em campo: a regra de campo acima apaga o outline com
+   !important e sobrava só a troca de cor da borda. Quem navega por
+   teclado precisa ver onde está. */
+.nx-main input:not([type="checkbox"]):not([type="radio"]):focus-visible,
+.nx-main textarea:focus-visible,
+.nx-main select:focus-visible {
+  outline: 2px solid var(--nx-accent) !important;
+  outline-offset: 1px;
+}
+
+/* Botão principal de tinta: acento puro sobre a própria tinta media
+   4,08:1 na superfície. Clareado com o texto da identidade: 5,94:1. */
+.nx-main .course-build,
+.nx-main .atlas-request > button,
+.nx-main .atlas-save,
+.nx-main .studio-primary,
+.nx-main .lia-create-button,
+.nx-main .diag-actions > button:first-child,
+.nx-main .lab-actions > button:first-child,
+.nx-main .reader-tabs button.active,
+.nx-main .alb5-kind.active,
+.nx-main .alb5-kind[aria-pressed="true"],
+.nx-main .alb5-kind.on {
+  color: color-mix(in srgb, var(--nx-accent) 65%, var(--nx-text)) !important;
+}
+
+/* A ação principal da agenda não é type="submit" no JSX, então caía na
+   regra genérica de botão fantasma e perdia o destaque; o mesmo valia
+   para o botão de estudar link. */
+.nx-main .agenda .agenda-form button:not(.nx-btn),
+.nx-main .linkstudy-form button:not(.nx-btn) {
+  background: rgba(145, 132, 217, 0.12) !important;
+  border: 1px solid rgba(145, 132, 217, 0.5) !important;
+  color: color-mix(in srgb, var(--nx-accent) 65%, var(--nx-text)) !important;
+  font-weight: 600 !important;
+}
+
+/* Rótulo de telemetria e etiqueta a 10px é o piso do desenho; 11px
+   continua rótulo e lê sem apertar o olho. */
+.nx-main .nova-page-head > div > span,
+.nx-main .atlas-builder-head span,
+.nx-main .studio-eyebrow,
+.nx-main .alb5-head > div > span,
+.nx-main .agenda > header > div > span,
+.nx-main .diag-card > header > span,
+.nx-main .tag,
+.nx-main .priority,
+.nx-main .course-tags,
+.nx-main .atlas-status,
+.nx-main .alb5-stats > div > span { font-size: 11px !important; }
+
+/* ── mercado (ALB5): o texto de dentro ainda era do tema claro ── */
+
+/* --alb5-soft (#667085) sobre a superfície media 3,05:1 */
+.nx-main .alb5-head p,
+.nx-main .alb5-empty,
+.nx-main .alb5-updated,
+.nx-main .alb5-position small,
+.nx-main .alb5-found span,
+.nx-main .alb5-resume span {
+  color: color-mix(in srgb, var(--nx-text) 62%, transparent) !important;
+}
+.nx-main .alb5-empty { font-size: 0.92rem; }
+
+/* análise da LIA: #2a303a sobre a superfície media 1,14:1 — invisível */
+.nx-main .alb5-analysis .richtext {
+  color: color-mix(in srgb, var(--nx-text) 90%, transparent) !important;
+}
+.nx-main .alb5-analysis .rt-link { color: color-mix(in srgb, var(--nx-accent) 65%, var(--nx-text)) !important; }
+.nx-main .alb5-analysis .rt-code,
+.nx-main .alb5-analysis .rt-pre,
+.nx-main .alb5-analysis .rt-pre-bar {
+  background: rgba(0, 0, 0, 0.28) !important;
+  border-color: var(--nx-line-strong) !important;
+  color: var(--nx-text) !important;
+}
+
+/* painéis claros soltos no meio da tela escura */
+.nx-main .alb5-position,
+.nx-main .alb5-found {
+  background: var(--nx-surface) !important;
+  border-color: var(--nx-line-strong) !important;
+  color: var(--nx-text) !important;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.05) !important;
+}
+.nx-main .alb5-resume > div {
+  background: var(--nx-surface-2) !important;
+  border: none !important;
+  border-radius: 4px !important;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.05) !important;
+  color: var(--nx-text) !important;
+}
+.nx-main .alb5-found button:hover { background: rgba(145, 132, 217, 0.1) !important; }
+.nx-main .alb5-position button {
+  /* #a4abb6 sobre o painel claro media ~2,2:1; e o alvo era 19px */
+  color: color-mix(in srgb, var(--nx-text) 62%, transparent) !important;
+  padding: 9px !important;
+  margin: -6px !important;
+}
+.nx-main .alb5-position button:hover { color: var(--nx-warn) !important; }
+
+/* etiqueta de tipo: fundo claro com texto escuro lia, mas brigava com
+   a identidade; vira tinta escura com texto claro medido */
+.nx-main .alb5-kind.cripto {
+  background: rgba(145, 132, 217, 0.16) !important;
+  border-color: rgba(145, 132, 217, 0.45) !important;
+  color: color-mix(in srgb, var(--nx-accent) 60%, var(--nx-text)) !important;
+}
+.nx-main .alb5-kind.acao {
+  background: rgba(37, 99, 235, 0.18) !important;
+  border-color: rgba(147, 197, 253, 0.4) !important;
+  color: #93c5fd !important;
+}
+.nx-main .alb5-kind { font-size: 0.66rem; }
+
+/* filtro/moeda ativa: a regra genérica de botão apagava o estado e
+   não dava para saber o que estava selecionado */
+.nx-main .alb5 .alb5-filtros button.ativo:not(.nx-btn),
+.nx-main .alb5 .alb5-moedas button.ativa:not(.nx-btn) {
+  background: rgba(145, 132, 217, 0.14) !important;
+  border-color: var(--nx-accent) !important;
+  color: color-mix(in srgb, var(--nx-accent) 65%, var(--nx-text)) !important;
+}
+
+/* ação principal do mercado também não é fantasma */
+.nx-main .alb5 .alb5-form button:not(.nx-btn),
+.nx-main .alb5 .alb5-panel-head button:not(.nx-btn) {
+  background: rgba(145, 132, 217, 0.12) !important;
+  border: 1px solid rgba(145, 132, 217, 0.5) !important;
+  color: color-mix(in srgb, var(--nx-accent) 65%, var(--nx-text)) !important;
+  font-weight: 600 !important;
+}
+
+/* a tabela rola dentro do bloco dela no celular, sem virar bloco
+   solto (a regra genérica de tabela do pwa.css quebrava a grade) */
+.nx-main .alb5-mercado { overflow-x: auto; }
+.nx-main .alb5-tabela { display: table; min-width: 520px; }
+.nx-main .alb5-gears .gear { color: var(--nx-accent); }
+
+/* ── Atlas: faixa de etapas, etiquetas e o aviso que faltava ── */
+
+/* faixa clara #e1ede7 com texto #68807d media 3,51:1 */
+.nx-main .atlas-stages {
+  background: var(--nx-surface-2) !important;
+  border: 1px solid var(--nx-line-strong);
+  color: color-mix(in srgb, var(--nx-text) 72%, transparent) !important;
+  font-size: 12.5px;
+}
+.nx-main .atlas-stages span.active { color: color-mix(in srgb, var(--nx-accent) 65%, var(--nx-text)) !important; }
+.nx-main .atlas-stages span.done { color: var(--nx-ok) !important; }
+
+/* etiquetas claras soltas viram tinta do próprio significado */
+.nx-main .atlas-status {
+  background: rgba(126, 225, 168, 0.12) !important;
+  color: var(--nx-ok) !important;
+}
+.nx-main .atlas-status.needs-information {
+  background: rgba(224, 165, 110, 0.12) !important;
+  color: var(--nx-warn) !important;
+}
+.nx-main .atlas-validation li {
+  background: rgba(126, 225, 168, 0.12) !important;
+  color: var(--nx-ok) !important;
+}
+.nx-main .atlas-validation li.invalid {
+  background: rgba(224, 165, 110, 0.14) !important;
+  color: var(--nx-warn) !important;
+}
+/* #894f2c com !important sobre o fundo escuro media 2,33:1 */
+.nx-main .atlas-missing,
+.nx-main .projeto-faltando { color: var(--nx-warn) !important; }
+.nx-main .atlas-intent > svg,
+.nx-main .atlas-empty svg { color: var(--nx-accent) !important; }
+.nx-main .atlas-workspace > aside button svg {
+  color: color-mix(in srgb, var(--nx-text) 62%, transparent) !important;
+}
+.nx-main .atlas-detail > header > div:first-child > span,
+.nx-main .projeto-detalhe > header > div:first-child > span,
+.nx-main .projeto-builder-head span { font-size: 11px !important; }
+
+/* ── construtor de projeto: os três textos que a camada não alcançou ── */
+.nx-main .projeto-validacao p {
+  color: color-mix(in srgb, var(--nx-text) 78%, transparent) !important;
+  font-size: 13px;
+}
+.nx-main .projeto-workspace > aside > p {
+  color: color-mix(in srgb, var(--nx-text) 62%, transparent) !important;
+  font-size: 12.5px;
+}
+.nx-main .projeto-arquivo summary small {
+  color: color-mix(in srgb, var(--nx-text) 62%, transparent) !important;
+  font-size: 11.5px;
+}
+.nx-main .projeto-arvore li svg {
+  color: color-mix(in srgb, var(--nx-text) 62%, transparent) !important;
+}
+
+/* ── caderno e laboratório: parágrafo teal e estado ativo ── */
+
+/* #647075 sobre a superfície media 2,98:1 (só o parágrafo de abertura
+   e o estado vazio — o texto rico de dentro segue com a cor dele) */
+.nx-main .notebook > header p,
+.nx-main .notebook-empty,
+.nx-main .code-lab > header p {
+  color: color-mix(in srgb, var(--nx-text) 74%, transparent) !important;
+}
+/* título da nota #284148 media 1,40:1; data/etiqueta 3,95:1 */
+.nx-main .notebook-list b { color: var(--nx-text) !important; }
+.nx-main .notebook-list span,
+.nx-main .notebook-list small {
+  color: color-mix(in srgb, var(--nx-text) 62%, transparent) !important;
+  font-size: 0.78rem;
+}
+/* a nota aberta não se distinguia: a regra genérica apagava o fundo */
+.nx-main .notebook .notebook-list button.active:not(.nx-btn) {
+  background: rgba(145, 132, 217, 0.14) !important;
+  border: 1px solid rgba(145, 132, 217, 0.45) !important;
+}
+.nx-main .notebook-layout { border-color: var(--nx-line-strong) !important; }
+.nx-main .lab-language { border-color: var(--nx-campo-borda) !important; }
+
+/* excluir página: retângulo rosa-claro solto vira tinta de aviso */
+.nx-main .studio-danger {
+  background: rgba(224, 165, 110, 0.1) !important;
+  border: 1px solid rgba(224, 165, 110, 0.4) !important;
+  color: var(--nx-warn) !important;
+}
+
+/* "arquivo salvo" era painel claro dentro da saída escura */
+.nx-main .workspace-ready {
+  background: rgba(126, 225, 168, 0.08) !important;
+  border: 1px solid rgba(126, 225, 168, 0.3);
+  color: var(--nx-text) !important;
+}
+.nx-main .workspace-ready code {
+  background: rgba(0, 0, 0, 0.3) !important;
+  color: var(--nx-text) !important;
+  font-size: 0.78rem;
+}
+.nx-main .workspace-ready button,
+.nx-main .workspace-ready a {
+  color: var(--nx-ok) !important;
+  padding: 7px 4px;
+  font-size: 0.82rem;
+}

@@ -38,7 +38,7 @@
   font-weight: 600;
   font-size: 0.86rem;
   color: #071016;
-  background: linear-gradient(135deg, #9184d9, #5d5294);
+  background: linear-gradient(135deg, #a79ae0, #9184d9);
 }
 .linkstudy-form button:disabled {
   opacity: 0.55;
@@ -63,8 +63,8 @@
   margin-top: 3px;
 }
 .linkstudy-source small {
-  font-size: 0.72rem;
-  opacity: 0.55;
+  font-size: 0.75rem;
+  opacity: 0.62;
 }
 .linkstudy-result {
   margin-top: 14px;
@@ -203,8 +203,8 @@
 .stats-block small {
   display: block;
   margin-top: 7px;
-  font-size: 0.75rem;
-  opacity: 0.55;
+  font-size: 0.78rem;
+  opacity: 0.62;
 }
 
 .stats-xp {
@@ -303,8 +303,8 @@
 }
 .stats-column small {
   margin: 0;
-  font-size: 0.6rem;
-  opacity: 0.5;
+  font-size: 0.66rem;
+  opacity: 0.62;
   text-align: center;
   overflow: hidden;
   text-overflow: ellipsis;

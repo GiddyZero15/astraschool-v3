@@ -65,7 +65,7 @@ const profileKey = "atlas-v2-profile";
 const fallback: Profile = { name: "", goal: "", minutes: 60, experience: "iniciante", style: "passo a passo", tracks: [], language: "Python" };
 
 /** Versão mostrada na barra de estado. */
-const VERSAO = "3.4";
+const VERSAO = "3.5";
 
 type ItemDoMenu = { id: View; label: string; icon: typeof Sparkles };
 

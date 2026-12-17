@@ -134,3 +134,9 @@
   font-size: 0.82rem;
   color: #e0a56e;
 }
+
+@media (max-width: 560px) {
+  /* o rótulo do tipo não pode espremer o título do bloco */
+  .today-kind { min-width: 0; white-space: normal; }
+  .today-block { flex-wrap: wrap; }
+}

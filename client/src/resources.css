@@ -44,7 +44,7 @@
   border-top: 1px solid rgba(255, 255, 255, 0.07);
 }
 .resources-kind {
-  font-size: 0.64rem;
+  font-size: 0.69rem;
   text-transform: uppercase;
   letter-spacing: 0.1em;
   padding-top: 6px;
@@ -127,7 +127,7 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-size: 0.62rem;
+  font-size: 0.69rem;
   letter-spacing: 0.14em;
   color: #9184d9;
 }
@@ -136,7 +136,8 @@
   display: block;
   margin-top: 3px;
   font-size: 0.72rem;
-  color: rgba(255, 255, 255, 0.4);
+  /* branco a 40% media ~3,7:1 no cabeçalho do leitor */
+  color: rgba(255, 255, 255, 0.62);
   word-break: break-all;
 }
 .reader-head > button {
@@ -234,12 +235,13 @@
   opacity: 1;
   border-color: #9184d9;
   background: rgba(145, 132, 217, 0.1);
-  color: #9184d9;
+  /* acento puro sobre a tinta media 4,08:1 */
+  color: color-mix(in srgb, #9184d9 65%, #e9e8f4);
 }
 
 .tab-warn {
   font-style: normal;
-  font-size: 0.58rem;
+  font-size: 0.66rem;
   text-transform: uppercase;
   letter-spacing: 0.07em;
   color: #e0a56e;
@@ -381,7 +383,7 @@
   font-family: ui-monospace, "IBM Plex Mono", Consolas, monospace;
   font-size: 13px;
   line-height: 1.65;
-  color: rgba(255, 255, 255, 0.3);
+  color: rgba(255, 255, 255, 0.55);
 }
 .lab-gutter span {
   padding: 0 10px 0 8px;
@@ -433,10 +435,10 @@
   background: transparent;
   border: 1px solid rgba(255, 255, 255, 0.2);
   border-radius: 7px;
-  padding: 4px 10px;
+  padding: 8px 12px;
   color: inherit;
   cursor: pointer;
-  font-size: 0.74rem;
+  font-size: 0.78rem;
 }
 .lab-issue button:hover {
   border-color: #ff6b6b;
@@ -449,7 +451,7 @@
   background: transparent;
   border: 1px solid rgba(255, 255, 255, 0.18);
   border-radius: 7px;
-  padding: 2px 9px;
+  padding: 7px 12px;
   color: inherit;
   cursor: pointer;
   font-size: 0.7rem;
@@ -506,3 +508,9 @@
 }
 .kind-canal { color: #e0a56e; }
 .kind-engenharia { color: #9184d9; }
+
+/* No celular o campo de código sobe para 16px (sem zoom forçado);
+   a margem de linhas acompanha, senão o número sai da linha dele. */
+@media (max-width: 820px) {
+  .lab-gutter { font-size: 16px !important; }
+}

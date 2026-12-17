@@ -292,7 +292,7 @@
 .hoje-topo p { margin: 0; max-width: 56ch; font-size: 0.95rem; line-height: 1.55; color: color-mix(in srgb, var(--nx-text) 68%, transparent); }
 .hoje-placar { display: flex; gap: 10px; margin: 0; }
 .hoje-placar > div { min-width: 104px; padding: 10px 14px; border: 1px solid var(--nx-line-strong); border-radius: 6px; background: var(--nx-surface-2); }
-.hoje-placar dt { display: flex; align-items: center; gap: 5px; font-family: var(--nx-mono); font-size: 0.62rem; letter-spacing: 0.14em; text-transform: uppercase; color: color-mix(in srgb, var(--nx-text) 55%, transparent); }
+.hoje-placar dt { display: flex; align-items: center; gap: 5px; font-family: var(--nx-mono); font-size: 0.68rem; letter-spacing: 0.14em; text-transform: uppercase; color: color-mix(in srgb, var(--nx-text) 55%, transparent); }
 .hoje-placar dd { margin: 6px 0 0; font-family: var(--nx-mono); font-size: 1.5rem; font-variant-numeric: tabular-nums; color: var(--nx-text); }
 .hoje-placar dd small { margin-left: 6px; font-size: 0.7rem; color: color-mix(in srgb, var(--nx-text) 62%, transparent); }
 
@@ -315,7 +315,8 @@
 .hoje-passo.feito { border-style: dashed; background: transparent; }
 .hoje-passo.feito .hoje-corpo > b { font-weight: 560; color: color-mix(in srgb, var(--nx-text) 82%, transparent); }
 .hoje-n { font-family: var(--nx-mono); font-size: 1.5rem; line-height: 1; color: var(--nx-accent); font-variant-numeric: tabular-nums; }
-.hoje-passo.feito .hoje-n { color: color-mix(in srgb, var(--nx-text) 42%, transparent); }
+/* feito não é invisível: 42% media 3,43:1 */
+.hoje-passo.feito .hoje-n { color: color-mix(in srgb, var(--nx-text) 55%, transparent); }
 .hoje-corpo { display: grid; gap: 9px; justify-items: start; min-width: 0; }
 .hoje-corpo > b { font-size: 1.1rem; font-weight: 620; line-height: 1.35; }
 .hoje-corpo > p { margin: 0; max-width: 68ch; font-size: 0.9rem; line-height: 1.55; color: color-mix(in srgb, var(--nx-text) 70%, transparent); }

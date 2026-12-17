@@ -163,7 +163,7 @@ html, body, #root { height: 100%; overflow: hidden; }
 .nx-brand-name span { opacity: 0.55; }
 .nx-brand-sub {
   font-family: var(--nx-mono);
-  font-size: 9px;
+  font-size: 10px;
   letter-spacing: 0.24em;
   color: var(--nx-accent);
   margin-top: 3px;
@@ -219,7 +219,9 @@ html, body, #root { height: 100%; overflow: hidden; }
 .nx-btn.primary {
   border-color: rgba(145, 132, 217, 0.45);
   background: rgba(145, 132, 217, 0.1);
-  color: var(--nx-accent);
+  /* acento puro sobre a própria tinta media 4,08:1 na superfície;
+     clareado com o texto da identidade, 5,94:1 */
+  color: color-mix(in srgb, var(--nx-accent) 65%, var(--nx-text));
 }
 .nx-btn.primary:hover:not(:disabled) { background: rgba(145, 132, 217, 0.18); border-color: var(--nx-accent); }
 
@@ -276,7 +278,8 @@ html, body, #root { height: 100%; overflow: hidden; }
   height: 38px;
   flex: 0 0 auto;
   border-radius: 50%;
-  background: linear-gradient(135deg, #2b2741, var(--nx-accent));
+  /* a letra clara sobre o acento cheio media 2,96:1; o degrau escuro do acento dá 6,77:1 */
+  background: linear-gradient(135deg, #2b2741, var(--nx-accent-700));
   display: grid;
   place-items: center;
   font-weight: 600;
@@ -410,7 +413,7 @@ html, body, #root { height: 100%; overflow: hidden; }
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.05);
   min-width: 0;
 }
-.nx-cell > .nx-label { font-size: 9px; letter-spacing: 0.14em; }
+.nx-cell > .nx-label { font-size: 10px; letter-spacing: 0.14em; }
 .nx-cell-value {
   font-family: var(--nx-mono);
   font-size: 16px;
@@ -478,7 +481,7 @@ html, body, #root { height: 100%; overflow: hidden; }
 .nx-week span { flex: 1; height: 22px; border-radius: 2px; background: rgba(255, 255, 255, 0.08); }
 .nx-week span.on { background: var(--nx-accent); }
 .nx-week-days { display: flex; justify-content: space-between; margin-top: 6px; }
-.nx-week-days span { font-family: var(--nx-mono); font-size: 9px; color: color-mix(in srgb, var(--nx-text) 55%, transparent); }
+.nx-week-days span { font-family: var(--nx-mono); font-size: 10px; color: color-mix(in srgb, var(--nx-text) 55%, transparent); }
 .nx-week-days span.nx-hoje { color: var(--nx-accent); }
 .nx-streak-foot {
   display: flex;
@@ -559,7 +562,7 @@ html, body, #root { height: 100%; overflow: hidden; }
   font-size: 13px;
   outline: none;
 }
-.nx-compose input::placeholder { color: color-mix(in srgb, var(--nx-text) 40%, transparent); }
+.nx-compose input::placeholder { color: color-mix(in srgb, var(--nx-text) 55%, transparent); }
 .nx-compose input:focus { border-color: var(--nx-campo-foco); background: rgba(145, 132, 217, 0.09); }
 
 /* ── destaque do módulo em curso ── */
@@ -664,7 +667,7 @@ html, body, #root { height: 100%; overflow: hidden; }
 .nx-tag.outline { border: 1px solid var(--nx-line-strong); color: color-mix(in srgb, var(--nx-text) 70%, transparent); }
 .nx-tag.neutral { background: rgba(255, 255, 255, 0.06); color: color-mix(in srgb, var(--nx-text) 65%, transparent); }
 .nx-tag.live { background: color-mix(in srgb, var(--nx-ok) 20%, transparent); color: var(--nx-ok); }
-.nx-tag.accent { background: rgba(145, 132, 217, 0.15); color: var(--nx-accent); }
+.nx-tag.accent { background: rgba(145, 132, 217, 0.15); color: color-mix(in srgb, var(--nx-accent) 65%, var(--nx-text)); }
 
 .nx-card.new {
   background: transparent;

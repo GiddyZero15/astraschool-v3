@@ -103,7 +103,7 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  padding: 6px 10px;
+  padding: 9px 10px;
   border: none;
   border-bottom: 1px solid var(--nx-line);
   background: transparent;
@@ -144,7 +144,7 @@
 .meucodigo-problema.g-melhoria { border-left-color: #6ec3e0; }
 .meucodigo-problema.g-melhoria header i { color: #6ec3e0; }
 .meucodigo-onde { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; font-family: var(--nx-mono); font-size: 12px; }
-.meucodigo-onde button { background: none; border: none; padding: 0; color: var(--nx-accent); font: inherit; text-decoration: underline; cursor: pointer; }
+.meucodigo-onde button { background: none; border: none; padding: 6px 2px; margin: -6px 0; color: var(--nx-accent); font: inherit; text-decoration: underline; cursor: pointer; }
 .meucodigo-onde a { display: inline-flex; align-items: center; gap: 4px; color: color-mix(in srgb, var(--nx-text) 70%, transparent); text-decoration: none; }
 .meucodigo-onde a:hover { color: var(--nx-accent); }
 
@@ -159,7 +159,7 @@
 .meucodigo-arquivo-topo b { font-family: var(--nx-mono); font-size: 13.5px; overflow-wrap: anywhere; }
 .meucodigo-arquivo-topo span { font-size: 12px; opacity: 0.6; }
 .meucodigo-partes { margin: 0; padding-left: 0; list-style: none; display: grid; gap: 8px; }
-.meucodigo-partes li { display: grid; grid-template-columns: 92px 1fr; gap: 10px; }
+.meucodigo-partes li { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 10px; }
 .meucodigo-partes li > span { font-family: var(--nx-mono); font-size: 11.5px; color: var(--nx-accent); padding-top: 3px; }
 
 .meucodigo-codigo {
@@ -173,7 +173,8 @@
   line-height: 1.55;
 }
 .meucodigo-codigo > div { display: flex; min-width: max-content; }
-.meucodigo-codigo > div > span { flex: none; width: 48px; padding-right: 10px; text-align: right; color: color-mix(in srgb, var(--nx-text) 32%, transparent); user-select: none; }
+.meucodigo-codigo > div > span { flex: none; width: 48px; padding-right: 10px; text-align: right; /* número de linha é referência para conversar sobre o código: 32% media 2,57:1 */
+  color: color-mix(in srgb, var(--nx-text) 52%, transparent); user-select: none; }
 .meucodigo-codigo code { white-space: pre; padding-right: 16px; }
 .meucodigo-codigo .marcada.g-erro { background: rgba(239, 107, 107, 0.14); }
 .meucodigo-codigo .marcada.g-risco { background: rgba(224, 165, 110, 0.14); }

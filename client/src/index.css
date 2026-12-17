@@ -330,7 +330,7 @@ textarea,
 }
 
 input::placeholder,
-textarea::placeholder { color: #73809a !important; }
+textarea::placeholder { color: #9aa3b8 !important; }
 
 .primary-button,
 .course-create,
@@ -361,8 +361,10 @@ textarea::placeholder { color: #73809a !important; }
 
 .working-badge::before { background: var(--nova-mint) !important; box-shadow: 0 0 12px var(--nova-mint); }
 
+/* o mercado roda sobre a superfície escura: controle nativo claro
+   (select, scrollbar do dropdown) vazava no meio da tela */
 .alb5,
-.alb5 * { color-scheme: light; }
+.alb5 * { color-scheme: dark; }
 
 @keyframes nova-enter {
   from { opacity: 0; transform: translateY(10px); }

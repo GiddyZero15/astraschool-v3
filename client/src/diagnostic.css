@@ -61,7 +61,7 @@
   border-color: rgba(145, 132, 217, 0.6);
 }
 .diag-chips button.active {
-  background: linear-gradient(135deg, #9184d9, #5d5294);
+  background: linear-gradient(135deg, #a79ae0, #9184d9);
   border-color: transparent;
   color: #071016;
   font-weight: 600;
@@ -107,7 +107,7 @@
   opacity: 1;
 }
 .diag-scale button.active {
-  background: linear-gradient(135deg, #9184d9, #5d5294);
+  background: linear-gradient(135deg, #a79ae0, #9184d9);
   color: #071016;
   opacity: 1;
   font-weight: 600;

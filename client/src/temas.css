@@ -610,14 +610,12 @@ html:is([data-tema="meta"],[data-tema="material"],[data-tema="fluent"],[data-tem
 html[data-tema="material"] {
   --tema-raio-cartao: 28px;
   --tema-raio-botao: 999px;
-  --nx-ground: #101014;
-  --nx-bg: #1b1b21;
-  --nx-surface: #26262e;
-  --nx-accent: #b7a6f2;
-  --nx-accent-700: #6d5bb5;
-  --nx-accent-deep: #332a52;
-  --nx-line: rgba(255, 255, 255, .08);
-  --nx-line-strong: rgba(255, 255, 255, .14);
+  /* Cores originais do AstraSchool preservadas (v3.5): o que muda é a
+     estrutura — trilho de ícones, grade, elevação — não a paleta. */
+  --nx-bg: #161826;
+  --nx-surface: #232532;
+  --nx-text: #e9e8f4;
+  --nx-accent: #9184d9;
 }
 html[data-tema="material"] .nx-card,
 html[data-tema="material"] .nx-hero,
@@ -651,18 +649,16 @@ html[data-tema="material"] .mt-chips button.on { background: var(--nx-accent); c
 }
 
 /* ── Fluent (inspirado em Windows): acrílico translúcido, cantos moderados,
-      grade alinhada, destaque azul, foco em produtividade. ── */
+      grade alinhada e foco em produtividade, nas cores originais. ── */
 html[data-tema="fluent"] {
   --tema-raio-cartao: 8px;
   --tema-raio-botao: 6px;
-  --nx-ground: #0b1018;
-  --nx-bg: #141a24;
-  --nx-surface: #1e2632;
-  --nx-accent: #6cb8ff;
-  --nx-accent-700: #2f6fb8;
-  --nx-accent-deep: #173a5e;
-  --nx-line: rgba(255, 255, 255, .09);
-  --nx-line-strong: rgba(255, 255, 255, .16);
+  /* Cores originais do AstraSchool preservadas (v3.5): o acrílico é a
+     superfície original translúcida, e o acento continua o violeta. */
+  --nx-bg: #161826;
+  --nx-surface: #232532;
+  --nx-text: #e9e8f4;
+  --nx-accent: #9184d9;
 }
 html[data-tema="fluent"] .nx-card,
 html[data-tema="fluent"] .nx-hero,
@@ -1165,4 +1161,626 @@ html[data-tema="criador"] .mt-chips button.on {
 .nx-main :is(.cerebro-nota, .dados-estado, .course-empty) {
   color: color-mix(in srgb, var(--nx-text) 80%, transparent);
   font-size: 13.5px; line-height: 1.6;
+}
+
+/* ═══════════ v3.5 — TEMAS ESTRUTURAIS ═══════════
+ * Pedido do Igor: tema não pode ser "mudançazinha de cor e borda". Cada
+ * tema abaixo reorganiza o app de verdade — posição/forma da navegação,
+ * grade × lista × trilho, densidade, tipografia, forma de busca, chips e
+ * cabeçalho — no celular e no PC, como outro app vestindo o mesmo
+ * AstraSchool. Regras da casa mantidas:
+ * - "original": nenhuma regra desta camada se aplica; idêntico ao atual.
+ * - Cores originais (#161826 fundo, #232532 superfície, #e9e8f4 texto,
+ *   #9184d9 violeta) em Social, Material e Fluent; Terminal é verde sobre
+ *   preto e Criador é listras azuis + neon roxo, como o tema pede.
+ * - Nenhuma função some: só muda o arranjo (nada de display:none novo em
+ *   conteúdo; o que já era escondido pela camada mobile continua igual).
+ * - Legibilidade medida (WCAG): texto principal 14,5:1 sobre o fundo e
+ *   12,5:1 sobre a superfície; secundário a 70% do texto mede 6,9:1 sobre
+ *   a superfície (piso desta camada); acento violeta 5,5:1 / 4,7:1.
+ *   Terminal: principal 15,1:1, secundário 7,4:1, acento 12,6:1.
+ *   Criador: principal 15,3:1, secundário 7,3:1, acento 7,0:1.
+ * - Alvos de toque ≥44px e foco visível (camada anterior) valem em todos;
+ *   prefers-reduced-motion desliga as transições novas no fim do arquivo.
+ */
+
+/* Piso comum dos temas novos: secundário legível e toque confortável. */
+html:is([data-tema="meta"],[data-tema="material"],[data-tema="fluent"],[data-tema="terminal"],[data-tema="criador"]) :is(
+  .mt-cartao-texto em, .mt-busca-resultados small, .mt-temas small,
+  .mt-mais-lista small, .mt-progresso-cartoes small, .mt-progresso-revisar small,
+  .mt-faixa-texto small, .lia-chat-topo small, .nx-card-sub, .nx-dim
+) { color: color-mix(in srgb, var(--nx-text) 70%, transparent); }
+html:is([data-tema="meta"],[data-tema="material"],[data-tema="fluent"],[data-tema="terminal"],[data-tema="criador"]) .mt-chips button { min-height: 44px; }
+html:is([data-tema="meta"],[data-tema="material"],[data-tema="fluent"],[data-tema="terminal"],[data-tema="criador"]) :is(.lia-chat-limpar, .mt-guia header button) {
+  width: 44px; height: 44px;
+}
+
+/* ───────────── SOCIAL (inspirado em Meta): o feed ─────────────
+ * Coluna central de leitura, doca flutuante, trilho de áreas deslizando,
+ * ícones em círculo, tipografia grande e apertada. */
+html[data-tema="meta"] {
+  --nx-body: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+html[data-tema="meta"] .nx-main :is(.nova-view, .atlas-builder, .agenda, .alb5, .notebook, .code-lab, .diag-card, .course-studio) h1 {
+  font-size: 32px !important; font-weight: 700 !important; letter-spacing: -0.03em !important;
+}
+html[data-tema="meta"] :is(.mt-mais h1, .mt-progresso h1, .hoje-topo h1) {
+  font-weight: 750; letter-spacing: -0.03em;
+}
+html[data-tema="meta"] .hoje { max-width: 820px; margin-inline: auto; }
+html[data-tema="meta"] .hoje-passos { gap: 16px; }
+html[data-tema="meta"] .hoje-passo { border-radius: 24px; padding: 22px; }
+html[data-tema="meta"] .hoje-placar > div { border-radius: 999px; padding: 10px 18px; }
+html[data-tema="meta"] .nx-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+html[data-tema="meta"] .nx-card { border-radius: 24px; padding: 20px; min-height: 168px; }
+html[data-tema="meta"] .mt-mais-lista { gap: 10px; }
+html[data-tema="meta"] .mt-mais-lista button { border-radius: 20px; padding: 16px; }
+html[data-tema="meta"] .mt-progresso-cartoes { gap: 12px; }
+html[data-tema="meta"] .mt-progresso-cartoes div { border-radius: 24px; padding: 22px; }
+html[data-tema="meta"] .lia-balao { border-radius: 24px; }
+html[data-tema="meta"] .lia-balao.aluno { border-bottom-right-radius: 8px; }
+html[data-tema="meta"] .lia-balao.lia { border-bottom-left-radius: 8px; }
+@media (min-width: 901px) {
+  /* Doca flutuante à esquerda; o conteúdo vira feed centrado. */
+  html[data-tema="meta"] .nx-body { grid-template-columns: 264px minmax(0, 1fr) 320px; }
+  html[data-tema="meta"] .nx-nav button { padding: 8px 12px; font-size: 14px; }
+  html[data-tema="meta"] .nx-nav button svg {
+    width: 18px; height: 18px; padding: 7px; box-sizing: content-box;
+    border-radius: 50%; background: var(--nx-accent-deep); color: var(--nx-text);
+  }
+  html[data-tema="meta"] .nx-nav button.on svg { background: var(--nx-accent); color: #14121f; }
+  html[data-tema="meta"] .mt-prateleira { gap: 16px; }
+  html[data-tema="meta"] .mt-cartao-area { width: 208px; border-radius: 24px; }
+  html[data-tema="meta"] .mt-cartao-arte { height: 118px; }
+  html[data-tema="meta"] .mt-busca { max-width: 640px; margin-inline: auto; width: 100%; }
+}
+@media (max-width: 1360px) and (min-width: 901px) {
+  html[data-tema="meta"] .nx-body { grid-template-columns: 264px minmax(0, 1fr); }
+}
+@media (max-width: 820px) {
+  html[data-tema="meta"] .mt-marca { font-size: 23px; font-weight: 750; letter-spacing: -0.02em; }
+  html[data-tema="meta"] .mt-cartao-area { width: 140px; border-radius: 22px; }
+  html[data-tema="meta"] .mt-cartao-arte { height: 96px; }
+  html[data-tema="meta"] .nx-grid { grid-template-columns: minmax(0, 1fr); }
+  html[data-tema="meta"] .hoje-passo { padding: 18px; }
+  html[data-tema="meta"] .mt-faixa-area { border-radius: 24px; }
+}
+
+/* ───────────── MATERIAL (inspirado em Google): a grade ─────────────
+ * Trilho estreito de ícones no PC, cartões elevados em grade que se
+ * adapta, busca grande, barra cheia no celular. Cores originais. */
+html[data-tema="material"] {
+  --nx-body: Roboto, system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+}
+html[data-tema="material"] .nx-main :is(.nova-view, .atlas-builder, .agenda, .alb5, .notebook, .code-lab, .diag-card, .course-studio) h1 {
+  font-size: 36px !important; font-weight: 500 !important; letter-spacing: -0.01em !important; line-height: 1.15 !important;
+}
+html[data-tema="material"] .nx-main :is(.nova-view, .atlas-builder, .agenda, .alb5, .notebook, .code-lab, .diag-card, .course-studio) h2 {
+  font-size: 24px !important; font-weight: 500 !important;
+}
+html[data-tema="material"] :is(.mt-mais h1, .mt-progresso h1) { font-size: 34px; font-weight: 500; }
+html[data-tema="material"] .hoje { max-width: 1120px; }
+html[data-tema="material"] .hoje-placar > div {
+  border: none; border-radius: 20px; padding: 14px 18px;
+  background: var(--nx-surface); box-shadow: 0 2px 6px rgba(0, 0, 0, .35), 0 10px 28px rgba(0, 0, 0, .3);
+}
+html[data-tema="material"] .hoje-passo {
+  border: none; border-radius: 28px; padding: 24px;
+  background: var(--nx-surface); box-shadow: 0 2px 6px rgba(0, 0, 0, .35), 0 10px 28px rgba(0, 0, 0, .3);
+}
+html[data-tema="material"] .nx-grid {
+  grid-template-columns: repeat(auto-fill, minmax(252px, 1fr)); gap: 16px;
+}
+html[data-tema="material"] .nx-card { border-radius: 28px; padding: 22px; min-height: 176px; }
+html[data-tema="material"] .nx-btn.primary {
+  background: var(--nx-accent); border-color: transparent; color: #14121f; font-weight: 700;
+}
+html[data-tema="material"] .mt-mais-lista { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+html[data-tema="material"] .mt-mais-lista button {
+  flex-direction: column; align-items: flex-start; gap: 12px;
+  border: none; border-radius: 24px; padding: 20px; min-height: 132px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, .35), 0 10px 28px rgba(0, 0, 0, .3);
+}
+html[data-tema="material"] .mt-mais-icone { width: 48px; height: 48px; }
+html[data-tema="material"] .mt-temas { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+html[data-tema="material"] .mt-temas button { border: none; border-radius: 24px; padding: 20px; }
+html[data-tema="material"] .mt-progresso-cartoes { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+html[data-tema="material"] .mt-progresso-cartoes div {
+  border-radius: 24px; padding: 22px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, .35), 0 10px 28px rgba(0, 0, 0, .3);
+}
+html[data-tema="material"] .mt-chips button { padding: 10px 18px; font-weight: 600; }
+html[data-tema="material"] .lia-balao { border-radius: 24px; padding: 14px 18px; }
+@media (min-width: 1100px) {
+  html[data-tema="material"] .hoje-passos { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  html[data-tema="material"] .hoje-passo:last-child { grid-column: 1 / -1; }
+}
+@media (min-width: 901px) {
+  /* Trilho de navegação estreito: ícone sobre o rótulo, colado na borda. */
+  html[data-tema="material"] .nx-shell { grid-template-rows: 64px minmax(0, 1fr) 24px; }
+  html[data-tema="material"] .nx-body { grid-template-columns: 116px minmax(0, 1fr) 320px; }
+  html[data-tema="material"] .nx-rail {
+    margin: 0; border: none; border-right: 1px solid var(--nx-line); border-radius: 0;
+    background: var(--nx-surface); box-shadow: none; padding: 16px 10px; gap: 16px;
+  }
+  /* O painel da direita também é .nx-rail: devolve o respiro dele. */
+  html[data-tema="material"] .nx-rail-right {
+    margin: 16px 16px 16px 0; border: none; border-radius: 28px; padding: 24px 20px 40px;
+  }
+  html[data-tema="material"] .nx-who { flex-direction: column; text-align: center; gap: 8px; padding: 10px 4px; border: none; background: transparent; }
+  html[data-tema="material"] .nx-who-face { width: 46px; height: 46px; font-size: 17px; }
+  html[data-tema="material"] .nx-who-name { font-size: 12px; white-space: normal; overflow-wrap: anywhere; }
+  html[data-tema="material"] .nx-who-meta { font-size: 9px; letter-spacing: .04em; overflow-wrap: anywhere; }
+  html[data-tema="material"] .nx-nav { gap: 6px; }
+  html[data-tema="material"] .nx-nav > .nx-label {
+    padding: 10px 2px 4px; text-align: center; font-size: 9px; letter-spacing: .12em;
+  }
+  html[data-tema="material"] .nx-nav button {
+    flex-direction: column; align-items: center; gap: 4px;
+    padding: 10px 4px; border-radius: 20px; font-size: 11.5px; text-align: center;
+  }
+  html[data-tema="material"] .nx-nav button > span:first-of-type { flex: none; line-height: 1.25; }
+  html[data-tema="material"] .nx-nav button em { font-size: 9px; }
+  html[data-tema="material"] .nx-nav button.on {
+    background: color-mix(in srgb, var(--nx-accent) 24%, transparent); color: var(--nx-text);
+    box-shadow: none; font-weight: 700;
+  }
+  html[data-tema="material"] .nx-runtime { padding: 12px 10px; border-radius: 20px; }
+  html[data-tema="material"] .nx-runtime p { font-size: 11px; }
+  /* A prateleira vira grade de cartões; a busca, campo grande centrado. */
+  html[data-tema="material"] .mt-prateleira {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(196px, 1fr));
+    overflow: visible; gap: 14px; padding: 2px;
+  }
+  html[data-tema="material"] .mt-cartao-area { width: auto; border-radius: 28px; }
+  html[data-tema="material"] .mt-cartao-arte { height: 112px; }
+  html[data-tema="material"] .mt-busca { max-width: 720px; margin-inline: auto; width: 100%; }
+  html[data-tema="material"] .mt-voltar {
+    left: auto; right: 28px; bottom: 44px; min-height: 56px; padding: 0 22px 0 16px;
+    border: none; box-shadow: 0 8px 24px rgba(0, 0, 0, .5);
+  }
+}
+@media (max-width: 1360px) and (min-width: 901px) {
+  html[data-tema="material"] .nx-body { grid-template-columns: 116px minmax(0, 1fr); }
+}
+@media (max-width: 820px) {
+  /* Cabeçalho: marca à esquerda, ações e avatar à direita. */
+  html[data-tema="material"] .mt-marca { order: -1; font-size: 22px; font-weight: 600; }
+  html[data-tema="material"] .mt-avatar { order: 2; }
+  html[data-tema="material"] .mt-acao { order: 1; }
+  /* Áreas em grade 2×N, não trilho: tudo à vista sem deslizar. */
+  html[data-tema="material"] .mt-prateleira {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+    overflow: visible; gap: 12px; padding: 2px;
+  }
+  html[data-tema="material"] .mt-cartao-area { width: auto; border-radius: 24px; }
+  html[data-tema="material"] .mt-cartao-arte { height: 76px; }
+  /* Faixa da área empilhada: capa em cima, texto embaixo. */
+  html[data-tema="material"] .mt-faixa-area { grid-template-columns: minmax(0, 1fr); border-radius: 28px; }
+  html[data-tema="material"] .mt-faixa-arte { min-height: 0; height: 128px; }
+  html[data-tema="material"] .mt-progresso-cartoes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  html[data-tema="material"] .mt-temas { grid-template-columns: minmax(0, 1fr); }
+  /* Voltar como botão de ação flutuante estendido, à direita. */
+  html[data-tema="material"] .mt-voltar {
+    left: auto; right: 16px; min-height: 56px; padding: 0 22px 0 16px;
+    bottom: calc(104px + env(safe-area-inset-bottom));
+  }
+  html[data-tema="material"] .mt-barra button { font-size: 12px; }
+  html[data-tema="material"] .mt-barra small { font-size: 12px; font-weight: 600; }
+}
+
+/* ───────────── FLUENT (inspirado em Windows): a lista ─────────────
+ * Painel acrílico colado, linhas densas com separador, busca retangular
+ * com fio de acento embaixo, chips segmentados. Cores originais. */
+html[data-tema="fluent"] {
+  --nx-body: "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+}
+html[data-tema="fluent"] .nx-shell { font-size: 14.5px; }
+html[data-tema="fluent"] .nx-main :is(.nova-view, .atlas-builder, .agenda, .alb5, .notebook, .code-lab, .diag-card, .course-studio) h1 {
+  font-size: 28px !important; font-weight: 600 !important; letter-spacing: -0.01em !important;
+}
+html[data-tema="fluent"] .nx-main :is(.nova-view, .atlas-builder, .agenda, .alb5, .notebook, .code-lab, .diag-card, .course-studio) h2 {
+  font-size: 20px !important; font-weight: 600 !important;
+}
+html[data-tema="fluent"] :is(.mt-mais h1, .mt-progresso h1) { font-size: 28px; font-weight: 600; }
+html[data-tema="fluent"] .hoje { max-width: 1080px; gap: 16px; }
+html[data-tema="fluent"] .hoje-passos { gap: 8px; }
+html[data-tema="fluent"] .hoje-passo {
+  border-radius: 8px; padding: 16px 18px;
+  background: color-mix(in srgb, var(--nx-surface) 82%, transparent);
+  backdrop-filter: blur(18px) saturate(1.3);
+}
+html[data-tema="fluent"] .hoje-placar > div { border-radius: 8px; padding: 10px 16px; }
+html[data-tema="fluent"] .nx-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+html[data-tema="fluent"] .nx-card { border-radius: 8px; padding: 14px; min-height: 132px; gap: 8px; }
+html[data-tema="fluent"] .mt-busca {
+  border-radius: 6px; min-height: 44px;
+  border: 1px solid var(--nx-line-strong); border-bottom: 2px solid var(--nx-accent);
+  background: color-mix(in srgb, var(--nx-surface) 82%, transparent);
+}
+html[data-tema="fluent"] .mt-chips {
+  gap: 2px; padding: 3px; border-radius: 8px;
+  background: color-mix(in srgb, var(--nx-surface) 82%, transparent);
+  border: 1px solid var(--nx-line);
+}
+html[data-tema="fluent"] .mt-chips button {
+  border: none; border-radius: 5px; background: transparent; padding: 8px 14px;
+}
+html[data-tema="fluent"] .mt-chips button.on {
+  background: var(--nx-accent-deep); color: var(--nx-text); font-weight: 600;
+  box-shadow: inset 0 -2px 0 var(--nx-accent);
+}
+/* Ferramentas e temas como lista de ajustes: linhas, não cartões. */
+html[data-tema="fluent"] .mt-mais-lista { gap: 0; border: 1px solid var(--nx-line); border-radius: 8px; overflow: hidden; }
+html[data-tema="fluent"] .mt-mais-lista button {
+  border: none; border-bottom: 1px solid var(--nx-line); border-radius: 0;
+  padding: 12px 16px; background: color-mix(in srgb, var(--nx-surface) 72%, transparent);
+}
+html[data-tema="fluent"] .mt-mais-lista button:last-child { border-bottom: none; }
+html[data-tema="fluent"] .mt-mais-icone { width: 36px; height: 36px; border-radius: 6px; }
+html[data-tema="fluent"] .mt-temas { gap: 0; border: 1px solid var(--nx-line); border-radius: 8px; overflow: hidden; }
+html[data-tema="fluent"] .mt-temas button {
+  border: none; border-bottom: 1px solid var(--nx-line); border-radius: 0; padding: 14px 16px;
+  background: color-mix(in srgb, var(--nx-surface) 72%, transparent);
+}
+html[data-tema="fluent"] .mt-temas button:last-child { border-bottom: none; }
+html[data-tema="fluent"] .mt-temas button.on {
+  box-shadow: inset 3px 0 0 var(--nx-accent);
+  background: color-mix(in srgb, var(--nx-accent) 14%, var(--nx-surface));
+}
+html[data-tema="fluent"] .mt-progresso-cartoes { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+html[data-tema="fluent"] .mt-progresso-cartoes div { border-radius: 8px; padding: 14px; }
+html[data-tema="fluent"] .mt-progresso-cartoes strong { font-size: 26px; font-weight: 600; }
+html[data-tema="fluent"] .lia-balao { border-radius: 8px; }
+html[data-tema="fluent"] .lia-balao.aluno { border-bottom-right-radius: 8px; }
+html[data-tema="fluent"] .lia-balao.lia { border-bottom-left-radius: 8px; }
+html[data-tema="fluent"] .lia-chat-compositor input { border-radius: 6px; }
+html[data-tema="fluent"] .lia-chat-compositor button { border-radius: 6px; }
+@media (min-width: 901px) {
+  /* Painel de navegação acrílico colado na borda, sem flutuar. */
+  html[data-tema="fluent"] .nx-shell { grid-template-rows: 48px minmax(0, 1fr) 24px; }
+  html[data-tema="fluent"] .nx-body { grid-template-columns: 260px minmax(0, 1fr) 300px; }
+  html[data-tema="fluent"] .nx-topbar {
+    background: color-mix(in srgb, var(--nx-surface) 72%, transparent);
+    backdrop-filter: blur(22px) saturate(1.4);
+  }
+  html[data-tema="fluent"] .nx-rail {
+    margin: 0; border: none; border-right: 1px solid var(--nx-line); border-radius: 0;
+    padding: 16px 12px;
+  }
+  html[data-tema="fluent"] .nx-rail-right {
+    margin: 0; border: none; border-left: 1px solid var(--nx-line); border-radius: 0;
+    padding: 20px 18px 36px;
+  }
+  html[data-tema="fluent"] .nx-main { padding: 20px 24px 40px; }
+  html[data-tema="fluent"] .nx-nav button { padding: 8px 12px; }
+  /* Áreas como linhas horizontais num trilho: capa à esquerda, texto ao lado. */
+  html[data-tema="fluent"] .mt-prateleira { gap: 8px; }
+  html[data-tema="fluent"] .mt-cartao-area {
+    display: grid; grid-template-columns: 92px minmax(0, 1fr);
+    width: 264px; border-radius: 8px;
+  }
+  html[data-tema="fluent"] .mt-cartao-arte { height: 100%; min-height: 84px; }
+  html[data-tema="fluent"] .mt-cartao-texto { align-content: center; padding: 10px 12px; }
+  html[data-tema="fluent"] .mt-busca { max-width: 480px; }
+  html[data-tema="fluent"] .mt-voltar { left: 284px; bottom: 36px; }
+}
+@media (max-width: 1360px) and (min-width: 901px) {
+  html[data-tema="fluent"] .nx-body { grid-template-columns: 260px minmax(0, 1fr); }
+}
+@media (max-width: 1180px) and (min-width: 821px) {
+  html[data-tema="fluent"] .nx-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 820px) {
+  /* Áreas viram lista vertical de linhas, como ajustes do sistema. */
+  html[data-tema="fluent"] .mt-prateleira {
+    display: grid; gap: 6px; overflow: visible; padding: 0;
+  }
+  html[data-tema="fluent"] .mt-cartao-area {
+    display: grid; grid-template-columns: 72px minmax(0, 1fr);
+    width: auto; border-radius: 8px;
+  }
+  html[data-tema="fluent"] .mt-cartao-arte { height: 100%; min-height: 64px; }
+  html[data-tema="fluent"] .mt-cartao-texto { align-content: center; padding: 8px 12px; }
+  html[data-tema="fluent"] .mt-faixa-area { grid-template-columns: 88px minmax(0, 1fr); border-radius: 8px; }
+  html[data-tema="fluent"] .mt-faixa-arte { min-height: 72px; }
+  html[data-tema="fluent"] .nx-grid { grid-template-columns: minmax(0, 1fr); }
+  html[data-tema="fluent"] .mt-progresso-cartoes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  html[data-tema="fluent"] .mt-marca { font-size: 19px; font-weight: 600; }
+  html[data-tema="fluent"] .lia-chat-compositor { border-radius: 8px; }
+}
+
+/* ───────────── TERMINAL (inspirado em Linux): a janela ─────────────
+ * Menu horizontal no PC, abas no topo do celular, tudo em lista mono
+ * densa, verde sobre preto, cantos retos, prompt à vista. */
+html[data-tema="terminal"] .nx-shell { font-size: 14px; }
+html[data-tema="terminal"] .nx-main :is(.nova-view, .atlas-builder, .agenda, .alb5, .notebook, .code-lab, .diag-card, .course-studio) h1 {
+  font-size: 24px !important; font-weight: 700 !important; letter-spacing: 0 !important;
+}
+html[data-tema="terminal"] .nx-main :is(.nova-view, .atlas-builder, .agenda, .alb5, .notebook, .code-lab, .diag-card, .course-studio) h1::before {
+  content: "# "; color: var(--nx-accent);
+}
+html[data-tema="terminal"] .nx-main :is(.nova-view, .atlas-builder, .agenda, .alb5, .notebook, .code-lab, .diag-card, .course-studio) h2 {
+  font-size: 18px !important; font-weight: 700 !important;
+}
+html[data-tema="terminal"] :is(.mt-mais h1, .mt-progresso h1) { font-size: 24px; }
+html[data-tema="terminal"] :is(.mt-mais h1, .mt-progresso h1)::before { content: "# "; color: var(--nx-accent); }
+html[data-tema="terminal"] .nx-label::before { content: "["; }
+html[data-tema="terminal"] .nx-label::after { content: "]"; }
+html[data-tema="terminal"] .hoje { max-width: none; gap: 14px; }
+html[data-tema="terminal"] .hoje-placar { gap: 0; border: 1px solid var(--nx-line-strong); }
+html[data-tema="terminal"] .hoje-placar > div {
+  border: none; border-right: 1px solid var(--nx-line); border-radius: 0;
+  padding: 8px 14px; background: var(--nx-surface);
+}
+html[data-tema="terminal"] .hoje-placar > div:last-child { border-right: none; }
+html[data-tema="terminal"] .hoje-passos { gap: 0; border: 1px solid var(--nx-line-strong); }
+html[data-tema="terminal"] .hoje-passo {
+  border: none; border-bottom: 1px solid var(--nx-line); border-radius: 0;
+  padding: 14px 16px; background: var(--nx-surface);
+}
+html[data-tema="terminal"] .hoje-passo:last-child { border-bottom: none; }
+html[data-tema="terminal"] .hoje-n::before { content: "["; }
+html[data-tema="terminal"] .hoje-n::after { content: "]"; }
+/* Módulos em lista de linhas, não grade. */
+html[data-tema="terminal"] .nx-grid { grid-template-columns: minmax(0, 1fr); gap: 0; border: 1px solid var(--nx-line-strong); }
+html[data-tema="terminal"] .nx-card {
+  border: none; border-bottom: 1px solid var(--nx-line); border-radius: 0;
+  padding: 12px 16px; min-height: 0;
+}
+html[data-tema="terminal"] .nx-card:last-child { border-bottom: none; }
+html[data-tema="terminal"] .mt-busca { border: 1px solid var(--nx-line-strong); background: var(--nx-ground); }
+html[data-tema="terminal"] .mt-busca::before { content: ">"; color: var(--nx-accent); font-weight: 700; }
+html[data-tema="terminal"] .mt-busca input { caret-color: var(--nx-accent); }
+html[data-tema="terminal"] .mt-busca-resultados { border-radius: 2px; }
+html[data-tema="terminal"] .mt-busca-resultados button { border-radius: 0; min-height: 44px; }
+html[data-tema="terminal"] .mt-chips { gap: 6px; }
+html[data-tema="terminal"] .mt-chips button { padding: 8px 12px; }
+html[data-tema="terminal"] .mt-chips button::before { content: "["; color: var(--nx-accent); }
+html[data-tema="terminal"] .mt-chips button::after { content: "]"; color: var(--nx-accent); }
+html[data-tema="terminal"] .mt-chips button.on::before,
+html[data-tema="terminal"] .mt-chips button.on::after { color: inherit; }
+/* Áreas como linhas de listagem: capa estreita, nome e progresso ao lado. */
+html[data-tema="terminal"] .mt-prateleira {
+  display: grid; gap: 0; overflow: visible; padding: 0;
+  border: 1px solid var(--nx-line-strong);
+}
+html[data-tema="terminal"] .mt-cartao-area {
+  display: grid; grid-template-columns: 112px minmax(0, 1fr);
+  width: auto; border: none; border-bottom: 1px solid var(--nx-line); border-radius: 0;
+  background: var(--nx-surface);
+}
+html[data-tema="terminal"] .mt-cartao-area:last-child { border-bottom: none; }
+html[data-tema="terminal"] .mt-cartao-arte { height: 100%; min-height: 56px; }
+html[data-tema="terminal"] .mt-cartao-texto { align-content: center; padding: 8px 12px; }
+html[data-tema="terminal"] .mt-cartao-barra { border-radius: 0; height: 6px; }
+html[data-tema="terminal"] .mt-cartao-barra i { border-radius: 0; }
+html[data-tema="terminal"] .mt-faixa-area { grid-template-columns: 112px minmax(0, 1fr); border-radius: 2px; }
+html[data-tema="terminal"] .mt-faixa-arte { min-height: 72px; }
+html[data-tema="terminal"] .mt-mais-lista { gap: 0; border: 1px solid var(--nx-line-strong); }
+html[data-tema="terminal"] .mt-mais-lista button {
+  border: none; border-bottom: 1px dotted var(--nx-line-strong); border-radius: 0;
+  padding: 10px 14px; background: var(--nx-surface);
+}
+html[data-tema="terminal"] .mt-mais-lista button:last-child { border-bottom: none; }
+html[data-tema="terminal"] .mt-mais-icone { width: 36px; height: 36px; border-radius: 2px; }
+html[data-tema="terminal"] .mt-temas { gap: 0; border: 1px solid var(--nx-line-strong); }
+html[data-tema="terminal"] .mt-temas button {
+  border: none; border-bottom: 1px dotted var(--nx-line-strong); border-radius: 0;
+  padding: 12px 14px; background: var(--nx-surface);
+}
+html[data-tema="terminal"] .mt-temas button:last-child { border-bottom: none; }
+html[data-tema="terminal"] .mt-temas button.on { box-shadow: inset 3px 0 0 var(--nx-accent); }
+html[data-tema="terminal"] .mt-progresso-cartoes { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; border: 1px solid var(--nx-line-strong); }
+html[data-tema="terminal"] .mt-progresso-cartoes div {
+  border-radius: 0; padding: 14px; border-right: 1px solid var(--nx-line);
+  background: var(--nx-surface);
+}
+html[data-tema="terminal"] .mt-progresso-cartoes div:last-child { border-right: none; }
+html[data-tema="terminal"] .lia-balao { border-radius: 2px; border: 1px solid var(--nx-line-strong); }
+html[data-tema="terminal"] .lia-balao.aluno { border-bottom-right-radius: 2px; background: var(--nx-accent-deep); color: var(--nx-text); }
+html[data-tema="terminal"] .lia-balao.lia { border-bottom-left-radius: 2px; }
+html[data-tema="terminal"] .lia-chat-avatar, html[data-tema="terminal"] .lia-chat-limpar { border-radius: 2px; }
+html[data-tema="terminal"] .lia-chat-compositor input { border-radius: 2px; }
+html[data-tema="terminal"] .lia-chat-compositor button { border-radius: 2px; }
+@media (min-width: 901px) {
+  /* A navegação sobe: vira barra de menu horizontal sob o topo, e o
+     conteúdo ocupa a largura com o painel de estado à direita. */
+  html[data-tema="terminal"] .nx-shell { grid-template-rows: 40px minmax(0, 1fr) 28px; }
+  html[data-tema="terminal"] .nx-body {
+    grid-template-columns: minmax(0, 1fr) 300px;
+    grid-template-rows: auto minmax(0, 1fr);
+    grid-template-areas: "menu menu" "conteudo estado";
+  }
+  html[data-tema="terminal"] .nx-rail {
+    grid-area: menu; flex-direction: row; align-items: center; flex-wrap: wrap;
+    margin: 0; padding: 6px 14px; gap: 10px 18px; overflow: visible;
+    border: none; border-bottom: 1px solid var(--nx-line-strong); border-radius: 0;
+    background: var(--nx-ground); box-shadow: none;
+  }
+  html[data-tema="terminal"] .nx-main { grid-area: conteudo; padding: 18px 22px 36px; }
+  /* O painel da direita também é .nx-rail: ele continua coluna, não menu. */
+  html[data-tema="terminal"] .nx-rail-right {
+    grid-area: estado; flex-direction: column; flex-wrap: nowrap; align-items: stretch;
+    margin: 0; padding: 20px 18px 36px; gap: 18px; overflow-y: auto;
+    border: none; border-left: 1px solid var(--nx-line-strong);
+    border-radius: 0; background: var(--nx-ground);
+  }
+  html[data-tema="terminal"] .nx-who { border: none; background: transparent; padding: 4px 0; gap: 10px; }
+  html[data-tema="terminal"] .nx-who-face { width: 32px; height: 32px; border-radius: 2px; font-size: 13px; }
+  html[data-tema="terminal"] .nx-nav { flex: 1; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 2px 4px; }
+  html[data-tema="terminal"] .nx-nav > .nx-label { padding: 0 6px 0 10px; }
+  html[data-tema="terminal"] .nx-nav button {
+    width: auto; padding: 7px 10px; min-height: 44px; gap: 8px; font-size: 13px;
+  }
+  html[data-tema="terminal"] .nx-nav button > span:first-of-type { flex: none; }
+  html[data-tema="terminal"] .nx-nav button em::before { content: "["; }
+  html[data-tema="terminal"] .nx-nav button em::after { content: "]"; }
+  html[data-tema="terminal"] .nx-nav button.on {
+    background: color-mix(in srgb, var(--nx-accent) 16%, transparent);
+    box-shadow: inset 0 -2px 0 var(--nx-accent); color: var(--nx-accent);
+  }
+  html[data-tema="terminal"] .nx-runtime { margin: 0; width: 292px; padding: 8px 12px; border-radius: 2px; }
+  html[data-tema="terminal"] .nx-runtime p { font-size: 11px; }
+  html[data-tema="terminal"] .mt-topo { gap: 10px; margin-bottom: 14px; }
+  html[data-tema="terminal"] .mt-busca { max-width: 560px; }
+  html[data-tema="terminal"] .mt-voltar { left: 22px; bottom: 40px; }
+  html[data-tema="terminal"] .nx-status { border-top: 1px solid var(--nx-line-strong); }
+}
+@media (max-width: 1360px) and (min-width: 901px) {
+  html[data-tema="terminal"] .nx-body {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "menu" "conteudo";
+  }
+}
+@media (max-width: 820px) {
+  /* Navegação vira abas de terminal no TOPO; embaixo fica livre. */
+  html[data-tema="terminal"] .mt-barra {
+    top: 0; bottom: auto; left: 0; right: 0;
+    padding: calc(4px + env(safe-area-inset-top)) 6px 0;
+    border: none; border-bottom: 1px solid var(--nx-line-strong);
+  }
+  html[data-tema="terminal"] .mt-barra-indicador {
+    top: auto; bottom: 0; left: 6px; height: 3px;
+    width: calc((100% - 12px) / 5);
+  }
+  html[data-tema="terminal"] .mt-barra button { min-height: 52px; }
+  html[data-tema="terminal"] .mt-barra small { font-size: 10.5px; letter-spacing: .04em; text-transform: uppercase; }
+  html[data-tema="terminal"] .nx-main {
+    padding: calc(72px + env(safe-area-inset-top)) 12px calc(28px + env(safe-area-inset-bottom));
+  }
+  /* Acima do compositor da LIA, que no Terminal mora colado embaixo. */
+  html[data-tema="terminal"] .mt-voltar { bottom: calc(88px + env(safe-area-inset-bottom)); left: 12px; }
+  html[data-tema="terminal"] .lia-chat { min-height: calc(100dvh - 230px); }
+  html[data-tema="terminal"] .lia-chat-compositor {
+    bottom: calc(12px + env(safe-area-inset-bottom)); border-radius: 2px;
+  }
+  html[data-tema="terminal"] .mt-cartao-area { grid-template-columns: 84px minmax(0, 1fr); }
+  html[data-tema="terminal"] .mt-progresso-cartoes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  html[data-tema="terminal"] .mt-progresso-cartoes div:nth-child(2) { border-right: none; }
+  html[data-tema="terminal"] .mt-progresso-cartoes div:nth-child(-n+2) { border-bottom: 1px solid var(--nx-line); }
+  html[data-tema="terminal"] .hoje-placar { flex-wrap: wrap; }
+}
+
+/* ───────────── CRIADOR: o pôster ─────────────
+ * Títulos grandes em caixa alta, áreas como pôsteres, grade
+ * desencontrada, chips em paralelogramo e a LIA elevada no celular —
+ * listras azuis e neon roxo sobre o fundo escuro do AstraSchool. */
+html[data-tema="criador"] {
+  --nx-body: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+}
+html[data-tema="criador"] .nx-main :is(.nova-view, .atlas-builder, .agenda, .alb5, .notebook, .code-lab, .diag-card, .course-studio) h1 {
+  font-size: clamp(32px, 4.5vw, 44px) !important; font-weight: 800 !important;
+  letter-spacing: -0.02em !important; line-height: 1.02 !important; text-transform: uppercase;
+}
+html[data-tema="criador"] .nx-main :is(.nova-view, .atlas-builder, .agenda, .alb5, .notebook, .code-lab, .diag-card, .course-studio) h2 {
+  font-size: 24px !important; font-weight: 750 !important; text-transform: uppercase; letter-spacing: -0.01em !important;
+}
+html[data-tema="criador"] :is(.mt-mais h1, .mt-progresso h1) {
+  font-size: 38px; font-weight: 800; text-transform: uppercase; letter-spacing: -0.02em;
+}
+html[data-tema="criador"] .hoje { max-width: 980px; }
+html[data-tema="criador"] .hoje-topo h1 { text-transform: uppercase; font-weight: 800; }
+html[data-tema="criador"] .hoje-placar > div {
+  border-radius: 14px; border-left: 4px solid #2563eb; padding: 12px 16px;
+}
+html[data-tema="criador"] .hoje-passos { gap: 18px; }
+html[data-tema="criador"] .hoje-passo {
+  border-radius: 18px; border-left: 6px solid #2563eb; padding: 22px;
+  box-shadow: -8px 0 22px -12px rgba(168, 85, 247, .9);
+}
+html[data-tema="criador"] .hoje-passo:nth-child(even) { margin-left: clamp(0px, 4vw, 40px); }
+html[data-tema="criador"] .nx-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+html[data-tema="criador"] .nx-card { border-radius: 18px; padding: 20px; min-height: 172px; }
+html[data-tema="criador"] .nx-card:nth-child(even) { transform: translateY(14px); }
+html[data-tema="criador"] .nx-card:nth-child(even):hover { transform: translateY(11px); }
+html[data-tema="criador"] .mt-chips { gap: 10px; padding: 2px 4px 6px; }
+html[data-tema="criador"] .mt-chips button {
+  border: none; border-radius: 0; padding: 10px 22px; font-weight: 700;
+  clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%);
+  background: color-mix(in srgb, var(--nx-accent-deep) 70%, var(--nx-surface));
+}
+html[data-tema="criador"] .mt-mais-lista { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+html[data-tema="criador"] .mt-mais-lista button {
+  flex-direction: column; align-items: flex-start; gap: 12px;
+  border-radius: 18px; border-left: 4px solid #2563eb; padding: 18px; min-height: 128px;
+}
+html[data-tema="criador"] .mt-mais-icone {
+  width: 46px; height: 46px; border-radius: 14px; color: #fff;
+  background: linear-gradient(135deg, #2563eb, #9333ea);
+}
+html[data-tema="criador"] .mt-temas { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+html[data-tema="criador"] .mt-temas button { border-radius: 18px; border-left: 4px solid #2563eb; padding: 18px; }
+html[data-tema="criador"] .mt-progresso-cartoes { gap: 14px; }
+html[data-tema="criador"] .mt-progresso-cartoes div {
+  border-radius: 18px; border-left: 4px solid #2563eb; padding: 22px;
+  background: linear-gradient(150deg, rgba(46, 16, 101, .6), var(--nx-surface) 82%);
+}
+html[data-tema="criador"] .mt-progresso-cartoes strong { font-size: 38px; font-weight: 800; color: var(--nx-accent); }
+html[data-tema="criador"] .lia-balao { border-radius: 18px; }
+html[data-tema="criador"] .lia-balao.aluno {
+  background: linear-gradient(120deg, #2563eb, #9333ea); color: #fff;
+  border-bottom-right-radius: 6px;
+}
+@media (min-width: 901px) {
+  html[data-tema="criador"] .nx-body { grid-template-columns: 272px minmax(0, 1fr) 320px; }
+  html[data-tema="criador"] .nx-nav button { padding: 11px 14px; font-size: 14px; font-weight: 600; }
+  /* Áreas como pôsteres altos num trilho. */
+  html[data-tema="criador"] .mt-prateleira { gap: 16px; padding-bottom: 12px; }
+  html[data-tema="criador"] .mt-cartao-area { width: 224px; border-radius: 18px; }
+  html[data-tema="criador"] .mt-cartao-arte { height: 148px; }
+  html[data-tema="criador"] .mt-cartao-texto strong { font-size: 16px; text-transform: uppercase; letter-spacing: .01em; }
+  html[data-tema="criador"] .mt-busca { max-width: 600px; min-height: 54px; }
+  html[data-tema="criador"] .mt-faixa-area { grid-template-columns: 264px minmax(0, 1fr); border-radius: 18px; }
+  html[data-tema="criador"] .mt-faixa-arte { min-height: 148px; }
+  html[data-tema="criador"] .mt-faixa-texto strong { font-size: 26px; text-transform: uppercase; font-weight: 800; }
+}
+@media (max-width: 1360px) and (min-width: 901px) {
+  html[data-tema="criador"] .nx-body { grid-template-columns: 272px minmax(0, 1fr); }
+}
+@media (max-width: 820px) {
+  /* Marca centrada e grande; avatar e ação nas pontas. */
+  html[data-tema="criador"] .mt-marca {
+    text-align: center; font-size: 22px; font-weight: 800;
+    text-transform: uppercase; letter-spacing: .02em;
+  }
+  html[data-tema="criador"] .mt-avatar { border-radius: 14px; }
+  html[data-tema="criador"] .mt-acao { border-radius: 14px; }
+  /* Pôsteres que encaixam ao deslizar. */
+  html[data-tema="criador"] .mt-cartao-area { width: 172px; border-radius: 18px; }
+  html[data-tema="criador"] .mt-cartao-arte { height: 124px; }
+  html[data-tema="criador"] .mt-cartao-texto strong { text-transform: uppercase; }
+  html[data-tema="criador"] .mt-faixa-area { grid-template-columns: minmax(0, 1fr); border-radius: 18px; }
+  html[data-tema="criador"] .mt-faixa-arte { min-height: 0; height: 144px; }
+  html[data-tema="criador"] .mt-faixa-texto strong { font-size: 21px; text-transform: uppercase; font-weight: 800; }
+  html[data-tema="criador"] .nx-grid { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+  html[data-tema="criador"] .nx-card:nth-child(even) { transform: none; margin-left: 18px; }
+  html[data-tema="criador"] .nx-card:nth-child(even):hover { transform: none; }
+  html[data-tema="criador"] .mt-temas { grid-template-columns: minmax(0, 1fr); }
+  /* Barra com a LIA elevada no centro, como botão de criar. O indicador
+     continua atrás; o botão central (4º filho: indicador + 3ª aba) sobe. */
+  html[data-tema="criador"] .mt-barra { padding: 8px; }
+  html[data-tema="criador"] .mt-barra-indicador { top: 8px; bottom: 8px; left: 8px; width: calc((100% - 16px) / 5); }
+  html[data-tema="criador"] .mt-barra button:nth-child(4) {
+    justify-self: center; width: 58px; height: 58px; min-height: 58px;
+    border-radius: 50%; transform: translateY(-18px);
+    background: linear-gradient(135deg, #2563eb, #9333ea); color: #fff;
+    box-shadow: 0 10px 26px rgba(147, 51, 234, .55);
+    padding: 8px 0 4px; gap: 0;
+  }
+  html[data-tema="criador"] .mt-barra button:nth-child(4) small { font-size: 10px; font-weight: 700; }
+  html[data-tema="criador"] .mt-barra button:nth-child(4):active { transform: translateY(-18px) scale(.94); }
+  html[data-tema="criador"] .nx-main { padding-bottom: calc(124px + env(safe-area-inset-bottom)); }
+}
+
+/* Movimento: quem pediu menos, não recebe nenhum — em tema nenhum. */
+@media (prefers-reduced-motion: reduce) {
+  html:is([data-tema="meta"],[data-tema="material"],[data-tema="fluent"],[data-tema="terminal"],[data-tema="criador"]) .nx-shell *,
+  html:is([data-tema="meta"],[data-tema="material"],[data-tema="fluent"],[data-tema="terminal"],[data-tema="criador"]) .mt-barra,
+  html:is([data-tema="meta"],[data-tema="material"],[data-tema="fluent"],[data-tema="terminal"],[data-tema="criador"]) .mt-voltar {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+  html[data-tema="criador"] .nx-card:nth-child(even) { transform: none; }
 }

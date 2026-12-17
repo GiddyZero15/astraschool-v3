@@ -31,7 +31,7 @@ body { overflow-x: clip; }
 .pwa-card input {
   width: 100%; min-height: 52px; box-sizing: border-box; padding: 12px 14px;
   border: 1px solid rgba(145,132,217,.55); border-radius: 10px;
-  background: #f8fafc; color: #152f3d; font-size: 16px;
+  background: rgba(0,0,0,.32); color: #e9e8f4; font-size: 16px; color-scheme: dark;
 }
 .pwa-card button, .pwa-install button {
   min-height: 48px; padding: 0 18px; border: 0; border-radius: 10px;
@@ -63,8 +63,10 @@ body { overflow-x: clip; }
   .nx-topbar { min-height: calc(58px + env(safe-area-inset-top)); gap: 8px; }
   .nx-brand-sub, .nx-crumb, .nx-lights { display: none !important; }
   .nx-menu, .nx-btn { min-width: 44px; min-height: 44px; }
-  .nx-btn.primary { padding-inline: 10px; font-size: 0; }
-  .nx-btn.primary svg { width: 18px; height: 18px; }
+  /* Só o botão da barra do topo vira ícone: sem o escopo, TODO botão
+     primário do app perdia o texto no celular ("Continuar", "Criar curso"…). */
+  .nx-topbar .nx-btn.primary { padding-inline: 10px; font-size: 0; }
+  .nx-topbar .nx-btn.primary svg { width: 18px; height: 18px; }
   .nx-rail { max-width: min(86vw, 330px); }
   .nx-nav button { min-height: 48px; }
   .nova-view, .atlas-builder { padding-inline: 16px; }
@@ -81,8 +83,10 @@ body { overflow-x: clip; }
 }
 
 @media (pointer: coarse) {
-  button, [role="button"], input[type="checkbox"], input[type="radio"] { min-height: 44px; }
-  input[type="checkbox"], input[type="radio"] { min-width: 24px; }
+  button, [role="button"] { min-height: 44px; }
+  /* Caixa/radio não estica para 44px de altura (deformava a linha do
+     formulário); o alvo cresce pelo rótulo em volta. */
+  input[type="checkbox"], input[type="radio"] { width: 24px; height: 24px; min-height: 24px; }
 }
 
 /* Alternativa real quando o site bloqueia leitura direta no celular. */

@@ -89,7 +89,7 @@
 }
 .practice-badge {
   font-style: normal;
-  font-size: 0.62rem;
+  font-size: 0.68rem;
   text-transform: uppercase;
   letter-spacing: 0.08em;
   background: rgba(247, 183, 51, 0.18);
@@ -223,7 +223,7 @@
 }
 .practice-send {
   margin-left: auto;
-  background: linear-gradient(135deg, #9184d9, #5d5294) !important;
+  background: linear-gradient(135deg, #a79ae0, #9184d9) !important;
   border-color: transparent !important;
   color: #071016 !important;
   font-weight: 600;
