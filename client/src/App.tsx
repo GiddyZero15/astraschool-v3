@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { BarChart3, BookMarked, Brain, Braces, CalendarCheck, CalendarDays, Code2, Compass, FileCode2, Gamepad2, Hammer, Menu, MessageCircle, NotebookPen, Palette, SlidersHorizontal, Sparkles, TrendingUp } from "lucide-react";
 import { AtlasModuleBuilder } from "./components/AtlasModuleBuilder";
 import { ProjectBuilder } from "./components/ProjectBuilder";
@@ -19,7 +19,8 @@ import { MeuCodigo } from "./components/MeuCodigo";
 import { Hoje, type DestinoDaAula } from "./components/Hoje";
 import { SeusDados } from "./components/SeusDados";
 import { LiaChat } from "./components/LiaChat";
-import { BarraInferior, ChipsDeArea, TelaMais, TelaProgresso, TopoMobile, type AbaMobile } from "./components/InterfaceMobile";
+import { BarraInferior, BotaoVoltar, ChipsDeArea, FaixaDaArea, TelaMais, TelaProgresso, TopoMobile, type AbaMobile } from "./components/InterfaceMobile";
+import { abaPorGesto, desempilhar, empilhar } from "./lib/navegacaoMobile";
 import { aplicarTema, assinarTema, temaAtual, type TemaId } from "./lib/temas";
 import { useFoco } from "./lib/foco";
 import { sincronizarCerebro } from "./lib/cerebro";
@@ -62,7 +63,7 @@ const profileKey = "atlas-v2-profile";
 const fallback: Profile = { name: "", goal: "", minutes: 60, experience: "iniciante", style: "passo a passo", tracks: [], language: "Python" };
 
 /** Versão mostrada na barra de estado. */
-const VERSAO = "3.2";
+const VERSAO = "3.3";
 
 type ItemDoMenu = { id: View; label: string; icon: typeof Sparkles };
 
@@ -83,7 +84,7 @@ const FERRAMENTAS_NO_MENU: ItemDoMenu[] = [
   { id: "mais", label: "Temas e mais", icon: Palette },
   { id: "cerebro", label: "Cérebro da LIA", icon: Brain },
   { id: "codigo", label: "Meu código", icon: FileCode2 },
-  { id: "atlas", label: "Construir módulo", icon: Sparkles },
+  { id: "atlas", label: "Atlas — construir módulo", icon: Sparkles },
   { id: "construtor", label: "Construtor de projeto", icon: Hammer },
   { id: "laboratorio", label: "Laboratório", icon: Braces },
   { id: "caderno", label: "Caderno", icon: NotebookPen },
@@ -240,6 +241,11 @@ export default function App() {
   // A aba Estudar volta para a última área aberta, não sempre para Engenharia.
   const [ultimaArea, setUltimaArea] = useState<AreaId>("engenharia");
   const [sessaoDesde] = useState(() => Date.now());
+  // Pilha do voltar da camada mobile e o ponto onde o deslize começou.
+  const [pilha, setPilha] = useState<View[]>([]);
+  const telaAtual = useRef(view);
+  telaAtual.current = view;
+  const gesto = useRef<{ x: number; y: number } | null>(null);
   const trabalhos = useActiveJobs();
 
   /**
@@ -276,12 +282,54 @@ export default function App() {
     setView("caderno");
   }
 
-  function irPara(tela: View) {
+  function irPara(tela: View, registrando = true) {
     // Navegar pelo menu abre a biblioteca da área, não a última aula pedida pela tela de hoje.
     setDestino(null);
     if (ehArea(tela)) setUltimaArea(tela);
+    if (registrando && tela !== telaAtual.current) {
+      setPilha((anterior) => empilhar(anterior, telaAtual.current));
+    }
     setView(tela);
     setMenuOpen(false);
+  }
+
+  /** Voltar previsível: sempre para a tela de onde a pessoa veio. */
+  function voltar() {
+    const { pilha: resto, destino } = desempilhar(pilha);
+    if (!destino) return;
+    setPilha(resto);
+    irPara(destino, false);
+  }
+
+  /**
+   * Deslizar para trocar de aba na camada mobile. Campo de texto, rolagem
+   * horizontal (prateleira, chips, tabela, código) e seleção de texto não
+   * são gesto de navegação — neles o dedo está fazendo outra coisa.
+   */
+  function gestoComecou(e: React.TouchEvent) {
+    if (tema !== "meta") return;
+    const alvo = e.target as HTMLElement;
+    if (alvo.closest("input, textarea, select, [contenteditable], .mt-prateleira, .mt-chips, pre, table")) {
+      gesto.current = null;
+      return;
+    }
+    const toque = e.touches[0];
+    gesto.current = { x: toque.clientX, y: toque.clientY };
+  }
+
+  function gestoTerminou(e: React.TouchEvent) {
+    if (tema !== "meta" || !gesto.current) return;
+    const toque = e.changedTouches[0];
+    const destino = abaPorGesto(
+      abaDaTela(telaAtual.current),
+      toque.clientX - gesto.current.x,
+      toque.clientY - gesto.current.y,
+    );
+    gesto.current = null;
+    if (destino) {
+      navigator.vibrate?.(8);
+      irParaAba(destino);
+    }
   }
 
   function irParaAba(aba: AbaMobile) {
@@ -291,6 +339,9 @@ export default function App() {
   }
 
   function abrirAula(aula: DestinoDaAula) {
+    if (aula.area !== telaAtual.current) {
+      setPilha((anterior) => empilhar(anterior, telaAtual.current));
+    }
     setDestino((anterior) => ({ ...aula, pedido: (anterior?.pedido ?? 0) + 1 }));
     setView(aula.area);
     setMenuOpen(false);
@@ -389,13 +440,14 @@ export default function App() {
           <RuntimeCard job={trabalhando ?? null} />
         </aside>
 
-        <main className="nx-main">
+        <main className="nx-main" onTouchStart={gestoComecou} onTouchEnd={gestoTerminou}>
           {tema === "meta" && (
             <TopoMobile
               nome={profile.name}
               onAbrirAula={abrirAula}
               onAbrirConfig={() => setConfigOpen(true)}
               onIrPara={irParaAba}
+              onAbrirArea={(area) => irPara(area)}
             />
           )}
           {/* Cada tela com a sua rede: a que quebrar não leva o menu junto. */}
@@ -406,6 +458,7 @@ export default function App() {
               onAbrirAula={abrirAula}
               onAbrirCerebro={() => irPara("cerebro")}
               onAbrirArea={(area) => irPara(area)}
+              onAbrirAtlas={() => irPara("atlas")}
             />
           )}
 
@@ -420,6 +473,8 @@ export default function App() {
               <SeusDados />
             </>
           )}
+
+          {ehArea(view) && <FaixaDaArea area={view} />}
 
           {tema === "meta" && ehArea(view) && <ChipsDeArea area={view} onTrocar={(area) => irPara(area)} />}
 
@@ -505,6 +560,8 @@ export default function App() {
       </div>
 
       <StatusStrip versao={VERSAO} temDiagnostico={Boolean(getProfile())} />
+
+      {tema === "meta" && pilha.length > 0 && <BotaoVoltar onVoltar={voltar} />}
 
       {tema === "meta" && <BarraInferior aba={abaDaTela(view)} onIrPara={irParaAba} />}
 
