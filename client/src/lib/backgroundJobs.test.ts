@@ -77,6 +77,19 @@ describe("trabalho em segundo plano", () => {
     expect(getJob("k5")?.error).toContain("limite");
   });
 
+  it("texto parcial não se perde quando o trabalho falha", async () => {
+    // O lote de texto pendente precisa ser descarregado também no erro:
+    // sem isso, o aviso parcial sumia junto com a falha e quem voltava
+    // para a página lia só o erro, sem o que já tinha sido produzido.
+    const promise = startJob("k10", "x", async (onDelta) => {
+      onDelta("aviso parcial");
+      throw new Error("falhou depois");
+    });
+    await expect(promise).rejects.toThrow("falhou depois");
+    expect(getJob("k10")?.status).toBe("erro");
+    expect(getJob("k10")?.text).toContain("aviso parcial");
+  });
+
   it("lista o que está rodando para o aviso global", async () => {
     const gate = deferred<string>();
     const promise = startJob("k6", "Revisando seu código", async () => gate.promise);

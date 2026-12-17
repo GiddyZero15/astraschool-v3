@@ -184,6 +184,10 @@ export function startJob(
       });
       return finalText;
     } catch (error) {
+      // O texto que chegou antes da falha também é resultado: sem descarregar
+      // o lote pendente, o aviso parcial sumia junto com o erro e quem voltava
+      // para a página lia só a falha, sem o que já tinha sido produzido.
+      flush();
       const current = jobs.get(key);
       emit({
         ...current,
