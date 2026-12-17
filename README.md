@@ -18,9 +18,26 @@ Ela roda de dois jeitos:
 > Projeto de estudo e portfólio, desenvolvido como uma aplicação completa —
 > não apenas uma tela ligada a uma API de IA.
 
-**Versão atual / Current version: v3.3.0** — AstraSchool Mobile (PWA) — versão 3.3.0 ·
-AstraSchool PC (local) — versão 3.3.0. O que mudou em cada versão está no
+**Versão atual / Current version: v3.4.0** — AstraSchool Mobile (PWA) — versão 3.4.0 ·
+AstraSchool PC (local) — versão 3.4.0. O que mudou em cada versão está no
 [CHANGELOG.md](CHANGELOG.md).
+
+## Novidades da v3.4.0
+
+**Seis temas que mudam o layout inteiro**: Original (padrão), Social
+(inspirado em Meta), Material (inspirado em Google), Fluent (inspirado em
+Windows), Terminal (inspirado em Linux) e **Criador**, com listras azuis e
+neon roxo nas laterais. **Seis áreas novas**: Marketing, Conhecimentos
+Gerais, Economia, Educação Financeira, Administração e Linguagens
+(idiomas), com capa, trilhas e projetos — sem promessa de ganho, educação
+separada de recomendação. **Perfil explícito do aluno** no Cérebro da LIA,
+**primeira abertura guiada**, **lembrete de backup**, **aba do criador**
+com listras azuis (versão, GiddyZero15 — Igor Lima Oliveira, desenvolvedor
+solo, novidades e links) e **Modo Criador — explorar tudo** no potencial
+máximo que a sua chave permite, sem furar cota nem desbloquear modelo pago
+sem crédito. Nada foi cortado. Detalhes em português e inglês no
+[CHANGELOG.md](CHANGELOG.md).
+
 
 ## Novidades da v3.3.0
 

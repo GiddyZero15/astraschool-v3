@@ -9,6 +9,108 @@ Every release is a new milestone: previous versions are never overwritten.
 - **Celular / Mobile:** AstraSchool Mobile (PWA) — versão indicada em cada seção.
 - **PC / Desktop:** AstraSchool PC (local) / AstraSchool Desktop (local) — versão indicada em cada seção.
 
+## v3.4.0 — 2026-12-17
+
+**AstraSchool Mobile (PWA) — versão 3.4.0** · **AstraSchool PC (local) — versão 3.4.0**
+**AstraSchool Mobile (PWA) — version 3.4.0** · **AstraSchool Desktop (local) — version 3.4.0**
+
+### Português
+
+Mais temas, mais áreas e a área do criador — celular e PC juntos.
+
+- **Seis temas que mudam o layout inteiro** (não só a cor), com seletor salvo
+  no aparelho: **Original** (padrão, idêntico), **Social** (inspirado em
+  Meta), **Material** (inspirado em Google: superfícies suaves, elevação,
+  botões grandes, barra inferior cheia), **Fluent** (inspirado em Windows:
+  acrílico translúcido, cantos moderados, grade alinhada), **Terminal**
+  (inspirado em Linux: denso, mono, cantos retos, verde sobre preto) e
+  **Criador** (listras azuis e neon roxo brilhante nas laterais, sobre o
+  fundo escuro do AstraSchool). Rótulos descritivos "inspirado em", sem
+  marca ou logo de terceiro.
+- **Seis áreas novas separadas e integráveis**, pelo mesmo mecanismo das
+  anteriores, com capa própria desenhada no app, trilhas e projetos
+  práticos: **Marketing** (anti-promessa-falsa e antiplágio),
+  **Conhecimentos Gerais** (fato separado de opinião, com fontes),
+  **Economia** e **Educação Financeira** (educação, não recomendação de
+  investimento; sem promessa de ganho), **Administração** e
+  **Linguagens (idiomas)**. O cérebro e a consolidação reconhecem as áreas
+  novas; curso antigo continua onde estava.
+- **Perfil explícito do aluno no Cérebro da LIA:** objetivo, tempo por dia,
+  jeito de aprender e prazo — visível e corrigível na tela do Cérebro, usado
+  em toda aula e conversa, sem gastar pedido. É memória declarada; quem
+  raciocina continua sendo o motor externo.
+- **Primeira abertura guiada** para quem recebe o link: chave própria,
+  instalar no celular e primeiro módulo — dá para pular e quem já usa não é
+  travado.
+- **Lembrete de backup:** quando já há estudo guardado e faz tempo da última
+  exportação, o app avisa (e mostra a data do último backup em "Seus
+  dados"), sem gastar cota.
+- **Aba do criador, com listras azuis:** versão, criador **GiddyZero15 —
+  Igor Lima Oliveira**, desenvolvedor solo, o que mudou na versão (PT/EN) e
+  links do projeto (repositório, instalação, app e releases).
+- **Modo Criador — explorar tudo / potencial máximo, com honestidade:** usa
+  o motor gratuito mais forte que a chave da própria pessoa alcança, o
+  contexto mais completo do Cérebro e respostas mais profundas. **Não fura
+  cota nem desbloqueia modelo pago sem crédito** — o limite continua sendo a
+  chave e a cota da pessoa, e cada exploração gasta pedido como uma
+  conversa.
+- **Legibilidade refeita (WCAG AA):** a tela do módulo do Atlas foi refeita
+  — textos que mediam ~2,4:1 de contraste agora passam de 7:1 — e o
+  Laboratório foi harmonizado (sem verde-azulado brigando, seletor de
+  linguagem sem corte, saída sem altura gigante vazia). Foco visível,
+  alvos de toque de 44px e fonte legível em todas as telas e temas.
+- Nada foi cortado: Atlas e LIA seguem criando módulos do zero, layouts e
+  camadas intactos, leitor de pasta/.zip continua ignorando segredos sem ler
+  nem enviar, e o tema original continua o padrão.
+
+### English
+
+More themes, more areas and the creator area — phone and PC together.
+
+- **Six themes that change the whole layout** (not just color), with the
+  choice saved on the device: **Original** (default, identical), **Social**
+  (Meta-inspired), **Material** (Google-inspired: soft surfaces, elevation,
+  large buttons, full bottom bar), **Fluent** (Windows-inspired:
+  translucent acrylic, moderate corners, aligned grid), **Terminal**
+  (Linux-inspired: dense, mono, square corners, green on black) and
+  **Creator** (blue stripes and bright purple neon on the sides, over
+  AstraSchool's dark background). Descriptive "inspired by" labels, no
+  third-party brand or logo.
+- **Six new separate, integrable areas**, through the same mechanism as the
+  existing ones, each with its own cover drawn in the app, tracks and
+  practical projects: **Marketing** (no false promises, no plagiarism),
+  **General Knowledge** (fact separated from opinion, with sources),
+  **Economics** and **Financial Education** (education, not investment
+  advice; no promised gains), **Business Administration** and
+  **Languages**. The Brain and its consolidation recognize the new areas;
+  old courses stay where they were.
+- **Explicit student profile in LIA's Brain:** goal, minutes per day,
+  learning style and deadline — visible and correctable on the Brain screen,
+  used in every lesson and conversation, spending no requests. It is
+  declared memory; reasoning still comes from the external engine.
+- **Guided first opening** for people receiving the link: own key, install
+  on the phone and first module — skippable, and existing users are never
+  blocked.
+- **Backup reminder:** when study data exists and the last export was a
+  while ago, the app warns (and shows the last backup date in "Your data"),
+  spending no quota.
+- **Creator tab, with blue stripes:** version, creator **GiddyZero15 —
+  Igor Lima Oliveira**, solo developer, what changed in the version
+  (PT/EN) and project links (repository, install guide, app and releases).
+- **Creator Mode — explore everything / maximum potential, honestly:** it
+  uses the strongest free engine the person's own key can reach, the fullest
+  Brain context and deeper answers. **It does not bypass quota or unlock
+  paid models without credit** — the limit remains the person's key and
+  quota, and each exploration spends a request like any conversation.
+- **Readability redone (WCAG AA):** the Atlas module screen was rebuilt
+  — text that measured ~2.4:1 contrast now exceeds 7:1 — and the Lab was
+  harmonized (no clashing teal, language picker no longer clipped, output
+  without giant empty height). Visible focus, 44px touch targets and
+  readable type across every screen and theme.
+- Nothing was cut: Atlas and LIA still create modules from scratch, layouts
+  and layers intact, the folder/.zip reader still ignores secrets without
+  reading or sending them, and the original theme remains the default.
+
 ## v3.3.0 — 2026-12-17
 
 **AstraSchool Mobile (PWA) — versão 3.3.0** · **AstraSchool PC (local) — versão 3.3.0**

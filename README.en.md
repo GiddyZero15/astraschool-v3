@@ -18,9 +18,26 @@ It runs in two ways:
 > A study and portfolio project, built as a complete application — not just a
 > screen wired to an AI API.
 
-**Current version / Versão atual: v3.3.0** — AstraSchool Mobile (PWA) — version 3.3.0 ·
-AstraSchool Desktop (local) — version 3.3.0. What changed in each version is in
+**Current version / Versão atual: v3.4.0** — AstraSchool Mobile (PWA) — version 3.4.0 ·
+AstraSchool Desktop (local) — version 3.4.0. What changed in each version is in
 [CHANGELOG.md](CHANGELOG.md).
+
+## What's new in v3.4.0
+
+**Six themes that change the whole layout**: Original (default), Social
+(Meta-inspired), Material (Google-inspired), Fluent (Windows-inspired),
+Terminal (Linux-inspired) and **Creator**, with blue stripes and purple
+neon on the sides. **Six new areas**: Marketing, General Knowledge,
+Economics, Financial Education, Business Administration and Languages,
+each with cover art, tracks and projects — no promised gains, education
+separated from investment advice. **Explicit student profile** in LIA's
+Brain, **guided first opening**, **backup reminder**, **creator tab** with
+blue stripes (version, GiddyZero15 — Igor Lima Oliveira, solo developer,
+what's new and links) and **Creator Mode — explore everything** at the
+maximum potential your own key allows, without bypassing quota or unlocking
+paid models without credit. Nothing was cut. Details in Portuguese and
+English in [CHANGELOG.md](CHANGELOG.md).
+
 
 ## What's new in v3.3.0
 
