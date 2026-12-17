@@ -31,7 +31,7 @@ describe("motor de temas", () => {
   });
 
   it("o registro aceita temas futuros sem mudar a estrutura", () => {
-    expect(TEMAS.map((t) => t.id)).toEqual(["original", "meta"]);
+    expect(TEMAS.map((t) => t.id)).toEqual(["original", "meta", "material", "fluent", "criador", "terminal"]);
     expect(ehTema("meta")).toBe(true);
     expect(ehTema("google")).toBe(false);
     aplicarTema("meta");

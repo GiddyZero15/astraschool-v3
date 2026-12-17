@@ -46,7 +46,7 @@ const schemaDaConsolidacao = {
             acao: { type: "string", enum: ACOES },
             tipo: { type: "string", enum: TIPOS },
             texto: { type: "string" },
-            area: { type: "string", enum: ["engenharia", "uefn", "investimentos", "geral"] },
+            area: { type: "string", enum: ["engenharia", "uefn", "investimentos", "marketing", "gerais", "economia", "financas", "administracao", "linguagens", "geral"] },
           },
           required: ["acao", "tipo", "texto", "area"],
           additionalProperties: false,
@@ -100,7 +100,7 @@ Atualize a memória:
 - Junte numa lembrança só o que tem a mesma raiz ("Ainda não monta a estrutura básica de um dispositivo Verse: using, <suspends> e Subscribe"), em vez de uma por detalhe.
 - Nada preso a um exercício ("não imprimiu a mensagem do exercício do botão"): a lembrança tem que valer para as próximas aulas.
 - No máximo 3 lembranças NOVAS por vez; o resto, reforce ou deixe para quando se repetir.
-- "tipo": lacuna, forca, erro ou preferencia. "area": engenharia, uefn, investimentos ou geral.
+- "tipo": lacuna, forca, erro ou preferencia. "area": engenharia, uefn, investimentos, marketing, gerais, economia, financas, administracao, linguagens ou geral.
 - "ligacoes": até 5 pares de conceitos da lista (nomes exatamente como estão) que se relacionam.
 - "resumo": uma frase, falando com o aluno, sobre o que você aprendeu sobre ele agora.
 - No máximo 6 mudanças. Se não há nada a aprender, "mudancas" vazia.`;

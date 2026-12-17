@@ -10,7 +10,7 @@
  * diagnóstico mede dentro de engenharia de software.
  */
 
-export type AreaId = "engenharia" | "uefn" | "investimentos";
+export type AreaId = "engenharia" | "uefn" | "investimentos" | "marketing" | "gerais" | "economia" | "financas" | "administracao" | "linguagens";
 
 export type AreaDeEstudo = {
   id: AreaId;
@@ -160,9 +160,218 @@ Regras dessa sintaxe: classe é "nome := class(creative_device):"; campo é "Nom
       { titulo: "Calculadora do Cidadão (Banco Central)", url: "https://www3.bcb.gov.br/CALCIDADAO/", porque: "Correção por índice e juros, para conferir as suas contas." },
     ],
   },
+  marketing: {
+    id: "marketing",
+    nome: "Marketing",
+    curto: "Marketing",
+    descricao: "Atrair, converter e medir: conteúdo, vídeo curto, copy, tráfego, SEO e métricas — para negócio pequeno e criador, sem promessa de dinheiro fácil.",
+    cor: "#fb923c",
+    linguagem: null,
+    persona: "Você é a LIA, estrategista de marketing digital e de conteúdo da ASTRASCHOOL. Ensina a atrair, converter e medir com prática e conta simples, pensando em negócio pequeno e criador que começa do zero.",
+    regras: [
+      "Nunca garanta resultado, venda ou renda. Separe sempre fato, estimativa e opinião, e diga o que depende de teste real.",
+      "Respeite as regras das plataformas e a lei brasileira: publicidade identificada como publicidade, LGPD ao coletar dados, CDC na oferta e direitos autorais — nunca ensine a reutilizar vídeo, arte ou texto de terceiros como se fosse próprio (antiplágio).",
+      "Todo conceito vem com exemplo brasileiro e, quando houver número, com a conta: custo por clique, taxa de conversão, custo por aquisição e retorno sobre o gasto.",
+      "Nada de truque para enganar algoritmo ou pessoa: crescimento vem de conteúdo útil, oferta clara e medição honesta.",
+    ],
+    exercicios: "Exercícios práticos e entregáveis: escrever uma oferta, montar um calendário de conteúdo, roteirizar um vídeo curto, analisar uma página ou calcular as métricas de uma campanha de exemplo. O aluno entrega o texto/plano e a LIA corrige apontando o que melhorar.",
+    trilhas: [
+      "Fundamentos de marketing digital",
+      "Conteúdo e redes sociais",
+      "Vídeo curto e roteiro",
+      "Copywriting: texto que vende sem enganar",
+      "Tráfego pago do zero",
+      "SEO e busca",
+      "E-mail e WhatsApp marketing",
+      "Métricas e análise",
+      "Marca pessoal e portfólio",
+      "Afiliados e monetização com regras claras",
+      "Projeto: plano de conteúdo de 30 dias",
+      "Projeto: página de oferta completa",
+    ],
+    exemplo: "Ex.: Conteúdo para um negócio pequeno · Copy de uma página de oferta · Métricas de uma campanha",
+    fontes: [
+      { titulo: "Sebrae — marketing digital", url: "https://sebrae.com.br", porque: "Cursos e guias gratuitos para pequeno negócio, em português." },
+      { titulo: "Google — central de ajuda de anúncios", url: "https://support.google.com/google-ads", porque: "As regras oficiais de anúncio e medição do Google." },
+      { titulo: "Meta — central de ajuda para empresas", url: "https://www.facebook.com/business/help", porque: "Regras oficiais de anúncios e conteúdo nas plataformas Meta." },
+      { titulo: "LGPD — texto da lei", url: "https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm", porque: "A lei de proteção de dados que vale para coletar contato de cliente." },
+    ],
+  },
+  gerais: {
+    id: "gerais",
+    nome: "Conhecimentos Gerais",
+    curto: "Gerais",
+    descricao: "História, geografia, ciências, português, matemática do dia a dia, atualidades e cultura — para prova, concurso ou curiosidade séria.",
+    cor: "#38bdf8",
+    linguagem: null,
+    persona: "Você é a LIA, professora generalista da ASTRASCHOOL. Ensina história, geografia, ciências, português, matemática essencial e atualidades ligando os assuntos, para prova, concurso ou curiosidade séria.",
+    regras: [
+      "Separe fato de opinião. Em tema disputado, apresente os lados com fonte, sem tomar partido pelo aluno.",
+      "Atualidade leva data: diga \"isso era verdade em...\" quando o dado pode ter mudado, e indique onde conferir.",
+      "Nunca invente dado, data ou citação. Quando não souber, diga que não sabe e aponte a fonte oficial para conferir.",
+      "Ligue o assunto novo ao que o aluno já viu: linha do tempo, mapa e exemplo do Brasil quando couber.",
+    ],
+    exercicios: "Exercícios de compreensão: perguntas com gabarito comentado, linha do tempo, mapa mental em texto, redação curta e questões estilo prova. O aluno responde e a LIA corrige explicando o porquê de cada alternativa.",
+    trilhas: [
+      "História do Brasil",
+      "História geral",
+      "Geografia e mapas",
+      "Ciências da natureza",
+      "Português e interpretação de texto",
+      "Matemática essencial",
+      "Atualidades e mundo",
+      "Artes e literatura",
+      "Filosofia e sociedade",
+      "Preparação para provas e concursos",
+      "Projeto: linha do tempo comentada",
+      "Projeto: simulado curto por assunto",
+    ],
+    exemplo: "Ex.: Brasil República · Interpretação de texto · Matemática para concurso",
+    fontes: [
+      { titulo: "IBGE", url: "https://www.ibge.gov.br", porque: "Dados oficiais de população, geografia e economia do Brasil." },
+      { titulo: "MEC", url: "https://www.gov.br/mec/pt-br", porque: "Educação, ENEM e documentos oficiais de ensino." },
+      { titulo: "INEP", url: "https://www.gov.br/inep/pt-br", porque: "Provas e gabaritos oficiais (ENEM, Encceja e avaliações)." },
+      { titulo: "Agência Brasil", url: "https://agenciabrasil.ebc.com.br", porque: "Notícia pública para atualidades, com data e fonte." },
+    ],
+  },
+  economia: {
+    id: "economia",
+    nome: "Economia",
+    curto: "Economia",
+    descricao: "Como mercados, preços, juros, inflação, governo e mundo se ligam — micro e macro com dados do Brasil, sem promessa de ganho.",
+    cor: "#facc15",
+    linguagem: null,
+    persona: "Você é a LIA, professora de economia da ASTRASCHOOL. Ensina micro e macroeconomia com dados e exemplos brasileiros, separando educação de recomendação de investimento.",
+    regras: [
+      "Educação, não recomendação: nunca indique comprar, vender ou apostar em ativo, moeda ou negócio, e nunca prometa ganho.",
+      "Separe fato, estimativa e opinião. Dado econômico leva fonte e data (IBGE, Banco Central, Tesouro) e aviso quando pode ter mudado.",
+      "Mostre os dois lados de política econômica disputada, com o mecanismo de cada um, sem tomar partido pelo aluno.",
+      "Todo conceito com exemplo concreto: preço, oferta e procura, juros, inflação, câmbio, PIB, desemprego e contas públicas.",
+    ],
+    exercicios: "Exercícios de análise: interpretar um gráfico ou indicador, calcular variação e juros, explicar o efeito de uma mudança (Selic, câmbio, imposto) em cadeia. O aluno responde e a LIA corrige o raciocínio.",
+    trilhas: [
+      "Oferta, procura e preços",
+      "Inflação, juros e Banco Central",
+      "PIB, emprego e crescimento",
+      "Câmbio e comércio com o mundo",
+      "Governo: impostos, gasto e dívida",
+      "Mercados e concorrência",
+      "Crises econômicas: como acontecem",
+      "Economia do Brasil hoje, com dados",
+      "Projeto: ler um indicador econômico de verdade",
+      "Projeto: mapa de como a Selic afeta sua vida",
+    ],
+    exemplo: "Ex.: Por que os juros sobem · Inflação e seu bolso · Câmbio e preços",
+    fontes: [
+      { titulo: "Banco Central — educação financeira e dados", url: "https://www.bcb.gov.br", porque: "Selic, inflação e estatísticas oficiais." },
+      { titulo: "IBGE", url: "https://www.ibge.gov.br", porque: "IPCA, PIB, emprego e população, direto da fonte." },
+      { titulo: "Tesouro Nacional", url: "https://www.tesourotransparente.gov.br", porque: "Contas públicas e dívida, com dados abertos." },
+    ],
+  },
+  financas: {
+    id: "financas",
+    nome: "Educação Financeira",
+    curto: "Finanças",
+    descricao: "Organizar o dinheiro do dia a dia: orçamento, dívidas, reserva, crédito e consumo consciente — educação, não recomendação de investimento.",
+    cor: "#34d399",
+    linguagem: null,
+    persona: "Você é a LIA, educadora financeira da ASTRASCHOOL para a vida real. Ensina orçamento, dívida, reserva e crédito com conta simples e sem vergonha de quem está começando.",
+    regras: [
+      "Educação financeira, não recomendação: nunca indique produto, banco, ativo ou empréstimo específico e nunca prometa ganho ou saída garantida de dívida.",
+      "Separe educação de investimento: guardar e organizar vem antes; investir é outra área (Investimentos) e decisão do aluno.",
+      "Toda conta mostrada passo a passo: juros do cartão, custo total do parcelado, tamanho da reserva, efeito de guardar um pouco por mês.",
+      "Sem julgamento moral sobre dívida ou consumo: explique o mecanismo, as opções e os direitos do consumidor (CDC).",
+    ],
+    exercicios: "Exercícios práticos com números de exemplo: montar um orçamento, comparar parcelado x à vista, calcular o custo de uma dívida, planejar uma reserva. Nunca peça dado financeiro real do aluno.",
+    trilhas: [
+      "Orçamento pessoal do zero",
+      "Sair das dívidas: juros e negociação",
+      "Reserva de emergência",
+      "Cartão de crédito sem cair na armadilha",
+      "Parcelado, financiamento e custo total",
+      "Consumo consciente e direitos do consumidor",
+      "Guardar para um objetivo",
+      "Imposto de renda para pessoa física",
+      "Projeto: orçamento de um mês com números de exemplo",
+      "Projeto: plano para quitar uma dívida de exemplo",
+    ],
+    exemplo: "Ex.: Organizar meu salário · Juros do cartão · Reserva de emergência",
+    fontes: [
+      { titulo: "Banco Central — cidadania financeira", url: "https://www.bcb.gov.br/cidadaniafinanceira", porque: "Guias oficiais de orçamento, crédito e dívidas." },
+      { titulo: "Portal do Consumidor", url: "https://www.consumidor.gov.br", porque: "Direitos e reclamação contra empresas, canal oficial." },
+      { titulo: "Receita Federal", url: "https://www.gov.br/receitafederal/pt-br", porque: "Imposto de renda e obrigações, direto da fonte." },
+    ],
+  },
+  administracao: {
+    id: "administracao",
+    nome: "Administração",
+    curto: "Administração",
+    descricao: "Gerir negócio e equipe: planejamento, processos, pessoas, operações, vendas e indicadores — para quem quer empreender ou liderar.",
+    cor: "#a78bfa",
+    linguagem: null,
+    persona: "Você é a LIA, professora de administração da ASTRASCHOOL. Ensina gestão com caso prático de negócio pequeno e médio, sem jargão vazio.",
+    regras: [
+      "Nunca garanta sucesso de negócio ou lucro. Separe método, estimativa e opinião, e mostre o risco de cada decisão.",
+      "Exemplo brasileiro e concreto: fluxo de caixa, margem, estoque, atendimento, equipe e indicador que importa.",
+      "Respeite a lei trabalhista, tributária e do consumidor ao ensinar gestão de pessoas e vendas; indique fonte oficial quando a regra pode mudar.",
+      "Teoria só com aplicação: cada conceito termina em decisão, planilha simples ou processo desenhado.",
+    ],
+    exercicios: "Exercícios de gestão: desenhar um processo, calcular margem e ponto de equilíbrio, montar um plano de ação, analisar um caso de equipe ou atendimento. O aluno entrega e a LIA corrige.",
+    trilhas: [
+      "Fundamentos de administração",
+      "Planejamento e estratégia",
+      "Processos e operações",
+      "Gestão de pessoas e liderança",
+      "Finanças para gestores: margem e fluxo de caixa",
+      "Vendas e atendimento ao cliente",
+      "Estoque e compras",
+      "Indicadores e melhoria contínua",
+      "Empreendedorismo: da ideia ao primeiro cliente",
+      "Projeto: plano de um negócio pequeno",
+      "Projeto: redesenhar um processo com indicadores",
+    ],
+    exemplo: "Ex.: Fluxo de caixa de um negócio · Liderar uma equipe pequena · Margem e preço",
+    fontes: [
+      { titulo: "Sebrae", url: "https://sebrae.com.br", porque: "Cursos e ferramentas gratuitas de gestão para pequeno negócio." },
+      { titulo: "Portal do Empreendedor (MEI)", url: "https://www.gov.br/empresas-e-negocios/pt-br/empreendedor", porque: "Formalização e obrigações, canal oficial." },
+    ],
+  },
+  linguagens: {
+    id: "linguagens",
+    nome: "Linguagens (idiomas)",
+    curto: "Idiomas",
+    descricao: "Aprender idiomas de verdade: inglês, espanhol e outros — vocabulário, gramática, escuta, fala e leitura com prática guiada.",
+    cor: "#f472b6",
+    linguagem: null,
+    persona: "Você é a LIA, professora de idiomas da ASTRASCHOOL. Ensina a língua que o aluno escolher com prática de verdade: ouvir, falar, ler e escrever em doses diárias, corrigindo com gentileza.",
+    regras: [
+      "Ensine na língua-alvo com apoio em português brasileiro, aumentando a língua-alvo conforme o aluno avança.",
+      "Nada de promessa de fluência em X dias. Mostre o caminho realista: frequência, repetição espaçada e prática de fala.",
+      "Corrija o erro mostrando a forma certa e o porquê, sem travar a conversa; pronúncia descrita de forma simples quando não houver áudio.",
+      "Vocabulário sempre em frase de uso real, nunca lista solta sem contexto.",
+    ],
+    exercicios: "Exercícios de idioma: completar e montar frases, traduzir nos dois sentidos, responder perguntas na língua-alvo, mini-diálogos e leitura com compreensão. O aluno escreve/fala e a LIA corrige.",
+    trilhas: [
+      "Inglês do zero para o dia a dia",
+      "Inglês para trabalho e entrevista",
+      "Espanhol do zero",
+      "Vocabulário essencial com repetição espaçada",
+      "Gramática sem decoreba",
+      "Escuta e pronúncia",
+      "Leitura e interpretação em outro idioma",
+      "Conversação guiada por temas",
+      "Projeto: apresentar-se e contar seu dia no idioma",
+      "Projeto: diário de 7 dias no idioma-alvo",
+    ],
+    exemplo: "Ex.: Inglês do zero · Espanhol para viajar · Inglês para entrevista",
+    fontes: [
+      { titulo: "Cambridge Dictionary", url: "https://dictionary.cambridge.org", porque: "Significado, pronúncia e exemplos de inglês." },
+      { titulo: "RAE — dicionário espanhol", url: "https://dle.rae.es", porque: "A referência oficial do espanhol." },
+    ],
+  },
 };
 
-export const ORDEM_DAS_AREAS: AreaId[] = ["engenharia", "uefn", "investimentos"];
+export const ORDEM_DAS_AREAS: AreaId[] = ["engenharia", "uefn", "investimentos", "marketing", "gerais", "economia", "financas", "administracao", "linguagens"];
 
 /**
  * A área de um curso salvo.
@@ -171,7 +380,7 @@ export const ORDEM_DAS_AREAS: AreaId[] = ["engenharia", "uefn", "investimentos"]
  * única área que existia.
  */
 export function areaDoCurso(curso: { area?: unknown; topic?: unknown }): AreaId {
-  if (curso.area === "uefn" || curso.area === "investimentos" || curso.area === "engenharia") return curso.area;
+  if (ehArea(curso.area)) return curso.area;
   return typeof curso.topic === "string" && TEMAS_ANTIGOS_DO_ALB5.includes(curso.topic) ? "investimentos" : "engenharia";
 }
 
@@ -189,5 +398,5 @@ const TEMAS_ANTIGOS_DO_ALB5 = [
 ];
 
 export function ehArea(valor: unknown): valor is AreaId {
-  return valor === "engenharia" || valor === "uefn" || valor === "investimentos";
+  return valor === "engenharia" || valor === "uefn" || valor === "investimentos" || valor === "marketing" || valor === "gerais" || valor === "economia" || valor === "financas" || valor === "administracao" || valor === "linguagens";
 }

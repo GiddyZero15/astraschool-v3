@@ -67,6 +67,46 @@ export type EventoDoCerebro = {
 
 export type Consolidacao = { em: number; resumo: string };
 
+/**
+ * Perfil explícito do aluno: o que ele mesmo declarou (objetivo, tempo,
+ * jeito de aprender, prazo). Visível e corrigível na tela do Cérebro.
+ * Honestidade: isto é memória declarada, não um modelo treinado — quem
+ * raciocina continua sendo o motor externo; o cérebro guarda o contexto.
+ */
+export type PerfilDoAluno = {
+  objetivo: string;
+  minutosPorDia: number | null;
+  jeitoDeAprender: string;
+  prazo: string;
+  atualizadoEm: number;
+};
+
+export const PERFIL_VAZIO: PerfilDoAluno = { objetivo: "", minutosPorDia: null, jeitoDeAprender: "", prazo: "", atualizadoEm: 0 };
+
+export function lerPerfil(valor: unknown): PerfilDoAluno {
+  if (!valor || typeof valor !== "object") return { ...PERFIL_VAZIO };
+  const v = valor as Partial<PerfilDoAluno>;
+  const texto = (x: unknown, max: number) => (typeof x === "string" ? x.trim().slice(0, max) : "");
+  const minutos = typeof v.minutosPorDia === "number" && Number.isFinite(v.minutosPorDia)
+    ? Math.max(5, Math.min(600, Math.round(v.minutosPorDia))) : null;
+  return {
+    objetivo: texto(v.objetivo, 200),
+    minutosPorDia: minutos,
+    jeitoDeAprender: texto(v.jeitoDeAprender, 200),
+    prazo: texto(v.prazo, 80),
+    atualizadoEm: typeof v.atualizadoEm === "number" ? v.atualizadoEm : 0,
+  };
+}
+
+export function perfilPreenchido(perfil: PerfilDoAluno): boolean {
+  return Boolean(perfil.objetivo || perfil.jeitoDeAprender || perfil.prazo || perfil.minutosPorDia);
+}
+
+/** O aluno declara/corrige o próprio perfil. Não gasta pedido da cota. */
+export function definirPerfil(c: Cerebro, perfil: Omit<PerfilDoAluno, "atualizadoEm">, agora = Date.now()): Cerebro {
+  return { ...c, perfil: lerPerfil({ ...perfil, atualizadoEm: agora }), atualizadoEm: agora };
+}
+
 export type Cerebro = {
   versao: 1;
   lembrancas: Lembranca[];
@@ -75,6 +115,8 @@ export type Cerebro = {
   /** Quando a LIA leu os eventos e atualizou as lembranças pela última vez. */
   consolidadoEm: number | null;
   consolidacoes: Consolidacao[];
+  /** Perfil declarado pelo aluno (v3.4). Cérebro antigo não tem: nasce vazio. */
+  perfil?: PerfilDoAluno;
   atualizadoEm: number;
 };
 
@@ -85,7 +127,7 @@ const MAX_CONSOLIDACOES = 30;
 const PESO_MINIMO = 0.15;
 
 export function cerebroVazio(agora = Date.now()): Cerebro {
-  return { versao: 1, lembrancas: [], conceitos: [], eventos: [], consolidadoEm: null, consolidacoes: [], atualizadoEm: agora };
+  return { versao: 1, lembrancas: [], conceitos: [], eventos: [], consolidadoEm: null, consolidacoes: [], perfil: { ...PERFIL_VAZIO }, atualizadoEm: agora };
 }
 
 /** Lê um cérebro salvo, descartando o que não tiver forma de cérebro. */
@@ -100,6 +142,7 @@ export function lerCerebro(valor: unknown): Cerebro | null {
     eventos: c.eventos.filter((e) => e && typeof e.em === "number").slice(-MAX_EVENTOS),
     consolidadoEm: typeof c.consolidadoEm === "number" ? c.consolidadoEm : null,
     consolidacoes: Array.isArray(c.consolidacoes) ? c.consolidacoes.slice(-MAX_CONSOLIDACOES) : [],
+    perfil: lerPerfil(c.perfil),
     atualizadoEm: typeof c.atualizadoEm === "number" ? c.atualizadoEm : 0,
   };
 }
@@ -337,9 +380,17 @@ export function contextoDoCerebro(c: Cerebro, opcoes: { area?: AreaId; assunto?:
   const fortes = conceitos.filter((k) => k.dominio >= 85).sort((a, b) => b.dominio - a.dominio).slice(0, 6);
   const fracos = conceitos.filter((k) => k.dominio < 55).sort((a, b) => a.dominio - b.dominio).slice(0, 6);
   const vencidos = paraRevisar(c, agora, opcoes.area).slice(0, 4);
-  if (!lembrancas.length && !fortes.length && !fracos.length) return "";
+  const perfil = lerPerfil(c.perfil);
+  const linhasDoPerfil = perfilPreenchido(perfil) ? [
+    perfil.objetivo ? `- objetivo declarado: ${perfil.objetivo}` : "",
+    perfil.minutosPorDia ? `- tempo de estudo declarado: cerca de ${perfil.minutosPorDia} min/dia` : "",
+    perfil.jeitoDeAprender ? `- jeito de aprender declarado: ${perfil.jeitoDeAprender}` : "",
+    perfil.prazo ? `- prazo declarado: ${perfil.prazo}` : "",
+  ].filter(Boolean) : [];
+  if (!lembrancas.length && !fortes.length && !fracos.length && !linhasDoPerfil.length) return "";
   return [
     "O que a LIA já sabe sobre este aluno (memória de aulas anteriores — use para personalizar, sem citar que tem memória):",
+    ...linhasDoPerfil,
     ...lembrancas.map((l) => `- ${ROTULO[l.tipo]}: ${l.texto}`),
     fortes.length ? `- já domina (não reensine do zero): ${fortes.map((k) => k.nome).join(", ")}` : "",
     fracos.length ? `- ainda fraco (reforce quando aparecer): ${fracos.map((k) => `${k.nome} (${k.dominio}%)`).join(", ")}` : "",
