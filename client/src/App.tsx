@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { BarChart3, BookMarked, Brain, Braces, CalendarCheck, CalendarDays, Code2, Compass, FileCode2, Gamepad2, Hammer, Menu, MessageCircle, NotebookPen, Palette, SlidersHorizontal, Sparkles, TrendingUp } from "lucide-react";
+import { BarChart3, BookMarked, Brain, Braces, CalendarCheck, CalendarDays, Code2, Compass, FileCode2, Gamepad2, Globe2, Hammer, Landmark, Languages, Megaphone, PiggyBank, BriefcaseBusiness, Menu, MessageCircle, NotebookPen, Palette, SlidersHorizontal, Sparkles, TrendingUp } from "lucide-react";
 import { AtlasModuleBuilder } from "./components/AtlasModuleBuilder";
 import { ProjectBuilder } from "./components/ProjectBuilder";
 import { Notebook, type NotebookDraft } from "./components/Notebook";
@@ -19,9 +19,11 @@ import { MeuCodigo } from "./components/MeuCodigo";
 import { Hoje, type DestinoDaAula } from "./components/Hoje";
 import { SeusDados } from "./components/SeusDados";
 import { LiaChat } from "./components/LiaChat";
+import { BoasVindas } from "./components/BoasVindas";
+import { TelaDoCriador } from "./components/Criador";
 import { BarraInferior, BotaoVoltar, ChipsDeArea, FaixaDaArea, TelaMais, TelaProgresso, TopoMobile, type AbaMobile } from "./components/InterfaceMobile";
 import { abaPorGesto, desempilhar, empilhar } from "./lib/navegacaoMobile";
-import { aplicarTema, assinarTema, temaAtual, type TemaId } from "./lib/temas";
+import { aplicarTema, assinarTema, temaAtual, usaCamadaNova, type TemaId } from "./lib/temas";
 import { useFoco } from "./lib/foco";
 import { sincronizarCerebro } from "./lib/cerebro";
 import { languageIdFromName } from "./lib/labLanguages";
@@ -57,13 +59,13 @@ import "./nocturne-views.css";
 // Por último de todos: o tema escolhido manda na casca (original = sem efeito).
 import "./temas.css";
 
-type View = AreaId | "hoje" | "cerebro" | "codigo" | "perfil" | "agenda" | "atlas" | "construtor" | "caderno" | "laboratorio" | "lia" | "progresso" | "mais";
+type View = AreaId | "criador" | "hoje" | "cerebro" | "codigo" | "perfil" | "agenda" | "atlas" | "construtor" | "caderno" | "laboratorio" | "lia" | "progresso" | "mais";
 type Profile = { name: string; goal: string; minutes: number; experience: string; style: string; tracks: string[]; language: string };
 const profileKey = "atlas-v2-profile";
 const fallback: Profile = { name: "", goal: "", minutes: 60, experience: "iniciante", style: "passo a passo", tracks: [], language: "Python" };
 
 /** Versão mostrada na barra de estado. */
-const VERSAO = "3.3";
+const VERSAO = "3.4";
 
 type ItemDoMenu = { id: View; label: string; icon: typeof Sparkles };
 
@@ -77,11 +79,18 @@ const AREAS_NO_MENU: ItemDoMenu[] = [
   { id: "engenharia", label: AREAS_DE_ESTUDO.engenharia.nome, icon: Code2 },
   { id: "uefn", label: AREAS_DE_ESTUDO.uefn.nome, icon: Gamepad2 },
   { id: "investimentos", label: AREAS_DE_ESTUDO.investimentos.nome, icon: TrendingUp },
+  { id: "marketing", label: AREAS_DE_ESTUDO.marketing.nome, icon: Megaphone },
+  { id: "gerais", label: AREAS_DE_ESTUDO.gerais.nome, icon: Globe2 },
+  { id: "economia", label: AREAS_DE_ESTUDO.economia.nome, icon: Landmark },
+  { id: "financas", label: AREAS_DE_ESTUDO.financas.nome, icon: PiggyBank },
+  { id: "administracao", label: AREAS_DE_ESTUDO.administracao.nome, icon: BriefcaseBusiness },
+  { id: "linguagens", label: AREAS_DE_ESTUDO.linguagens.nome, icon: Languages },
 ];
 const FERRAMENTAS_NO_MENU: ItemDoMenu[] = [
   { id: "lia", label: "Conversar com a LIA", icon: MessageCircle },
   { id: "progresso", label: "Progresso", icon: BarChart3 },
   { id: "mais", label: "Temas e mais", icon: Palette },
+  { id: "criador", label: "Versão do criador", icon: Sparkles },
   { id: "cerebro", label: "Cérebro da LIA", icon: Brain },
   { id: "codigo", label: "Meu código", icon: FileCode2 },
   { id: "atlas", label: "Atlas — construir módulo", icon: Sparkles },
@@ -97,6 +106,12 @@ const TRILHA: Record<View, string> = {
   engenharia: "ENGENHARIA",
   uefn: "UEFN",
   investimentos: "INVESTIMENTOS",
+  marketing: "MARKETING",
+  gerais: "GERAIS",
+  economia: "ECONOMIA",
+  financas: "FINANÇAS",
+  administracao: "ADMINISTRAÇÃO",
+  linguagens: "IDIOMAS",
   cerebro: "CÉREBRO",
   codigo: "MEU CÓDIGO",
   perfil: "PERFIL",
@@ -108,6 +123,7 @@ const TRILHA: Record<View, string> = {
   lia: "LIA",
   progresso: "PROGRESSO",
   mais: "MAIS",
+  criador: "CRIADOR",
 };
 
 /** Qual aba da navegação inferior (tema Meta) cada tela acende. */
@@ -307,7 +323,7 @@ export default function App() {
    * são gesto de navegação — neles o dedo está fazendo outra coisa.
    */
   function gestoComecou(e: React.TouchEvent) {
-    if (tema !== "meta") return;
+    if (!usaCamadaNova(tema)) return;
     const alvo = e.target as HTMLElement;
     if (alvo.closest("input, textarea, select, [contenteditable], .mt-prateleira, .mt-chips, pre, table")) {
       gesto.current = null;
@@ -318,7 +334,7 @@ export default function App() {
   }
 
   function gestoTerminou(e: React.TouchEvent) {
-    if (tema !== "meta" || !gesto.current) return;
+    if (!usaCamadaNova(tema) || !gesto.current) return;
     const toque = e.changedTouches[0];
     const destino = abaPorGesto(
       abaDaTela(telaAtual.current),
@@ -441,7 +457,7 @@ export default function App() {
         </aside>
 
         <main className="nx-main" onTouchStart={gestoComecou} onTouchEnd={gestoTerminou}>
-          {tema === "meta" && (
+          {usaCamadaNova(tema) && (
             <TopoMobile
               nome={profile.name}
               onAbrirAula={abrirAula}
@@ -453,6 +469,12 @@ export default function App() {
           {/* Cada tela com a sua rede: a que quebrar não leva o menu junto. */}
           <ErrorBoundary tela={view}>
           {view === "hoje" && (
+            <>
+            <BoasVindas
+              onAbrirConfig={() => setConfigOpen(true)}
+              onCriarModulo={() => irPara("atlas")}
+              onAbrirDados={() => irPara("perfil")}
+            />
             <Hoje
               nome={profile.name}
               onAbrirAula={abrirAula}
@@ -460,7 +482,10 @@ export default function App() {
               onAbrirArea={(area) => irPara(area)}
               onAbrirAtlas={() => irPara("atlas")}
             />
+            </>
           )}
+
+          {view === "criador" && <TelaDoCriador />}
 
           {view === "perfil" && (
             <>
@@ -476,7 +501,7 @@ export default function App() {
 
           {ehArea(view) && <FaixaDaArea area={view} />}
 
-          {tema === "meta" && ehArea(view) && <ChipsDeArea area={view} onTrocar={(area) => irPara(area)} />}
+          {usaCamadaNova(tema) && ehArea(view) && <ChipsDeArea area={view} onTrocar={(area) => irPara(area)} />}
 
           {ehArea(view) && (
             <TelaDaArea
@@ -561,9 +586,9 @@ export default function App() {
 
       <StatusStrip versao={VERSAO} temDiagnostico={Boolean(getProfile())} />
 
-      {tema === "meta" && pilha.length > 0 && <BotaoVoltar onVoltar={voltar} />}
+      {usaCamadaNova(tema) && pilha.length > 0 && <BotaoVoltar onVoltar={voltar} />}
 
-      {tema === "meta" && <BarraInferior aba={abaDaTela(view)} onIrPara={irParaAba} />}
+      {usaCamadaNova(tema) && <BarraInferior aba={abaDaTela(view)} onIrPara={irParaAba} />}
 
       <GlobalReader onSaveToNotebook={saveToNotebook} />
 
