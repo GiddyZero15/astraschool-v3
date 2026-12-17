@@ -18,8 +18,45 @@ It runs in two ways:
 > A study and portfolio project, built as a complete application — not just a
 > screen wired to an AI API.
 
-**Current version / Versão atual: v3.4.0** — AstraSchool Mobile (PWA) — version 3.4.0 ·
-AstraSchool Desktop (local) — version 3.4.0. What changed in each version is in
+**Current version / Versão atual: v3.5.0** — AstraSchool Mobile (PWA) — version 3.5.0 ·
+AstraSchool Desktop (local) — version 3.5.0. What changed in each version is in
+[CHANGELOG.md](CHANGELOG.md).
+
+## What's new in v3.5.0
+
+**GDZ — a living generator, only in the creator area**: ask for a tool, a
+block or a plugin and it creates, recreates and deletes inside an isolated
+box — tabs within tabs, a live preview, editing by conversation, export as
+`.zip` and import back, phone and PC. **A new engine, built from scratch**
+(its own schema, sandbox and create → validate → fix → recreate cycle),
+reusing only your key, the live-catalog engine queue, the vault and the
+quota, with the cost shown before each generation. "Create almost a VS
+Code" becomes a working editor in the box; "create a plugin" becomes the
+complete project, exportable to install outside. Honesty: it is not
+Microsoft's VS Code, it installs no programs, it runs nothing outside the
+box, and each generation spends a request from your quota.
+
+**Truly structural themes**, always in the original colors: **Social**
+becomes a feed with a floating dock, **Material** becomes a grid with a
+narrow 116px rail, **Fluent** becomes a segmented acrylic list,
+**Terminal** becomes a window with a horizontal menu (top tabs on the
+phone) and **Creator** becomes a poster with an offset grid. The
+**Original** theme remains identical. **Cover art for all 9 areas
+redone** as SVG drawn inside the app, with higher quality and no external
+image or third-party brand. The **creator area** was rebuilt as a
+**creator plate**: blue-striped rails, a purple neon thread, a fixed navy
+background and a signature plate. In **GDZ**, the cost is now honest and
+shown up front — **1 to 3 rounds** per generation, with a notice when the
+queue switches engines —, a **plugin never runs in the preview** (it is a
+project to export and install outside), **network permission is per
+creation** and the **.zip round-trips preserving the creation's
+identity**. **Bugs and readability**: the primary button that vanished on
+the phone was fixed, market analysis went from 1.14:1 to 10.41:1
+contrast, gradients and accents are now at 4.5:1 or more, keyboard focus
+is visible and dozens of contrast issues were fixed. Honesty: in this
+version the new screens have not yet been checked with visual
+screenshots, and GDZ generation has not yet been tested with a real key.
+Nothing was cut. Details in Portuguese and English in
 [CHANGELOG.md](CHANGELOG.md).
 
 ## What's new in v3.4.0

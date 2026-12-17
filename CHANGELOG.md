@@ -9,6 +9,145 @@ Every release is a new milestone: previous versions are never overwritten.
 - **Celular / Mobile:** AstraSchool Mobile (PWA) — versão indicada em cada seção.
 - **PC / Desktop:** AstraSchool PC (local) / AstraSchool Desktop (local) — versão indicada em cada seção.
 
+## v3.5.0 — 2026-12-17
+
+**AstraSchool Mobile (PWA) — versão 3.5.0** · **AstraSchool PC (local) — versão 3.5.0**
+**AstraSchool Mobile (PWA) — version 3.5.0** · **AstraSchool Desktop (local) — version 3.5.0**
+
+### Português
+
+Temas estruturais, capas novas, placa do criador, GDZ corrigido e
+legibilidade — celular e PC juntos.
+
+- **Temas estruturais de verdade**, sempre nas cores originais — não é só
+  cor nem canto arredondado: **Social** vira feed com doca flutuante,
+  **Material** vira grade com trilho estreito de 116px, **Fluent** vira
+  lista acrílica segmentada, **Terminal** vira janela com menu horizontal
+  (e abas no topo no celular) e **Criador** vira pôster com grade
+  desencontrada. O tema **Original** continua idêntico ao de antes.
+- **Capas das 9 áreas refeitas:** arte em SVG desenhada no próprio app,
+  refeita com mais qualidade para as nove áreas, sem imagem externa e sem
+  marca de terceiro.
+- **Área do criador refeita como placa do criador:** trilhos de listras
+  azuis com fio neon roxo, fundo azul-marinho fixo (não muda com o tema) e
+  placa de assinatura de **GiddyZero15 — Igor Lima Oliveira**,
+  desenvolvedor solo.
+- **GDZ — gerador vivo, só na área do criador** (listras azuis e neon roxo):
+  peça uma ferramenta, um bloco ou um plugin e ele **cria, recria e apaga**
+  dentro de uma caixa isolada — abas dentro de abas, prévia viva, arquivos
+  com código legível, edição por conversa, duplicar, exportar em `.zip` e
+  importar de volta. Cada criação fica guardada no aparelho, no cofre e no
+  backup (sem a chave, como sempre).
+- **Motor novo, criado do zero** para gerar ferramenta viva — não é o motor
+  do Atlas/LIA reciclado: schema próprio, sandbox própria e ciclo
+  **criar → validar → corrigir → recriar**. Reaproveita só a
+  infraestrutura provada: a chave da própria pessoa, a fila de motores com
+  catálogo vivo e troca automática, o cofre de dados e a cota. O **custo é
+  honesto e avisado antes**: cada geração leva de **1 a 3 rodadas** (a
+  rodada de conserto conta), a tela avisa quando a fila **troca de motor**
+  no meio do caminho, e a confirmação continua em dois passos.
+- **Sandbox de verdade:** a criação roda em `iframe` isolado
+  (`allow-scripts`, nunca `allow-same-origin`) com CSP fechada — sem acesso
+  à chave, aos dados do aluno nem à rede, a menos que a pessoa permita a
+  rede explicitamente **naquela criação** — a permissão é por criação,
+  não uma chave geral ligada para sempre. Avisos de segurança aparecem quando
+  o código gerado tenta rede, armazenamento ou `eval`.
+- **Exemplos que ele já encara:** "cria quase um VS Code" vira um editor de
+  código funcional dentro da caixa (inclusive um modelo inicial pronto, sem
+  gastar cota); "cria um plugin" vira o projeto completo — por exemplo uma
+  extensão de VS Code com `package.json`, código e README de instalação —
+  exportável em `.zip` para instalar fora e importável de volta pelo
+  próprio GDZ, **preservando a identidade** da criação na ida e na volta.
+  **Plugin nunca executa na prévia**: a prévia é só para ferramenta e
+  bloco; plugin é projeto, para exportar e instalar fora da caixa. Criação
+  em branco e edição manual do arquivo de entrada também estão lá, sem
+  gastar pedido.
+- **Honestidade:** o GDZ **não** cria o VS Code da Microsoft, **não**
+  instala programa no sistema e **não** roda código fora da caixa. Cada
+  geração gasta pedido da cota da pessoa (tentativa de conserto também
+  conta) e a qualidade depende do modelo que a chave dela alcança;
+  ferramenta grande sai em etapas, editando por conversa.
+- **Erros e legibilidade corrigidos:** o botão primário que sumia no
+  celular foi corrigido; a análise do mercado saiu de **1,14:1 para
+  10,41:1** de contraste; gradientes e acentos ficaram em **4,5:1 ou
+  mais**; o **foco de teclado** ficou visível; e **dezenas de contrastes**
+  foram corrigidos nas telas e nos temas.
+- **Honestidade desta versão:** ainda **não houve conferência por captura
+  visual** das telas novas, e a **geração do GDZ ainda não foi testada com
+  uma chave real** — o ciclo está coberto por testes, mas a primeira
+  geração de verdade é com a chave de quem usar.
+- Nada foi cortado: Atlas e LIA seguem criando módulos do zero, layouts e
+  camadas intactos, o Cérebro e a fila de motores que se autorrecria em
+  outro motor continuam como estavam, e tudo da v3.4.0 segue no lugar.
+
+### English
+
+Structural themes, new cover art, the creator plate, GDZ fixed and
+readability — phone and PC together.
+
+- **Truly structural themes**, always in the original colors — not just
+  color or rounded corners: **Social** becomes a feed with a floating
+  dock, **Material** becomes a grid with a narrow 116px rail, **Fluent**
+  becomes a segmented acrylic list, **Terminal** becomes a window with a
+  horizontal menu (and top tabs on the phone) and **Creator** becomes a
+  poster with an offset grid. The **Original** theme remains identical to
+  before.
+- **Cover art for all 9 areas redone:** SVG art drawn inside the app
+  itself, redone with higher quality for all nine areas, with no external
+  image and no third-party brand.
+- **Creator area rebuilt as a creator plate:** blue-striped rails with a
+  purple neon thread, a fixed navy background (it does not change with the
+  theme) and a signature plate for **GiddyZero15 — Igor Lima Oliveira**,
+  solo developer.
+- **GDZ — a living generator, only in the creator area** (blue stripes and
+  purple neon): ask for a tool, a block or a plugin and it **creates,
+  recreates and deletes** inside an isolated box — tabs within tabs, a live
+  preview, readable code files, editing by conversation, duplicate, export
+  as `.zip` and import back. Each creation is kept on the device, in the
+  vault and in the backup (without the key, as always).
+- **A new engine, built from scratch** to generate living tools — not the
+  Atlas/LIA engine recycled: its own schema, its own sandbox and a
+  **create → validate → fix → recreate** cycle. It reuses only
+  the proven infrastructure: the person's own key, the live-catalog engine
+  queue with automatic switching, the data vault and the quota. The
+  **cost is honest and shown up front**: each generation takes **1 to 3
+  rounds** (the repair round counts), the screen warns when the queue
+  **switches engines** along the way, and confirmation remains two-step.
+- **A real sandbox:** the creation runs in an isolated `iframe`
+  (`allow-scripts`, never `allow-same-origin`) under a closed CSP — no
+  access to the key, the student's data or the network, unless the person
+  explicitly allows the network **for that creation** — permission is per
+  creation, not a general switch left on forever. Security warnings show
+  when generated code tries network, storage or `eval`.
+- **Examples it already takes on:** "create almost a VS Code" becomes a
+  working code editor inside the box (including a ready starter template
+  that spends no quota); "create a plugin" becomes the complete project —
+  for example a VS Code extension with `package.json`, code and an install
+  README — exportable as a `.zip` to install outside and importable back
+  into GDZ itself, **preserving the creation's identity** on the round
+  trip. **A plugin never runs in the preview**: the preview is only for
+  tools and blocks; a plugin is a project, to export and install outside
+  the box. Blank creation and manual editing of the entry file are there
+  too, spending no requests.
+- **Honesty:** GDZ does **not** create Microsoft's VS Code, does **not**
+  install programs on your system and does **not** run code outside the
+  box. Each generation spends a request from the person's quota (repair
+  attempts count too) and quality depends on the model their key reaches;
+  a large tool comes out in steps, edited by conversation.
+- **Bugs and readability fixed:** the primary button that vanished on the
+  phone was fixed; market analysis went from **1.14:1 to 10.41:1**
+  contrast; gradients and accents are now at **4.5:1 or more**;
+  **keyboard focus** is visible; and **dozens of contrast issues** were
+  fixed across screens and themes.
+- **Honesty for this version:** the new screens have **not yet been
+  checked with visual screenshots**, and **GDZ generation has not yet been
+  tested with a real key** — the cycle is covered by tests, but the first
+  real generation happens with the key of whoever uses it.
+- Nothing was cut: Atlas and LIA still create modules from scratch, layouts
+  and layers intact, the Brain and the engine queue that recreates itself
+  on another engine remain as they were, and everything from v3.4.0 is
+  still in place.
+
 ## v3.4.0 — 2026-12-17
 
 **AstraSchool Mobile (PWA) — versão 3.4.0** · **AstraSchool PC (local) — versão 3.4.0**

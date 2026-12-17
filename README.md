@@ -18,9 +18,44 @@ Ela roda de dois jeitos:
 > Projeto de estudo e portfólio, desenvolvido como uma aplicação completa —
 > não apenas uma tela ligada a uma API de IA.
 
-**Versão atual / Current version: v3.4.0** — AstraSchool Mobile (PWA) — versão 3.4.0 ·
-AstraSchool PC (local) — versão 3.4.0. O que mudou em cada versão está no
+**Versão atual / Current version: v3.5.0** — AstraSchool Mobile (PWA) — versão 3.5.0 ·
+AstraSchool PC (local) — versão 3.5.0. O que mudou em cada versão está no
 [CHANGELOG.md](CHANGELOG.md).
+
+## Novidades da v3.5.0
+
+**GDZ — gerador vivo, só na área do criador**: peça uma ferramenta, um
+bloco ou um plugin e ele cria, recria e apaga dentro de uma caixa isolada
+— abas dentro de abas, prévia viva, edição por conversa, exportar em
+`.zip` e importar de volta, celular e PC. **Motor novo, criado do zero**
+(schema, sandbox e ciclo criar → validar → corrigir → recriar próprios),
+reaproveitando só a sua chave, a fila de motores com catálogo vivo, o
+cofre e a cota, com o custo avisado antes de cada geração. "Cria quase um
+VS Code" vira um editor funcional na caixa; "cria um plugin" vira o
+projeto completo exportável para instalar fora. Honestidade: não é o VS
+Code da Microsoft, não instala programa, não roda fora da caixa, e cada
+geração gasta pedido da sua cota.
+
+**Temas estruturais de verdade**, sempre nas cores originais: **Social**
+vira feed com doca flutuante, **Material** vira grade com trilho estreito
+de 116px, **Fluent** vira lista acrílica segmentada, **Terminal** vira
+janela com menu horizontal (abas no topo no celular) e **Criador** vira
+pôster com grade desencontrada. O tema **Original** continua idêntico.
+**Capas das 9 áreas refeitas** em SVG desenhado no app, com mais qualidade
+e sem imagem externa nem marca de terceiro. A **área do criador** foi
+refeita como **placa do criador**: trilhos de listras azuis, fio neon
+roxo, fundo azul-marinho fixo e placa de assinatura. No **GDZ**, o custo
+ficou honesto e avisado antes — **1 a 3 rodadas** por geração, com aviso
+quando a fila troca de motor —, **plugin nunca executa na prévia** (é
+projeto para exportar e instalar fora), a **rede é permitida por
+criação** e o **.zip vai e volta preservando a identidade** da criação.
+**Erros e legibilidade**: o botão primário que sumia no celular foi
+corrigido, a análise do mercado saiu de 1,14:1 para 10,41:1 de contraste,
+gradientes e acentos ficaram em 4,5:1 ou mais, o foco de teclado ficou
+visível e dezenas de contrastes foram corrigidos. Honestidade: nesta
+versão ainda não houve conferência por captura visual das telas novas, e
+a geração do GDZ ainda não foi testada com uma chave real. Nada foi
+cortado. Detalhes em português e inglês no [CHANGELOG.md](CHANGELOG.md).
 
 ## Novidades da v3.4.0
 
