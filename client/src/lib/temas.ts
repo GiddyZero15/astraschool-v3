@@ -9,9 +9,14 @@
  * mensageiro) mantendo as cores originais do AstraSchool.
  *
  * Os temas novos (Material, Fluent e Terminal) são inspirados em padrões
- * conhecidos de interface — sem marca, logo ou ícone de terceiro. Cada um
- * muda o layout inteiro (navegação, densidade, raio, fonte e superfícies),
- * não só a cor.
+ * conhecidos de interface — sem marca, logo ou ícone de terceiro. Desde a
+ * v3.5 cada tema muda a ESTRUTURA, não só cor e borda: posição e forma da
+ * navegação, grade × lista × trilho dos cartões, densidade, tipografia e a
+ * forma de busca, chips e cabeçalho — no celular e no PC (ver a camada
+ * "temas estruturais" no fim de temas.css). As cores originais do
+ * AstraSchool se mantêm, exceto Terminal (verde sobre preto) e Criador
+ * (listras azuis + neon roxo). Nenhuma função some em tema nenhum: muda o
+ * arranjo, nunca o conteúdo.
  *
  * A preferência mora fora dos prefixos `astraschool.`/`atlas-v2-`: é gosto
  * deste aparelho, não dado de estudo para viajar no backup.
@@ -33,27 +38,27 @@ export const TEMAS: Tema[] = [
   {
     id: "meta",
     nome: "Social (inspirado em Meta)",
-    descricao: "Interface nova no celular: navegação inferior flutuante, cartões arredondados e chat da LIA, nas cores originais.",
+    descricao: "Feed central com doca flutuante, trilho de áreas deslizando de lado, barra inferior em pílula e chat estilo mensageiro — nas cores originais.",
   },
   {
     id: "material",
     nome: "Material (inspirado em Google)",
-    descricao: "Superfícies suaves com elevação, botões grandes, barra inferior cheia e cartões bem redondos.",
+    descricao: "Trilho estreito de ícones no PC, grade de cartões elevados, busca grande em pílula e barra inferior cheia no celular.",
   },
   {
     id: "fluent",
     nome: "Fluent (inspirado em Windows)",
-    descricao: "Acrílico translúcido, cantos moderados, grade alinhada e foco em produtividade no PC e no celular.",
+    descricao: "Painel acrílico colado na lateral, listas densas em linhas, busca retangular e doca centrada no celular.",
   },
   {
     id: "criador",
     nome: "Criador (listras azuis, neon roxo)",
-    descricao: "O tema da área do criador: listras azuis e neon roxo brilhante nas laterais, sobre o fundo escuro do AstraSchool.",
+    descricao: "Pôsteres das áreas, grade desencontrada, títulos grandes em caixa alta e botão da LIA elevado no celular, com listras azuis e neon roxo.",
   },
   {
     id: "terminal",
     nome: "Terminal (inspirado em Linux)",
-    descricao: "Denso, fonte mono em destaque, cantos retos e verde sobre preto — cara de terminal, atalhos à vista.",
+    descricao: "Menu horizontal no PC, abas no topo do celular, tudo em lista mono densa, verde sobre preto e cantos retos.",
   },
 ];
 

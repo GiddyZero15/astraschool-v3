@@ -157,7 +157,7 @@ describe("Modo Criador — potencial máximo honesto", () => {
 
 describe("aba do criador", () => {
   it("versão, crédito solo e links do projeto, PT e EN", () => {
-    expect(VERSAO_ATUAL).toBe("3.4.0");
+    expect(VERSAO_ATUAL).toBe("3.5.0");
     expect(CRIADOR.nome).toContain("GiddyZero15");
     expect(CRIADOR.nome).toContain("Igor Lima Oliveira");
     expect(CRIADOR.repositorio).toContain("github.com/GiddyZero15/astraschool-v3");

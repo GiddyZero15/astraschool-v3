@@ -4,7 +4,7 @@
  * que a tela mostra, em português e inglês, atualizado a cada versão.
  */
 
-export const VERSAO_ATUAL = "3.4.0";
+export const VERSAO_ATUAL = "3.5.0";
 
 export const CRIADOR = {
   nome: "GiddyZero15 — Igor Lima Oliveira",
@@ -18,23 +18,21 @@ export const CRIADOR = {
 
 export const NOVIDADES_DA_VERSAO: { pt: string[]; en: string[] } = {
   pt: [
-    "Seis temas que mudam o layout inteiro: Original, Social (inspirado em Meta), Material (inspirado em Google), Fluent (inspirado em Windows), Terminal (inspirado em Linux) e Criador, com listras azuis e neon roxo nas laterais — celular e PC.",
-    "Seis áreas novas separadas e integráveis: Marketing, Conhecimentos Gerais, Economia, Educação Financeira, Administração e Linguagens (idiomas) — com capa, trilhas e projetos práticos, sem promessa de ganho e separando educação de recomendação.",
-    "Perfil explícito do aluno no Cérebro da LIA: objetivo, tempo por dia, jeito de aprender e prazo — visível e corrigível, sem gastar pedido.",
-    "Primeira abertura guiada para quem recebe o link: chave própria, instalar e primeiro módulo, sem travar quem já usa.",
-    "Lembrete de backup: o app avisa quando faz tempo que você não exporta seus dados, sem gastar cota.",
-    "Aba do criador com listras azuis: versão, quem criou, o que mudou e os links do projeto. E o Modo Criador — explorar tudo no potencial máximo que a sua chave permite, sem furar cota nem desbloquear modelo pago sem crédito.",
-    "Legibilidade refeita (WCAG AA): tela do módulo do Atlas e Laboratório harmonizados, contraste, foco e toque conferidos em todos os temas.",
-    "Nada foi cortado: Atlas e LIA seguem criando módulos do zero, layouts e camadas intactos.",
+    "Temas estruturais de verdade, nas cores originais: Social vira feed com doca flutuante, Material vira grade com trilho estreito de 116px, Fluent vira lista acrílica segmentada, Terminal vira janela com menu horizontal (abas no topo no celular) e Criador vira pôster com grade desencontrada. O tema Original continua idêntico.",
+    "Capas das 9 áreas refeitas em SVG desenhado no app, com mais qualidade e sem imagem externa nem marca de terceiro; e a área do criador refeita como placa do criador: trilhos de listras azuis, fio neon roxo, fundo azul-marinho fixo e placa de assinatura de GiddyZero15 — Igor Lima Oliveira.",
+    "GDZ — gerador vivo, só na área do criador: peça uma ferramenta, um bloco ou um plugin e ele cria, recria e apaga dentro de uma caixa isolada — abas dentro de abas, prévia viva e edição por conversa, celular e PC. Plugin nunca executa na prévia: ele é projeto para exportar e instalar fora.",
+    "Motor do GDZ criado do zero (schema, sandbox e ciclo criar, validar, corrigir e recriar próprios), reaproveitando só a sua chave, a fila de motores com catálogo vivo, o cofre e a cota. Custo honesto avisado antes: de 1 a 3 rodadas por geração, com aviso quando a fila troca de motor; rede só com permissão explícita, por criação; exportar em .zip e importar de volta preserva a identidade da criação.",
+    "Erros e legibilidade corrigidos: o botão primário que sumia no celular voltou, a análise do mercado saiu de 1,14:1 para 10,41:1 de contraste, gradientes e acentos ficaram em 4,5:1 ou mais, o foco de teclado ficou visível e dezenas de contrastes foram corrigidos nas telas e temas.",
+    "Honestidade: o GDZ não cria o VS Code da Microsoft, não instala programa e não roda código fora da caixa; cada geração gasta pedido da sua cota. Nesta versão ainda não houve conferência por captura visual das telas novas, e a geração do GDZ ainda não foi testada com uma chave real.",
+    "Nada foi cortado: Atlas e LIA seguem criando módulos do zero, o Cérebro e a fila de motores que se autorrecria continuam intactos, e tudo da v3.4.0 segue no lugar.",
   ],
   en: [
-    "Six themes that change the whole layout: Original, Social (Meta-inspired), Material (Google-inspired), Fluent (Windows-inspired), Terminal (Linux-inspired) and Creator, with blue stripes and purple neon on the sides — phone and PC.",
-    "Six new separate, integrable areas: Marketing, General Knowledge, Economics, Financial Education, Business Administration and Languages — each with cover art, tracks and practical projects, no promised gains, education separated from investment advice.",
-    "Explicit student profile in LIA's Brain: goal, minutes per day, learning style and deadline — visible and correctable, spending no requests.",
-    "Guided first opening for people receiving the link: own key, install and first module, without blocking existing users.",
-    "Backup reminder: the app warns when you have not exported your data for a while, spending no quota.",
-    "Creator tab with blue stripes: version, who created it, what changed and project links. Plus Creator Mode — explore everything at the maximum potential your own key allows, without bypassing quota or unlocking paid models without credit.",
-    "Readability redone (WCAG AA): Atlas module screen and Lab harmonized, contrast, focus and touch checked in every theme.",
-    "Nothing was cut: Atlas and LIA still create modules from scratch, layouts and layers intact.",
+    "Truly structural themes, in the original colors: Social becomes a feed with a floating dock, Material becomes a grid with a narrow 116px rail, Fluent becomes a segmented acrylic list, Terminal becomes a window with a horizontal menu (top tabs on the phone) and Creator becomes a poster with an offset grid. The Original theme remains identical.",
+    "Cover art for all 9 areas redone as SVG drawn inside the app, with higher quality and no external image or third-party brand; and the creator area rebuilt as a creator plate: blue-striped rails, a purple neon thread, a fixed navy background and a signature plate for GiddyZero15 — Igor Lima Oliveira.",
+    "GDZ — a living generator, only in the creator area: ask for a tool, a block or a plugin and it creates, recreates and deletes inside an isolated box — tabs within tabs, a live preview and editing by conversation, phone and PC. A plugin never runs in the preview: it is a project to export and install outside.",
+    "GDZ's engine was built from scratch (its own schema, sandbox and create, validate, fix and recreate cycle), reusing only your key, the live-catalog engine queue, the vault and the quota. Honest cost shown up front: 1 to 3 rounds per generation, with a notice when the queue switches engines; network only with explicit permission, per creation; exporting as .zip and importing back preserves the creation's identity.",
+    "Bugs and readability fixed: the primary button that vanished on the phone is back, market analysis went from 1.14:1 to 10.41:1 contrast, gradients and accents are now at 4.5:1 or more, keyboard focus is visible and dozens of contrast issues were fixed across screens and themes.",
+    "Honesty: GDZ does not create Microsoft's VS Code, does not install programs and does not run code outside the box; each generation spends a request from your quota. In this version the new screens have not yet been checked with visual screenshots, and GDZ generation has not yet been tested with a real key.",
+    "Nothing was cut: Atlas and LIA still create modules from scratch, the Brain and the self-recreating engine queue remain intact, and everything from v3.4.0 is still in place.",
   ],
 };
