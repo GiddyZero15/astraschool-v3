@@ -9,6 +9,83 @@ Every release is a new milestone: previous versions are never overwritten.
 - **Celular / Mobile:** AstraSchool Mobile (PWA) — versão indicada em cada seção.
 - **PC / Desktop:** AstraSchool PC (local) / AstraSchool Desktop (local) — versão indicada em cada seção.
 
+## v3.5.1 — 2026-12-17
+
+**AstraSchool Mobile (PWA) — versão 3.5.1** · **AstraSchool PC (local) — versão 3.5.1**
+**AstraSchool Mobile (PWA) — version 3.5.1** · **AstraSchool Desktop (local) — version 3.5.1**
+
+### Português
+
+Correção: sair da página não para mais a IA — celular e PC.
+
+- **O problema:** parte do app já trabalhava em segundo plano (aulas,
+  módulos, laboratório, leitura de links, prática, projeto final, Cérebro):
+  trocar de aba não interrompia nada. Mas seis fluxos chamavam a IA direto
+  na tela, com o resultado só no estado da página — ao sair no meio, a
+  resposta se perdia ou a tela voltava fingindo que nada estava
+  acontecendo, e clicar de novo gastava cota em dobro.
+- **A correção, na mesma estrutura que já existia:** o **chat da LIA**, o
+  **GDZ** (criar, editar por conversa e recriar), o **Atlas**, o
+  **Construtor de projeto**, o **plano adaptativo** e o **pedido à LIA na
+  planilha** (carteira e finanças, cada uma na sua chave) agora rodam como
+  trabalho em segundo plano. O resultado é guardado dentro do próprio
+  trabalho, fora da tela — a resposta entra na conversa, a criação entra
+  na biblioteca, o módulo e o projeto entram nas suas listas, o plano é
+  entregue e as células são aplicadas na grade guardada — mesmo com a
+  página fechada na hora em que a IA termina. Ao voltar, a tela mostra o
+  andamento (etapa, digitando, pensando), o resultado pronto ou o erro,
+  com a mesma mensagem de antes.
+- **Sem duplicar:** clicar de novo enquanto a IA trabalha não dispara
+  outra chamada nem gasta cota em dobro. O **cancelar geração do GDZ**
+  continua existindo e funciona também para quem saiu e voltou no meio.
+  Editar a planilha ou a biblioteca do GDZ enquanto a IA trabalha não é
+  apagado pelo resultado: ele é aplicado sobre o que está guardado na hora
+  em que termina, e o desfazer da planilha continua cobrindo o que a LIA
+  escreveu.
+- **Honestidade:** o trabalho em segundo plano vive enquanto o app está
+  aberto. Fechar o app ou recarregar a página no meio ainda interrompe o
+  pedido em andamento — o que já estava guardado continua guardado, mas a
+  chamada não sobrevive ao fechamento. Se uma criação do GDZ não couber no
+  armazenamento do aparelho, ela continua na tela com o aviso de exportar o
+  `.zip`, como antes.
+- Nada foi cortado: os fluxos que já trabalhavam em segundo plano
+  continuam como estavam, e tudo da v3.5.0 segue no lugar.
+
+### English
+
+Fix: leaving the page no longer stops the AI — phone and PC.
+
+- **The problem:** part of the app already worked in the background
+  (lessons, modules, lab, link reading, practice, final project, Brain):
+  switching tabs interrupted nothing. But six flows called the AI directly
+  on screen, with the result only in page state — leaving midway lost the
+  reply or the screen came back pretending nothing was happening, and
+  clicking again spent quota twice.
+- **The fix, in the same structure that already existed:** the **LIA
+  chat**, **GDZ** (create, edit by conversation and recreate), **Atlas**,
+  the **Project Builder**, the **adaptive plan** and **asking LIA inside
+  the spreadsheet** (portfolio and finances, each under its own key) now
+  run as background jobs. The result is saved inside the job itself,
+  outside the screen — the reply joins the conversation, the creation
+  joins the library, the module and the project join their lists, the plan
+  is delivered and the cells are applied to the saved grid — even if the
+  page is closed the moment the AI finishes. When you come back, the
+  screen shows the progress (stage, typing, thinking), the finished result
+  or the error, with the same message as before.
+- **No duplicates:** clicking again while the AI is working does not fire
+  another call or spend quota twice. GDZ's **cancel generation** still
+  exists and works even if you left and came back midway. Editing the
+  spreadsheet or the GDZ library while the AI works is not wiped by the
+  result: it is applied over whatever is saved when it finishes, and
+  spreadsheet undo still covers what LIA wrote.
+- **Honesty:** background work lives while the app is open. Closing the
+  app or reloading the page midway still interrupts the in-flight request
+  — whatever was already saved stays saved, but the call does not survive
+  closing. If a GDZ creation does not fit in the device's storage, it
+  stays on screen with the warning to export the `.zip`, as before.
+- Nothing was cut: the flows that already worked in the background remain
+  as they were, and everything from v3.5.0 is still in place.
+
 ## v3.5.0 — 2026-12-17
 
 **AstraSchool Mobile (PWA) — versão 3.5.0** · **AstraSchool PC (local) — versão 3.5.0**

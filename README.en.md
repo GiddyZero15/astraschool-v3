@@ -18,8 +18,24 @@ It runs in two ways:
 > A study and portfolio project, built as a complete application — not just a
 > screen wired to an AI API.
 
-**Current version / Versão atual: v3.5.0** — AstraSchool Mobile (PWA) — version 3.5.0 ·
-AstraSchool Desktop (local) — version 3.5.0. What changed in each version is in
+**Current version / Versão atual: v3.5.1** — AstraSchool Mobile (PWA) — version 3.5.1 ·
+AstraSchool Desktop (local) — version 3.5.1. What changed in each version is in
+[CHANGELOG.md](CHANGELOG.md).
+
+## What's new in v3.5.1
+
+**Fix: leaving the page no longer stops the AI**, phone and PC. The **LIA
+chat**, **GDZ**, **Atlas**, the **Project Builder**, the **adaptive plan**
+and **asking LIA inside the spreadsheet** (portfolio and finances) now run
+in the background, like lessons already did: switching tabs midway does not
+lose the reply, the creation, the module, the project, the plan or the
+cells — when you come back, the screen shows the progress, the finished
+result or the error. Clicking again while the AI is working **does not
+duplicate the call or the quota**, and GDZ's **cancel generation** keeps
+working if you left and came back midway. Honesty: background work lives
+while the app is open; closing the app or reloading the page midway still
+interrupts the in-flight request (whatever was already saved stays saved).
+Nothing was cut. Details in Portuguese and English in
 [CHANGELOG.md](CHANGELOG.md).
 
 ## What's new in v3.5.0

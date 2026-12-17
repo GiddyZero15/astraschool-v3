@@ -18,9 +18,24 @@ Ela roda de dois jeitos:
 > Projeto de estudo e portfólio, desenvolvido como uma aplicação completa —
 > não apenas uma tela ligada a uma API de IA.
 
-**Versão atual / Current version: v3.5.0** — AstraSchool Mobile (PWA) — versão 3.5.0 ·
-AstraSchool PC (local) — versão 3.5.0. O que mudou em cada versão está no
+**Versão atual / Current version: v3.5.1** — AstraSchool Mobile (PWA) — versão 3.5.1 ·
+AstraSchool PC (local) — versão 3.5.1. O que mudou em cada versão está no
 [CHANGELOG.md](CHANGELOG.md).
+
+## Novidades da v3.5.1
+
+**Correção: sair da página não para mais a IA**, celular e PC. O **chat da
+LIA**, o **GDZ**, o **Atlas**, o **Construtor de projeto**, o **plano
+adaptativo** e o **pedido à LIA na planilha** (carteira e finanças) agora
+rodam em segundo plano, como as aulas já rodavam: trocar de aba no meio não
+perde a resposta, a criação, o módulo, o projeto, o plano nem as células —
+ao voltar, a tela mostra o andamento, o resultado pronto ou o erro. Clicar
+de novo enquanto a IA trabalha **não duplica a chamada nem a cota**, e o
+**cancelar geração do GDZ** continua funcionando para quem saiu e voltou no
+meio. Honestidade: o trabalho em segundo plano vive enquanto o app está
+aberto; fechar o app ou recarregar a página no meio ainda interrompe o
+pedido em andamento (o que já estava guardado continua guardado). Nada foi
+cortado. Detalhes em português e inglês no [CHANGELOG.md](CHANGELOG.md).
 
 ## Novidades da v3.5.0
 
