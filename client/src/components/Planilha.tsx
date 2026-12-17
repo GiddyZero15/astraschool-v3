@@ -1,6 +1,8 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Eraser, LoaderCircle, Redo2, RotateCcw, Sparkles, Table2, Undo2 } from "lucide-react";
 import { completeWithLia, getLiaSettings, modeloParaJson } from "../lib/liaRuntime";
+import { startJob } from "../lib/backgroundJobs";
+import { useJob } from "../lib/useJob";
 import { extractJson } from "../lib/courseBuilder";
 import {
   COLUNAS,
@@ -99,8 +101,40 @@ export function Planilha({
   });
   const [historico, setHistorico] = useState<Historico>(historicoVazio);
   const [pedido, setPedido] = useState("");
-  const [pensando, setPensando] = useState(false);
   const [recado, setRecado] = useState<string | null>(null);
+  // O pedido à LIA roda como trabalho em segundo plano (backgroundJobs),
+  // fora desta tela, com uma chave por planilha (carteira e finanças não se
+  // misturam): sair da página não interrompe, e voltar reencontra o
+  // andamento, as células já aplicadas ou o erro.
+  const trabalho = useJob(`planilha:${chave}`);
+  const pensando = trabalho?.status === "rodando";
+  // O recado da LIA vem do trabalho e sobrevive à troca de página; o local é
+  // das outras ações desta tela (copiar, colar, desfazer) e tem preferência
+  // quando acontece depois — o efeito abaixo limpa o local quando o pedido
+  // termina, para o resultado não ficar escondido atrás de um recado antigo.
+  const recadoMostrado =
+    recado ??
+    (trabalho?.status === "erro"
+      ? (trabalho.error ?? null)
+      : trabalho?.status === "pronto" || trabalho?.status === "rodando"
+        ? trabalho.text || null
+        : null);
+
+  useEffect(() => {
+    if (trabalho?.status !== "pronto" && trabalho?.status !== "erro") return;
+    setRecado(null);
+    if (trabalho.status !== "pronto") return;
+    // As células já foram aplicadas e guardadas dentro do trabalho; aqui a
+    // tela relê a grade — tenha o pedido terminado nesta tela ou com o aluno
+    // em outra página. O estado anterior entra no histórico para o desfazer
+    // continuar cobrindo o que a LIA escreveu.
+    const guardada = carregarPlanilha(chave);
+    setFolha((atual) => {
+      if (JSON.stringify(atual) === JSON.stringify(guardada)) return atual;
+      setHistorico((h) => registrar(h, atual));
+      return guardada;
+    });
+  }, [trabalho?.status, trabalho?.finishedAt, chave]);
   const [selecionada, setSelecionada] = useState("A1");
   const [editando, setEditando] = useState<string | null>(null);
   const [rascunho, setRascunho] = useState("");
@@ -350,14 +384,20 @@ export function Planilha({
    * células é o que separa "a IA comenta" de "a IA trabalha": o aluno pede
    * "some por categoria" e a coluna aparece montada.
    */
-  async function pedirALia() {
+  function pedirALia() {
     const texto = pedido.trim();
     if (!texto || pensando) return;
-    setPensando(true);
     setRecado(null);
+    // Fotografia do pedido: a grade e os preços de agora vão no pedido, mas
+    // as células só são aplicadas no fim, sobre a grade guardada naquele
+    // momento — editar a planilha enquanto a LIA pensa (ou sair da página)
+    // não pode fazer o resultado cair numa grade velha nem se perder.
+    const folhaDoPedido = folha;
+    const precosDoPedido = precos;
+    void startJob(`planilha:${chave}`, "A LIA está trabalhando na planilha", async (onDelta) => {
     try {
       const dados = await insistindo(async (tentativa) => {
-        if (tentativa > 1) setRecado("Nao deu na primeira. Tentando de novo (" + tentativa + " de " + TENTATIVAS + ")...");
+        if (tentativa > 1) onDelta("Nao deu na primeira. Tentando de novo (" + tentativa + " de " + TENTATIVAS + ")...");
         const resposta = await completeWithLia({
         // A planilha depende de JSON estruturado. Se o motor escolhido nao
         // sabe obedecer schema, o pedido rodava ate estourar 90s — foi o que
@@ -422,7 +462,7 @@ export function Planilha({
             role: "user",
             content:
               "Planilha sobre " + contexto + ".\n\nGrade atual:\n" +
-              planilhaEmTexto(folha, precos) +
+              planilhaEmTexto(folhaDoPedido, precosDoPedido) +
               "\n\nPedido do aluno: " + texto,
           },
         ],
@@ -454,31 +494,35 @@ export function Planilha({
       const quantas = Object.keys(mudancas).length;
       let consertos = "";
       if (quantas) {
-        mudar((atual) => {
-          // A LIA erra referencia circular mesmo avisada — medido em 1 de 3
-          // rodadas do mesmo pedido. O conserto acontece aqui, antes de a
-          // planilha do aluno ficar com "#CICLO" no lugar do numero.
-          const r = corrigirCiclos(aplicarCelulas(atual, mudancas), precos);
-          if (r.corrigidas.length) consertos = " (ajustei " + r.corrigidas.length + " soma que se referenciava)";
-          if (r.descartadas.length) consertos += " (descartei " + r.descartadas.length + " formula circular)";
-          return r.planilha;
-        });
+        const guardada = carregarPlanilha(chave);
+        const base = Object.keys(guardada).length ? guardada : folhaDoPedido;
+        // A LIA erra referencia circular mesmo avisada — medido em 1 de 3
+        // rodadas do mesmo pedido. O conserto acontece aqui, antes de a
+        // planilha do aluno ficar com "#CICLO" no lugar do numero.
+        const r = corrigirCiclos(aplicarCelulas(base, mudancas), precosDoPedido);
+        if (r.corrigidas.length) consertos = " (ajustei " + r.corrigidas.length + " soma que se referenciava)";
+        if (r.descartadas.length) consertos += " (descartei " + r.descartadas.length + " formula circular)";
+        // Guardar aqui dentro, fora da tela: se o aluno já saiu da página,
+        // as células estão aplicadas quando ele voltar.
+        salvarPlanilha(r.planilha, chave);
       }
-      setRecado((limparLeitura(dados.leitura ?? "") || quantas + " células atualizadas.") + consertos);
-      setPedido("");
+      return (limparLeitura(dados.leitura ?? "") || quantas + " células atualizadas.") + consertos;
     } catch (erro) {
       // A planilha do aluno fica INTACTA em qualquer falha — nada e escrito
       // pela metade. A mensagem diz o que fazer, nao o nome tecnico do erro.
       const bruto = erro instanceof Error ? erro.message : "";
       const formato = /JSON|property name|Unexpected|formato/i.test(bruto);
-      setRecado(
+      // A mensagem já vai pronta no erro do trabalho: quem voltar para a
+      // página depois lê exatamente o que teria lido se tivesse ficado.
+      throw new Error(
         formato
           ? "A LIA respondeu fora do formato e nao deu para aplicar. Sua planilha nao foi alterada — tente pedir de novo, de preferencia com um pedido mais curto."
           : "Nao consegui agora. Sua planilha nao foi alterada. " + (bruto || "Tente de novo em instantes."),
       );
-    } finally {
-      setPensando(false);
     }
+    })
+      .then(() => setPedido(""))
+      .catch(() => undefined);
   }
 
   const preenchidasNaSelecao = useMemo(() => ocupadas(folha, selecao), [folha, selecao]);
@@ -544,18 +588,18 @@ export function Planilha({
         <input
           value={pedido}
           onChange={(e) => setPedido(e.target.value)}
-          onKeyDown={(e) => { if (e.key === "Enter") void pedirALia(); }}
+          onKeyDown={(e) => { if (e.key === "Enter") pedirALia(); }}
           placeholder="Peca a LIA: some por categoria - projete 12 meses - qual gasto pesa mais?"
           disabled={pensando}
           aria-label="Pedido para a LIA"
         />
-        <button type="button" className="nx-btn primary" onClick={() => void pedirALia()} disabled={pensando || !pedido.trim()}>
+        <button type="button" className="nx-btn primary" onClick={pedirALia} disabled={pensando || !pedido.trim()}>
           {pensando ? <LoaderCircle size={13} className="spin" /> : <Sparkles size={13} />}
           {pensando ? "PENSANDO..." : "PEDIR A LIA"}
         </button>
       </div>
 
-      {recado && <p className="pl-recado" role="status">{recado}</p>}
+      {recadoMostrado && <p className="pl-recado" role="status">{recadoMostrado}</p>}
 
       {resultadoSelecionado?.erro && (
         <p className="pl-erro" role="status">{resultadoSelecionado.valor} — {resultadoSelecionado.erro}</p>

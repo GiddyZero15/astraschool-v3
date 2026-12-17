@@ -1,6 +1,8 @@
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { BookOpenCheck, Check, CheckCircle2, CircleAlert, Copy, Download, File, Folder, Hammer, ListChecks, LoaderCircle, Send, ShieldCheck, Sparkles, TriangleAlert } from "lucide-react";
 import { buildWithProjectEngine } from "../lib/projectRuntime";
+import { startJob } from "../lib/backgroundJobs";
+import { useJob } from "../lib/useJob";
 import { gerarCodigoDaPonteProjeto } from "../lib/projectBridge";
 import { baixarZip, type EntradaDoZip } from "../lib/projectZip";
 import { useMotores } from "../lib/motoresCatalogo";
@@ -40,6 +42,14 @@ type Profile = { experience: string };
 type Stage = "idle" | "construir" | "validate";
 
 const STORAGE_KEY = "astraschool.construtor.projetos";
+
+/**
+ * A construção roda como trabalho em segundo plano (backgroundJobs), fora
+ * desta tela — o mesmo caminho do Atlas: sair da página não interrompe,
+ * voltar reencontra a etapa, o projeto pronto ou o erro, e clicar de novo
+ * no meio não duplica a chamada nem a cota.
+ */
+const TRABALHO_PROJETO = "construtor:projeto";
 
 const string = (value: unknown) => typeof value === "string" ? value.trim() : "";
 const record = (value: unknown): Record<string, unknown> | null => value && typeof value === "object" && !Array.isArray(value) ? value as Record<string, unknown> : null;
@@ -266,32 +276,64 @@ export function ProjectBuilder({ profile, onSaveToNotebook }: { profile: Profile
   const motores = useMotores();
   const [projects, setProjects] = useState<BuiltProject[]>(() => readBuiltProjects());
   const [selectedId, setSelectedId] = useState<string | null>(() => readBuiltProjects()[0]?.id ?? null);
-  const [stage, setStage] = useState<Stage>("idle");
   const [error, setError] = useState("");
-  const [notice, setNotice] = useState("");
   const selected = useMemo(() => projects.find((item) => item.id === selectedId) ?? projects[0] ?? null, [projects, selectedId]);
 
-  async function build() {
-    if (!request.trim()) { setError("Conte que projeto você quer construir. Uma frase curta já basta."); return; }
+  // Etapa, aviso e erro da construção vêm do trabalho em segundo plano:
+  // eles sobrevivem à troca de página. O erro local é só a validação do
+  // pedido vazio, feita nesta tela antes de qualquer chamada.
+  const trabalho = useJob(TRABALHO_PROJETO);
+  const stage: Stage =
+    trabalho?.status !== "rodando"
+      ? "idle"
+      : (trabalho.done ?? 0) >= 2
+        ? "validate"
+        : "construir";
+  const notice = trabalho?.status === "pronto" ? trabalho.text : "";
+  const errorMostrado =
+    error || (trabalho?.status === "erro" ? (trabalho.error ?? "") : "");
+
+  useEffect(() => {
+    if (trabalho?.status !== "pronto" && trabalho?.status !== "erro") return;
     setError("");
-    setNotice("");
-    setStage("construir");
+    if (trabalho.status !== "pronto") return;
+    // O projeto já foi guardado dentro do trabalho; aqui a tela relê a lista
+    // e abre o resultado — tenha ele terminado nesta tela ou em outra aba.
+    const guardados = readBuiltProjects();
+    setProjects(guardados);
+    if (guardados[0]) setSelectedId(guardados[0].id);
+  }, [trabalho?.status, trabalho?.finishedAt]);
+
+  function build() {
+    if (!request.trim()) { setError("Conte que projeto você quer construir. Uma frase curta já basta."); return; }
+    if (stage !== "idle") return;
+    setError("");
     const intent = montarIntencao(request, details, area, profile);
-    try {
-      const spec = await buildWithProjectEngine(intent);
-      setStage("validate");
-      const built = normalizeBuiltProject(spec, intent);
-      if (!built) throw new Error("O Construtor recusou uma estrutura incompleta.");
-      const next = [built, ...projects.filter((item) => item.id !== built.id)].slice(0, 30);
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
-      setProjects(next);
-      setSelectedId(built.id);
-      setNotice("Projeto pronto. Baixe o .zip, ou leve para a LIA explicar aula a aula — ou as duas coisas.");
-    } catch (buildError) {
-      setError(explainError(buildError));
-    } finally {
-      setStage("idle");
-    }
+    // O trabalho vive fora do React: a construção e o salvamento acontecem
+    // dentro dele, relendo os projetos guardados na hora de salvar para não
+    // apagar o que entrou na lista enquanto a pessoa esperava (ou estava em
+    // outra página).
+    void startJob(
+      TRABALHO_PROJETO,
+      "Montando seu projeto",
+      async (_onDelta, reporter) => {
+        reporter.setProgress(1, 2);
+        try {
+          const spec = await buildWithProjectEngine(intent);
+          reporter.setLabel("Conferindo a estrutura");
+          reporter.setProgress(2, 2);
+          const built = normalizeBuiltProject(spec, intent);
+          if (!built) throw new Error("O Construtor recusou uma estrutura incompleta.");
+          const next = [built, ...readBuiltProjects().filter((item) => item.id !== built.id)].slice(0, 30);
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+          return "Projeto pronto. Baixe o .zip, ou leve para a LIA explicar aula a aula — ou as duas coisas.";
+        } catch (buildError) {
+          // A mensagem já vai pronta no erro do trabalho.
+          throw new Error(explainError(buildError));
+        }
+      },
+      { total: 2 },
+    ).catch(() => undefined);
   }
 
   const stageLabel = stage === "construir" ? "Montando seu projeto" : "Conferindo a estrutura";
@@ -313,13 +355,13 @@ export function ProjectBuilder({ profile, onSaveToNotebook }: { profile: Profile
         </div>
         <label><span>Que projeto você quer construir?</span><textarea value={request} onChange={(event) => setRequest(event.target.value)} placeholder={area === "uefn" ? "Ex.: Um dispositivo Verse de placar com times e rodada." : "Ex.: Uma API de tarefas com Node e Express, com testes."} /></label>
         <label><span>Tem algum detalhe importante? <em>Opcional</em></span><textarea value={details} onChange={(event) => setDetails(event.target.value)} placeholder="Ex.: Quero usar SQLite, sem framework de UI." /></label>
-        <button onClick={() => void build()} disabled={stage !== "idle"}>{stage === "idle" ? <><Sparkles size={18} /> Construir meu projeto</> : <><LoaderCircle className="spin" size={18} /> {stageLabel}</>}</button>
+        <button onClick={build} disabled={stage !== "idle"}>{stage === "idle" ? <><Sparkles size={18} /> Construir meu projeto</> : <><LoaderCircle className="spin" size={18} /> {stageLabel}</>}</button>
       </div>
 
       <MotoresDoAtlas catalogo={motores.catalogo} carregando={motores.carregando} erro={motores.erro} onAtualizar={motores.atualizar} rotulo="MOTORES DO CONSTRUTOR AGORA" />
 
       {notice && <p className="projeto-notice" role="status"><CheckCircle2 size={17} /> {notice}</p>}
-      {error && <div className="projeto-error" role="alert"><CircleAlert size={18} /><div><b>Vamos resolver isso.</b><p>{error}</p></div><button type="button" onClick={() => void build()}>Tentar novamente</button></div>}
+      {errorMostrado && <div className="projeto-error" role="alert"><CircleAlert size={18} /><div><b>Vamos resolver isso.</b><p>{errorMostrado}</p></div><button type="button" onClick={build}>Tentar novamente</button></div>}
 
       <div className="projeto-workspace">
         <aside>

@@ -1,8 +1,10 @@
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { ArrowRight, BookOpenCheck, Boxes, Check, CheckCircle2, ChevronRight, CircleAlert, ClipboardList, Copy, Cpu, FileInput, FileOutput, Gauge, GitBranch, Layers, LoaderCircle, Network, Scale, Send, ShieldCheck, Sparkles, Wrench } from "lucide-react";
 import { Diagram } from "./Diagram";
 import { completeWithLia } from "../lib/liaRuntime";
 import { buildWithAtlas } from "../lib/atlasRuntime";
+import { startJob } from "../lib/backgroundJobs";
+import { useJob } from "../lib/useJob";
 import { extractJson } from "../lib/courseBuilder";
 import { gerarCodigoDaPonte } from "../lib/atlasBridge";
 import { useMotores } from "../lib/motoresCatalogo";
@@ -53,6 +55,14 @@ type Profile = { name: string; goal: string; minutes: number; experience: string
 type Stage = "idle" | "lia" | "atlas" | "validate";
 
 const STORAGE_KEY = "astraschool.atlas.dynamic.modules";
+
+/**
+ * A construção roda como trabalho em segundo plano (backgroundJobs), fora
+ * desta tela: sair da página não interrompe nem deixa a tela fingindo que
+ * nada acontece ao voltar — ela reencontra a etapa, o módulo pronto ou o
+ * erro, e clicar de novo no meio não duplica a chamada nem a cota.
+ */
+const TRABALHO_ATLAS = "atlas:modulo";
 
 const fieldSchema = { type: "object", additionalProperties: false, required: ["name", "type", "required", "format", "description", "defaultValue"], properties: { name: { type: "string" }, type: { type: "string" }, required: { type: "boolean" }, format: { type: "string" }, description: { type: "string" }, defaultValue: { type: ["string", "null"] } } };
 const ruleSchema = { type: "object", additionalProperties: false, required: ["name", "condition", "behavior"], properties: { name: { type: "string" }, condition: { type: "string" }, behavior: { type: "string" } } };
@@ -299,45 +309,88 @@ export function AtlasModuleBuilder({ profile, onSaveToNotebook }: { profile: Pro
   const [details, setDetails] = useState("");
   const [modules, setModules] = useState<BuiltModule[]>(() => readBuiltModules());
   const [selectedId, setSelectedId] = useState<string | null>(() => readBuiltModules()[0]?.id ?? null);
-  const [stage, setStage] = useState<Stage>("idle");
   const [error, setError] = useState("");
-  const [notice, setNotice] = useState("");
   const selected = useMemo(() => modules.find((item) => item.id === selectedId) ?? modules[0] ?? null, [modules, selectedId]);
 
-  async function build() {
-    if (!request.trim()) { setError("Conte o que você quer aprender ou construir. Uma frase curta já basta."); return; }
+  // Etapa, aviso e erro da construção vêm do trabalho em segundo plano:
+  // eles sobrevivem à troca de página. O erro local é só a validação do
+  // pedido vazio, feita nesta tela antes de qualquer chamada.
+  const trabalho = useJob(TRABALHO_ATLAS);
+  const stage: Stage =
+    trabalho?.status !== "rodando"
+      ? "idle"
+      : (trabalho.done ?? 0) >= 3
+        ? "validate"
+        : (trabalho.done ?? 0) >= 2
+          ? "atlas"
+          : "lia";
+  const notice =
+    trabalho?.status === "pronto" || trabalho?.status === "erro" ? trabalho.text : "";
+  const errorMostrado =
+    error || (trabalho?.status === "erro" ? (trabalho.error ?? "") : "");
+
+  useEffect(() => {
+    if (trabalho?.status !== "pronto" && trabalho?.status !== "erro") return;
     setError("");
-    setNotice("");
-    setStage("lia");
-    let intent: AtlasIntent;
-    try {
-      const intentResponse = await completeWithLia({ task: "reasoning", temperature: 0.15, maxTokens: 2200, responseFormat: { type: "json_schema", json_schema: intentSchema }, messages: [{ role: "system", content: "Você é a LIA da ASTRASCHOOL. Transforme um pedido livre de estudo em uma intenção de módulo. O estudante pode escrever de modo informal ou curto. Infira um contexto razoável, mantenha a proposta profissional e retorne somente JSON estruturado." }, { role: "user", content: `Pedido: ${request}\nDetalhes opcionais: ${details || "nenhum"}\nPerfil: nível ${profile.experience || "em evolução"}; ${profile.minutes || 45} min/dia; objetivo ${profile.goal || "não informado"}.` }] });
-      // Tolerante a cerca de markdown e corte no fim: com JSON.parse cru, uma
-      // interpretação boa embrulhada em ```json era descartada e o aluno
-      // recebia a versão genérica feita a partir da frase dele.
-      const interpreted = extractJson(intentResponse.text) as AtlasIntent;
-      if (!intentMatchesRequest(interpreted, request)) throw new Error("A interpretação não corresponde ao tema pedido.");
-      intent = interpreted;
-    } catch {
-      intent = starterIntent(request, details, profile);
-      setNotice("Usei sua descrição diretamente para estruturar o pedido. O Atlas vai completar o módulo agora.");
-    }
-    try {
-      setStage("atlas");
-      const spec = await buildWithAtlas(intent);
-      setStage("validate");
-      const built = normalizeBuiltModule(spec, intent);
-      if (!built) throw new Error("O Atlas recusou uma estrutura incompleta.");
-      const next = [built, ...modules.filter((item) => item.id !== built.id)].slice(0, 30);
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
-      setModules(next);
-      setSelectedId(built.id);
-      setNotice((current) => current || "Módulo pronto. Você pode estudar agora ou salvar a definição no caderno.");
-    } catch (buildError) {
-      setError(explainError(buildError));
-    } finally {
-      setStage("idle");
-    }
+    if (trabalho.status !== "pronto") return;
+    // O módulo já foi guardado dentro do trabalho; aqui a tela relê a lista
+    // e abre o resultado — tenha ele terminado nesta tela ou em outra aba.
+    const guardados = readBuiltModules();
+    setModules(guardados);
+    if (guardados[0]) setSelectedId(guardados[0].id);
+  }, [trabalho?.status, trabalho?.finishedAt]);
+
+  function build() {
+    if (!request.trim()) { setError("Conte o que você quer aprender ou construir. Uma frase curta já basta."); return; }
+    if (stage !== "idle") return;
+    setError("");
+    const pedido = request;
+    const detalhes = details;
+    // O trabalho vive fora do React: a interpretação, a construção e o
+    // salvamento acontecem dentro dele, relendo os módulos guardados na
+    // hora de salvar para não apagar o que entrou na lista enquanto a
+    // pessoa esperava (ou estava em outra página).
+    void startJob(
+      TRABALHO_ATLAS,
+      "Entendendo seu pedido",
+      async (onDelta, reporter) => {
+        reporter.setProgress(1, 3);
+        let intent: AtlasIntent;
+        let aviso = "";
+        try {
+          const intentResponse = await completeWithLia({ task: "reasoning", temperature: 0.15, maxTokens: 2200, responseFormat: { type: "json_schema", json_schema: intentSchema }, messages: [{ role: "system", content: "Você é a LIA da ASTRASCHOOL. Transforme um pedido livre de estudo em uma intenção de módulo. O estudante pode escrever de modo informal ou curto. Infira um contexto razoável, mantenha a proposta profissional e retorne somente JSON estruturado." }, { role: "user", content: `Pedido: ${pedido}\nDetalhes opcionais: ${detalhes || "nenhum"}\nPerfil: nível ${profile.experience || "em evolução"}; ${profile.minutes || 45} min/dia; objetivo ${profile.goal || "não informado"}.` }] });
+          // Tolerante a cerca de markdown e corte no fim: com JSON.parse cru, uma
+          // interpretação boa embrulhada em ```json era descartada e o aluno
+          // recebia a versão genérica feita a partir da frase dele.
+          const interpreted = extractJson(intentResponse.text) as AtlasIntent;
+          if (!intentMatchesRequest(interpreted, pedido)) throw new Error("A interpretação não corresponde ao tema pedido.");
+          intent = interpreted;
+        } catch {
+          intent = starterIntent(pedido, detalhes, profile);
+          aviso = "Usei sua descrição diretamente para estruturar o pedido. O Atlas vai completar o módulo agora.";
+          // O aviso entra no texto do trabalho já aqui: se a construção
+          // falhar depois, quem voltar para a página ainda lê o aviso
+          // junto do erro, como lia antes.
+          onDelta(aviso);
+        }
+        try {
+          reporter.setLabel("Montando seu módulo");
+          reporter.setProgress(2, 3);
+          const spec = await buildWithAtlas(intent);
+          reporter.setLabel("Conferindo a estrutura");
+          reporter.setProgress(3, 3);
+          const built = normalizeBuiltModule(spec, intent);
+          if (!built) throw new Error("O Atlas recusou uma estrutura incompleta.");
+          const next = [built, ...readBuiltModules().filter((item) => item.id !== built.id)].slice(0, 30);
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+          return aviso || "Módulo pronto. Você pode estudar agora ou salvar a definição no caderno.";
+        } catch (buildError) {
+          // A mensagem já vai pronta no erro do trabalho.
+          throw new Error(explainError(buildError));
+        }
+      },
+      { total: 3 },
+    ).catch(() => undefined);
   }
 
   const stageLabel = stage === "lia" ? "Entendendo seu pedido" : stage === "atlas" ? "Montando seu módulo" : "Conferindo a estrutura";
@@ -346,12 +399,12 @@ export function AtlasModuleBuilder({ profile, onSaveToNotebook }: { profile: Pro
     <div className="atlas-request">
       <label><span>O que você quer aprender ou criar?</span><textarea value={request} onChange={(event) => setRequest(event.target.value)} placeholder="Ex.: Quero aprender JavaScript de forma profissional, com prática e projetos." /></label>
       <label><span>Tem algum detalhe importante? <em>Opcional</em></span><textarea value={details} onChange={(event) => setDetails(event.target.value)} placeholder="Ex.: Tenho 45 minutos por dia, já sei um pouco de lógica e quero me preparar para estágio." /></label>
-      <button onClick={() => void build()} disabled={stage !== "idle"}>{stage === "idle" ? <><Sparkles size={18} /> Criar meu módulo de estudo</> : <><LoaderCircle className="spin" size={18} /> {stageLabel}</>}</button>
+      <button onClick={build} disabled={stage !== "idle"}>{stage === "idle" ? <><Sparkles size={18} /> Criar meu módulo de estudo</> : <><LoaderCircle className="spin" size={18} /> {stageLabel}</>}</button>
     </div>
     <MotoresDoAtlas catalogo={motores.catalogo} carregando={motores.carregando} erro={motores.erro} onAtualizar={motores.atualizar} />
     {stage !== "idle" && <div className="atlas-stages" aria-live="polite"><span className={stage === "lia" ? "active" : "done"}>1 · entende seu pedido</span><ArrowRight /><span className={stage === "atlas" ? "active" : stage === "validate" ? "done" : ""}>2 · organiza o módulo</span><ArrowRight /><span className={stage === "validate" ? "active" : ""}>3 · confere tudo</span></div>}
     {notice && <p className="atlas-notice" role="status"><CheckCircle2 size={17} /> {notice}</p>}
-    {error && <div className="atlas-error" role="alert"><CircleAlert size={18} /><div><b>Vamos resolver isso.</b><p>{error}</p></div><button type="button" onClick={() => void build()}>Tentar novamente</button></div>}
+    {errorMostrado && <div className="atlas-error" role="alert"><CircleAlert size={18} /><div><b>Vamos resolver isso.</b><p>{errorMostrado}</p></div><button type="button" onClick={build}>Tentar novamente</button></div>}
     <div className="atlas-workspace"><aside><header><ClipboardList size={17} /><b>Seus módulos</b></header>{modules.length ? modules.map((item) => <button className={item.id === selected?.id ? "selected" : ""} onClick={() => setSelectedId(item.id)} key={item.id}><span className={item.status} /><div><b>{item.identity.name}</b><small>{item.identity.category} · {item.status === "ready" ? "pronto" : "aguarda dados"}</small></div><ChevronRight size={15} /></button>) : <p>Quando seu primeiro módulo estiver pronto, ele ficará salvo aqui para você continuar depois.</p>}</aside><main>{selected ? <ModuleDetail module={selected} onSave={onSaveToNotebook} /> : <div className="atlas-empty"><Network size={32} /><h2>Seu próximo módulo começa aqui.</h2><p>Descreva o que você quer aprender. A estrutura com conteúdo, prática e progresso aparecerá neste espaço.</p></div>}</main></div>
   </section>;
 }

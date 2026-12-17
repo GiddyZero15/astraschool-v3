@@ -1,4 +1,4 @@
-import React, { useMemo, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
   avisosDeSeguranca,
   entradasParaZip,
@@ -15,6 +15,8 @@ import {
   type TipoCriacaoGdz,
 } from "../lib/gdz";
 import { gerarComGdz, type EtapaGdz } from "../lib/gdzMotor";
+import { startJob } from "../lib/backgroundJobs";
+import { useJob } from "../lib/useJob";
 import { baixarZip } from "../lib/projectZip";
 import { lerZip } from "../lib/lerZip";
 import { cotaRestanteConhecida } from "../lib/cotaLia";
@@ -33,6 +35,18 @@ import "./gdz.css";
  */
 
 const LIMITE_EDICAO_MANUAL = 200_000;
+
+/**
+ * A geração roda como trabalho em segundo plano (backgroundJobs), fora desta
+ * tela: sair da página não interrompe, e voltar reencontra a etapa, a
+ * criação pronta ou o erro. O controle de cancelamento e o último resultado
+ * vivem aqui fora pelo mesmo motivo — o botão de cancelar precisa funcionar
+ * também para quem voltou no meio da geração, e uma criação que não coube
+ * no armazenamento precisa continuar na tela (com o aviso) em vez de sumir.
+ */
+const TRABALHO_GDZ = "gdz:gerar";
+let controleDaGeracao: AbortController | null = null;
+let ultimoResultadoGdz: { criacao: CriacaoGdz; guardou: boolean } | null = null;
 
 const TEXTOS = {
   pt: {
@@ -319,20 +333,17 @@ export function EspacoGdz({ idioma }: { idioma: "pt" | "en" }) {
   // não pode liberar a próxima que a pessoa abrir.
   const [redeNaPrevia, setRedeNaPrevia] = useState<Record<string, boolean>>({});
   const [redeNaEdicao, setRedeNaEdicao] = useState(false);
-  const [etapaDetalhe, setEtapaDetalhe] = useState<string | null>(null);
 
   const [pedido, setPedido] = useState("");
   const [tipo, setTipo] = useState<TipoCriacaoGdz>("ferramenta");
   const [permitirRede, setPermitirRede] = useState(false);
   const [armado, setArmado] = useState<null | "criar" | "editar" | "recriar">(null);
-  const [etapa, setEtapa] = useState<EtapaGdz | null>(null);
   const [editPedido, setEditPedido] = useState("");
   const [nomeEmBranco, setNomeEmBranco] = useState("");
   const [apagarConfirmando, setApagarConfirmando] = useState<string | null>(null);
   const [rascunhoManual, setRascunhoManual] = useState<string | null>(null);
   const [erro, setErro] = useState<string | null>(null);
   const [status, setStatus] = useState<string | null>(null);
-  const abortRef = useRef<AbortController | null>(null);
   const importarRef = useRef<HTMLInputElement | null>(null);
 
   const ativa = useMemo(
@@ -342,7 +353,46 @@ export function EspacoGdz({ idioma }: { idioma: "pt" | "en" }) {
   const custoCriar = estimarCustoGdz(tipo);
   const custoAtiva = ativa ? estimarCustoGdz(ativa.tipo) : null;
   const cota = cotaRestanteConhecida();
-  const gerando = etapa !== null && etapa !== "pronto";
+  const trabalho = useJob(TRABALHO_GDZ);
+  const gerando = trabalho?.status === "rodando";
+  // Erro e recado da geração vêm do trabalho (sobrevivem à troca de página);
+  // os locais são das outras ações desta tela e têm preferência quando
+  // acontecem depois — o efeito abaixo limpa os locais quando a geração
+  // termina, para o resultado dela não ficar escondido atrás de um recado
+  // antigo.
+  const erroMostrado =
+    erro ?? (trabalho?.status === "erro" ? (trabalho.error ?? t.erroGerar) : null);
+  const statusMostrado =
+    status ?? (trabalho?.status === "pronto" && trabalho.text ? trabalho.text : null);
+
+  useEffect(() => {
+    if (trabalho?.status !== "pronto" && trabalho?.status !== "erro") return;
+    setErro(null);
+    setStatus(null);
+    if (trabalho.status !== "pronto") return;
+    // A criação já foi guardada dentro do trabalho; aqui a tela relê a
+    // biblioteca e abre o resultado — tenha ele terminado nesta tela ou
+    // com a pessoa em outra página.
+    const guardadas = (() => {
+      try {
+        return lerCriacoes();
+      } catch {
+        return [];
+      }
+    })();
+    const resultado = ultimoResultadoGdz;
+    const lista =
+      resultado && !resultado.guardou && !guardadas.some((c) => c.id === resultado.criacao.id)
+        ? [resultado.criacao, ...guardadas]
+        : guardadas;
+    setCriacoes(lista);
+    const pronta =
+      (resultado && lista.find((c) => c.id === resultado.criacao.id)) ??
+      [...lista].sort((a, b) => b.atualizadaEm - a.atualizadaEm)[0];
+    if (pronta) abrir(pronta.id);
+    // abrir é estável o bastante para este efeito: ele só usa setters.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [trabalho?.status, trabalho?.finishedAt]);
 
   // Atualização funcional: geração que termina depois de a pessoa mexer na
   // biblioteca não pode ressuscitar lista velha e apagar o que ela fez.
@@ -385,7 +435,7 @@ export function EspacoGdz({ idioma }: { idioma: "pt" | "en" }) {
     abrir(criacao.id);
   }
 
-  async function gerar(modo: "criar" | "editar" | "recriar") {
+  function gerar(modo: "criar" | "editar" | "recriar") {
     const texto =
       modo === "criar" ? pedido.trim() : modo === "editar" ? editPedido.trim() : (ativa?.pedidoOriginal ?? "").trim();
     if (!texto) {
@@ -393,46 +443,72 @@ export function EspacoGdz({ idioma }: { idioma: "pt" | "en" }) {
       setArmado(null);
       return;
     }
+    if (gerando) return;
     const controle = new AbortController();
-    abortRef.current = controle;
+    controleDaGeracao = controle;
+    const tipoDaGeracao = modo === "criar" ? tipo : (ativa?.tipo ?? tipo);
+    const atual = modo === "criar" || !ativa ? undefined : ativa;
+    // O interruptor de rede da criação nova não vaza para edição: editar
+    // e recriar têm o interruptor próprio, nas ações da criação aberta.
+    const rede = modo === "criar" ? permitirRede : redeNaEdicao;
     setErro(null);
     setStatus(null);
     setArmado(null);
-    setEtapa("gerando");
-    try {
-      const resultado = await gerarComGdz({
-        pedido: texto,
-        tipo: modo === "criar" ? tipo : (ativa?.tipo ?? tipo),
-        ...(modo === "criar" || !ativa ? {} : { atual: ativa }),
-        // O interruptor de rede da criação nova não vaza para edição: editar
-        // e recriar têm o interruptor próprio, nas ações da criação aberta.
-        permitirRede: modo === "criar" ? permitirRede : redeNaEdicao,
-        onEtapa: (novaEtapa, detalhe) => {
-          setEtapa(novaEtapa);
-          setEtapaDetalhe(detalhe ?? null);
-        },
-        signal: controle.signal,
-      });
-      inserirOuSubstituir(resultado.criacao);
-      if (modo === "criar") setPedido("");
-      if (modo === "editar") setEditPedido("");
-      const avisos = resultado.avisos?.length ? ` ${resultado.avisos.join(" ")}` : "";
-      setStatus(`${t.geradoOk(resultado.pedidosUsados, resultado.modelo)}${avisos}`);
-    } catch (e) {
-      const cancelado =
-        controle.signal.aborted ||
-        (e instanceof Error && (e.name === "AbortError" || /abort|cancel/i.test(e.message)));
-      setErro(
-        cancelado
-          ? t.geracaoCancelada
-          : `${t.erroGerar}${e instanceof Error && e.message ? ` (${e.message})` : ""}`,
-      );
-      /* o pedido digitado fica onde está, para tentar de novo sem redigitar */
-    } finally {
-      abortRef.current = null;
-      setEtapa(null);
-      setEtapaDetalhe(null);
-    }
+    // O trabalho vive fora do React e a criação é guardada dentro dele,
+    // relendo a biblioteca na hora de guardar: sair da página no meio não
+    // perde a geração nem apaga o que a pessoa fez na biblioteca enquanto
+    // esperava. Clicar de novo com a mesma chave não duplica a chamada.
+    void startJob(TRABALHO_GDZ, t.etapas.gerando, async (_onDelta, reporter) => {
+      try {
+        const resultado = await gerarComGdz({
+          pedido: texto,
+          tipo: tipoDaGeracao,
+          ...(atual ? { atual } : {}),
+          permitirRede: rede,
+          onEtapa: (novaEtapa: EtapaGdz, detalhe?: string) => {
+            reporter.setLabel(detalhe ?? t.etapas[novaEtapa]);
+          },
+          signal: controle.signal,
+        });
+        const antes = (() => {
+          try {
+            return lerCriacoes();
+          } catch {
+            return [];
+          }
+        })();
+        const novaLista = antes.some((c) => c.id === resultado.criacao.id)
+          ? antes.map((c) => (c.id === resultado.criacao.id ? resultado.criacao : c))
+          : [resultado.criacao, ...antes];
+        const guardou = guardarCriacoes(novaLista);
+        ultimoResultadoGdz = { criacao: resultado.criacao, guardou };
+        const avisos = resultado.avisos?.length ? ` ${resultado.avisos.join(" ")}` : "";
+        const recado = `${t.geradoOk(resultado.pedidosUsados, resultado.modelo)}${avisos}`;
+        return guardou ? recado : `${recado} ${t.naoGuardou}`;
+      } catch (e) {
+        const cancelado =
+          controle.signal.aborted ||
+          (e instanceof Error && (e.name === "AbortError" || /abort|cancel/i.test(e.message)));
+        // A mensagem já vai pronta no erro do trabalho: quem voltar para a
+        // página depois lê exatamente o que teria lido se tivesse ficado.
+        throw new Error(
+          cancelado
+            ? t.geracaoCancelada
+            : `${t.erroGerar}${e instanceof Error && e.message ? ` (${e.message})` : ""}`,
+        );
+      } finally {
+        if (controleDaGeracao === controle) controleDaGeracao = null;
+      }
+    })
+      .then(() => {
+        // Só limpa o pedido se esta tela ainda for a que pediu; se a pessoa
+        // saiu e voltou, o campo já nasceu vazio e nada se perde.
+        if (modo === "criar") setPedido("");
+        if (modo === "editar") setEditPedido("");
+      })
+      .catch(() => undefined);
+    /* o pedido digitado fica onde está em caso de erro, para tentar de novo
+       sem redigitar */
   }
 
   function adicionarModelos() {
@@ -562,28 +638,26 @@ export function EspacoGdz({ idioma }: { idioma: "pt" | "en" }) {
         </ul>
       </div>
 
-      {erro ? (
+      {erroMostrado ? (
         <p className="gdz-erro" role="alert">
-          {erro}
+          {erroMostrado}
         </p>
       ) : null}
-      {status ? (
+      {statusMostrado ? (
         <p className="gdz-status" role="status">
-          {status}
+          {statusMostrado}
         </p>
       ) : null}
-      {etapa ? (
+      {gerando ? (
         <div className="gdz-etapa" role="status" aria-live="polite">
-          <span>{etapaDetalhe ?? t.etapas[etapa]}</span>
-          {gerando ? (
-            <button
-              type="button"
-              className="gdz-botao gdz-botao-perigo"
-              onClick={() => abortRef.current?.abort()}
-            >
-              {t.cancelarGeracao}
-            </button>
-          ) : null}
+          <span>{trabalho?.label ?? t.etapas.gerando}</span>
+          <button
+            type="button"
+            className="gdz-botao gdz-botao-perigo"
+            onClick={() => controleDaGeracao?.abort()}
+          >
+            {t.cancelarGeracao}
+          </button>
         </div>
       ) : null}
 
@@ -654,7 +728,7 @@ export function EspacoGdz({ idioma }: { idioma: "pt" | "en" }) {
                   type="button"
                   className="gdz-botao gdz-botao-primario"
                   disabled={gerando}
-                  onClick={() => void gerar("criar")}
+                  onClick={() => gerar("criar")}
                 >
                   {t.confirmarGasto(custoCriar.pedidosMax)}
                 </button>
@@ -1024,7 +1098,7 @@ export function EspacoGdz({ idioma }: { idioma: "pt" | "en" }) {
                         type="button"
                         className="gdz-botao gdz-botao-primario"
                         disabled={gerando}
-                        onClick={() => void gerar("editar")}
+                        onClick={() => gerar("editar")}
                       >
                         {t.editarConfirmar(custoAtiva.pedidosMax)}
                       </button>
@@ -1061,7 +1135,7 @@ export function EspacoGdz({ idioma }: { idioma: "pt" | "en" }) {
                         type="button"
                         className="gdz-botao gdz-botao-primario"
                         disabled={gerando}
-                        onClick={() => void gerar("recriar")}
+                        onClick={() => gerar("recriar")}
                       >
                         {t.recriarConfirmar(custoAtiva.pedidosMax)}
                       </button>
