@@ -12,6 +12,7 @@
  * limite por dia: cada uma gasta um pedido da cota gratuita.
  */
 import { completeWithLia } from "./liaRuntime";
+import { RESERVA_DO_ALUNO, cotaRestanteConhecida } from "./cotaLia";
 import { isRunning, startJob } from "./backgroundJobs";
 import { extractJson, lerPergunta } from "./courseBuilder";
 import { AREAS_DE_ESTUDO, ehArea } from "./areas";
@@ -150,9 +151,12 @@ export async function consolidarCerebro(): Promise<string> {
   return resumo || "A LIA releu o que aconteceu.";
 }
 
-const MINIMO_DE_EVENTOS = 6;
-const INTERVALO_MINIMO_MS = 20 * 60 * 1000;
-const MAXIMO_POR_DIA = 6;
+// Gasto invisível sob controle: cada consolidação é 1 pedido da cota
+// gratuita (50/dia). Junta mais eventos, espera mais entre uma e outra e
+// teto de 3/dia — a aula do aluno vem antes da memória.
+const MINIMO_DE_EVENTOS = 10;
+const INTERVALO_MINIMO_MS = 2 * 60 * 60 * 1000;
+const MAXIMO_POR_DIA = 3;
 export const JOB_CONSOLIDAR = "cerebro:consolidar";
 
 /**
@@ -163,6 +167,10 @@ export const JOB_CONSOLIDAR = "cerebro:consolidar";
  * pedidos e a aula do aluno vem antes da memória.
  */
 export function deveConsolidar(c: Cerebro, agora = Date.now()): boolean {
+  // Prioridade do aluno na tela: com a cota acabando, a tarefa de fundo
+  // pausa sozinha. Consolidar na mão (botão) continua possível.
+  const restantes = cotaRestanteConhecida(new Date(agora));
+  if (restantes !== null && restantes < RESERVA_DO_ALUNO) return false;
   const relevantes = eventosNovos(c).filter((e) => e.tipo !== "aula").length;
   if (relevantes < MINIMO_DE_EVENTOS) return false;
   if (c.consolidadoEm !== null && agora - c.consolidadoEm < INTERVALO_MINIMO_MS) return false;
@@ -206,6 +214,9 @@ const schemaDaRevisao = {
 export async function perguntasDeRevisao(conceito: Conceito): Promise<PerguntaDoQuiz[]> {
   const area = AREAS_DE_ESTUDO[conceito.area];
   const resposta = await completeWithLia({
+    // Mesmo conceito, mesmo domínio: reaproveita a revisão guardada no
+    // aparelho em vez de gastar outro pedido da cota.
+    cacheavel: true,
     task: "plan",
     temperature: 0.4,
     maxTokens: 1500,

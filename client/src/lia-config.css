@@ -67,6 +67,17 @@
   overflow-y: auto;
   padding-right: 4px;
 }
+/* Medidor da cota gratuita */
+.lia-cota { margin-top: 14px; padding: 12px; border: 1px solid rgba(255,255,255,.14); border-radius: 11px; background: rgba(255,255,255,.03); }
+.lia-cota-topo { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.lia-cota-topo b { font-size: .95rem; }
+.lia-cota-topo button { min-height: 36px; padding: 6px 11px; border-radius: 9px; border: 1px solid rgba(145,132,217,.55); background: rgba(145,132,217,.18); color: inherit; font: inherit; font-size: .82rem; cursor: pointer; }
+.lia-cota-topo button:disabled { opacity: .5; cursor: wait; }
+.lia-cota-barra { height: 8px; margin-top: 10px; border-radius: 99px; background: rgba(255,255,255,.1); overflow: hidden; }
+.lia-cota-barra span { display: block; height: 100%; border-radius: 99px; background: #9184d9; transition: width .4s ease; }
+.lia-cota-barra span.acabando { background: #e0a56e; }
+.lia-cota p { margin: 9px 0 0; font-size: .83rem; line-height: 1.55; opacity: .82; }
+.lia-cota a { color: #b7adff; }
 @media (max-width: 620px) {
   .engine-list { grid-template-columns: 1fr; }
 }

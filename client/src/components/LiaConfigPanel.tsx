@@ -16,6 +16,15 @@ import {
   testarChaveOpenRouter,
   type PersistenciaDaChave,
 } from "../lib/openRouterKey";
+import {
+  LIMITE_DIARIO_COM_CREDITOS,
+  LIMITE_DIARIO_SEM_CREDITOS,
+  LIMITE_POR_MINUTO,
+  buscarCotaOficial,
+  pedidosLocaisHoje,
+  textoQuandoZera,
+  type CotaOficial,
+} from "../lib/cotaLia";
 
 /**
  * Escolha do motor da LIA.
@@ -71,6 +80,69 @@ export function motoresParaEscolher(catalogo: { motores: MotorDoCatalogo[] } | n
       vivo: m,
     }));
   return [...medidos, ...outros];
+}
+
+/**
+ * Medidor da cota gratuita: o aluno enxerga o limite antes de bater nele.
+ * Número oficial do OpenRouter quando ele informa; senão, estimativa local
+ * rotulada como estimativa — nunca disfarçada de oficial.
+ */
+function MedidorDeCota({ configurada }: { configurada: boolean }) {
+  const [oficial, setOficial] = useState<CotaOficial | null>(null);
+  const [conferindo, setConferindo] = useState(false);
+  const [jaConferiu, setJaConferiu] = useState(false);
+
+  const conferir = React.useCallback(async () => {
+    setConferindo(true);
+    try {
+      setOficial(await buscarCotaOficial());
+    } finally {
+      setConferindo(false);
+      setJaConferiu(true);
+    }
+  }, []);
+
+  React.useEffect(() => {
+    if (configurada) void conferir();
+  }, [configurada, conferir]);
+
+  if (!configurada) return null;
+  const locais = pedidosLocaisHoje();
+  const usados = oficial ? Math.max(oficial.usados, locais) : locais;
+  const limite = oficial?.limite ?? LIMITE_DIARIO_SEM_CREDITOS;
+  const restantes = Math.max(0, limite - usados);
+  const percentual = Math.min(100, Math.round((usados / limite) * 100));
+
+  return (
+    <div className="lia-cota" role="status" aria-label="Cota gratuita de hoje">
+      <div className="lia-cota-topo">
+        <b>{usados} de {limite} pedidos gratuitos hoje</b>
+        <button type="button" onClick={() => void conferir()} disabled={conferindo}>
+          {conferindo ? "Conferindo…" : "Atualizar"}
+        </button>
+      </div>
+      <div className="lia-cota-barra" aria-hidden="true">
+        <span style={{ width: `${percentual}%` }} className={restantes <= 10 ? "acabando" : undefined} />
+      </div>
+      <p>
+        {oficial
+          ? `Contador oficial da sua conta no OpenRouter. Restam ${restantes} hoje; ${textoQuandoZera()}.`
+          : jaConferiu
+            ? `Estimativa deste aparelho (o OpenRouter não informou o contador agora). Restam cerca de ${restantes}; ${textoQuandoZera()}.`
+            : "Conferindo o contador na sua conta…"}
+      </p>
+      <p>
+        Os motores gratuitos têm limite por conta: {LIMITE_POR_MINUTO} pedidos por minuto e {LIMITE_DIARIO_SEM_CREDITOS} por dia
+        para quem nunca comprou créditos — tentativa que falha também conta, e trocar de motor não renova a cota.
+        Quem compra US$ 10 em créditos uma única vez (não é assinatura) sobe para {LIMITE_DIARIO_COM_CREDITOS} pedidos gratuitos por dia;
+        os pedidos gratuitos não gastam esses créditos. É opcional: sem comprar nada, o AstraSchool continua funcionando,
+        só com o limite diário acima.{" "}
+        <a href="https://openrouter.ai/settings/credits" target="_blank" rel="noopener noreferrer">
+          Ver créditos no OpenRouter <ExternalLink size={12} aria-hidden="true" />
+        </a>
+      </p>
+    </div>
+  );
 }
 
 function ConfiguracaoDaChave({ registrarSalvarPendente }: { registrarSalvarPendente: (salvar: (() => boolean) | null) => void }) {
@@ -195,6 +267,7 @@ function ConfiguracaoDaChave({ registrarSalvarPendente }: { registrarSalvarPende
         )}
       </div>
       {mensagem && <p className={`lia-chave-mensagem ${mensagem.tom}`} role="status">{mensagem.texto}</p>}
+      <MedidorDeCota configurada={configurada} />
     </section>
   );
 }

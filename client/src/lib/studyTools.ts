@@ -139,6 +139,8 @@ export async function evaluateWork(input: {
     .slice(-6000);
 
   const response = await completeWithLia({
+    // Correção idêntica (mesma conversa) não gasta cota duas vezes.
+    cacheavel: true,
     task: "reasoning",
     temperature: 0.25,
     maxTokens: 900,

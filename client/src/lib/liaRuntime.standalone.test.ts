@@ -84,4 +84,42 @@ describe("LIA independente no celular", () => {
     saveLiaSettings({ apiKey: "outra-chave-que-nao-deve-ficar", model: "outro:free" });
     expect(localStorage.getItem(V1_SETTINGS_KEY)).not.toContain("outra-chave");
   });
+
+  it("429 por minuto espera o Retry-After e tenta uma vez, avisando a tela", async () => {
+    salvarChaveOpenRouter(CHAVE_FALSA, "aparelho");
+    const buscar = vi
+      .fn()
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify({ error: { message: "Rate limit exceeded: free-models-per-min" } }), {
+          status: 429,
+          headers: { "Retry-After": "1" },
+        }),
+      )
+      .mockResolvedValueOnce(
+        new Response(`data: ${JSON.stringify({ model: "motor:free", choices: [{ delta: { content: "resposta" } }] })}\n\ndata: [DONE]\n\n`, { status: 200 }),
+      );
+    vi.stubGlobal("fetch", buscar);
+    const avisos: string[] = [];
+    const partes: string[] = [];
+    await expect(
+      streamWithLia({ ...pergunta, onDelta: (t) => partes.push(t), onThinking: (t) => avisos.push(t) }),
+    ).resolves.toMatchObject({ text: "resposta" });
+    expect(buscar).toHaveBeenCalledTimes(2);
+    expect(avisos.join(" ")).toMatch(/esperando a fila/i);
+  });
+
+  it("resposta cacheável idêntica não gasta um segundo pedido", async () => {
+    salvarChaveOpenRouter(CHAVE_FALSA, "aparelho");
+    const buscar = vi.fn(async () =>
+      new Response(JSON.stringify({ model: "modelo:free", choices: [{ message: { content: "explicação" } }] }), {
+        status: 200,
+        headers: { "Content-Type": "application/json" },
+      }),
+    );
+    vi.stubGlobal("fetch", buscar);
+    const pedido = { ...pergunta, cacheavel: true };
+    await expect(completeWithLia(pedido)).resolves.toMatchObject({ text: "explicação" });
+    await expect(completeWithLia(pedido)).resolves.toMatchObject({ text: "explicação" });
+    expect(buscar).toHaveBeenCalledTimes(1);
+  });
 });

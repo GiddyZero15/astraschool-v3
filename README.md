@@ -14,8 +14,23 @@ Ela roda de dois jeitos:
 - **No PC, local:** servidor Express na máquina do aluno, chave no `.env.local`, espelho
   dos dados em disco e funções de workspace/terminal.
 
-> Projeto de estudo e portfólio de **GiddyZero15**, desenvolvido como uma aplicação
-> completa — não apenas uma tela ligada a uma API de IA.
+> **Criado por GiddyZero15 — Igor Lima Oliveira**, desenvolvedor solo.
+> Projeto de estudo e portfólio, desenvolvido como uma aplicação completa —
+> não apenas uma tela ligada a uma API de IA.
+
+**Versão atual / Current version: v3.1.0** — AstraSchool Mobile (PWA) — versão 3.1.0 ·
+AstraSchool PC (local) — versão 3.1.0. O que mudou em cada versão está no
+[CHANGELOG.md](CHANGELOG.md).
+
+## Novidades da v3.1.0
+
+Motores gratuitos sob controle: **medidor de cota** na tela "Chave e motor da
+LIA" (contador oficial da conta no OpenRouter, ou estimativa do aparelho
+rotulada como estimativa), explicação honesta do limite (20 pedidos/minuto e
+50/dia sem créditos; US$ 10 uma vez sobe para 1.000/dia — opcional, sem
+promessa de "ilimitado"), espera inteligente no limite por minuto, menos
+gasto invisível da memória da LIA e cache local de respostas repetíveis.
+Detalhes em português e inglês no [CHANGELOG.md](CHANGELOG.md).
 
 ## O que a plataforma faz
 

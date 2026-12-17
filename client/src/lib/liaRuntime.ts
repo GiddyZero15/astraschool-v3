@@ -13,6 +13,16 @@ import { pareceJson } from "@shared/jsonRepair";
 import { classificarFalha, lerErroDoCorpo } from "@shared/openRouterErros";
 import { catalogoDeMotoresAtual } from "./motoresCatalogo";
 import { chaveOpenRouter, salvarChaveOpenRouter } from "./openRouterKey";
+import {
+  dormir,
+  ehCotaDiaria,
+  ehLimitePorMinuto,
+  esperaDoRetryAfter,
+  guardarNoCache,
+  registrarPedidoLocal,
+  respostaDoCache,
+  textoQuandoZera,
+} from "./cotaLia";
 import { BASE_DO_APP, MODO_INDEPENDENTE } from "./runtimeMode";
 
 /** Nome legivel de cada tarefa, para a barra de status dizer o que aconteceu. */
@@ -154,7 +164,12 @@ type PedidoLia = {
   maxTokens?: number;
   responseFormat?: unknown;
   stream?: boolean;
+  /** Aviso para a tela enquanto espera a fila do limite por minuto andar. */
+  onAviso?: (texto: string) => void;
 };
+
+/** Cota do dia já bateu nesta sessão: nada de refazer pedido que vai falhar igual. */
+let cotaDiariaEsgotada = false;
 
 const OPENROUTER_CHAT_URL = "https://openrouter.ai/api/v1/chat/completions";
 const TEMPO_LIMITE_MS = 90_000;
@@ -258,9 +273,14 @@ function erroDireto(status: number, mensagem: string): Error {
     return new Error("A sua conta do OpenRouter ficou sem créditos para este pedido. Veja o saldo ou tente um motor gratuito mais tarde.");
   }
   if (falha === "cota" || status === 429) {
-    return /per-min/i.test(mensagem)
-      ? new Error("Muitos pedidos à LIA em sequência. Espere um minuto e tente de novo.")
-      : new Error("A cota gratuita da sua conta do OpenRouter acabou por hoje. Ela volta no próximo ciclo da conta; o restante do AstraSchool continua neste aparelho.");
+    if (ehLimitePorMinuto(mensagem)) {
+      return new Error("Muitos pedidos à LIA em sequência (limite de 20 por minuto dos motores gratuitos). Espere um minuto e tente de novo.");
+    }
+    return new Error(
+      `A cota gratuita da sua conta do OpenRouter acabou por hoje — ${textoQuandoZera()}. ` +
+        "Sem IA continuam funcionando: suas aulas e módulos salvos, revisão espaçada, laboratório, agenda, finanças e planilha. " +
+        "Em “Chave e motor da LIA” você vê o contador e o caminho oficial para aumentar o limite.",
+    );
   }
   if (status === 504) return new Error("A LIA demorou demais para responder. Tente de novo em instantes ou escolha outro motor.");
   return new Error("A LIA não conseguiu responder agora. Continue com o material salvo e tente novamente em alguns instantes.");
@@ -286,13 +306,18 @@ async function chamarOpenRouterDireto(
     .filter((motor) => motor.endsWith(":free"));
   const fila = motores.length ? motores : filaDeMotores(undefined, precisaJson);
   let ultimo: { status: number; mensagem: string } = { status: 502, mensagem: "" };
+  let jaEsperouAFila = false;
 
-  for (const motor of fila) {
+  for (let indice = 0; indice < fila.length; indice++) {
+    const motor = fila[indice]!;
     const prazo = sinalComPrazo(signal, TEMPO_LIMITE_MS);
     let fluxoEntregue = false;
     const obrigatorio = catalogo?.motores.find((item) => item.id === motor)?.raciocinioObrigatorio ?? false;
     const raciocinio = raciocinioPara(motor, precisaJson, obrigatorio);
     try {
+      // Tentativa que falha também conta na cota: o contador local anda
+      // antes de saber o resultado, igual ao OpenRouter.
+      registrarPedidoLocal();
       const resposta = await fetch(OPENROUTER_CHAT_URL, {
         method: "POST",
         signal: prazo.signal,
@@ -347,6 +372,17 @@ async function chamarOpenRouterDireto(
       }
 
       ultimo = defeito;
+      // 429 do minuto não é cota acabada: espera a fila andar (respeitando
+      // Retry-After) e tenta UMA vez. Repetir sem esperar só queima cota.
+      if (defeito.status === 429 && ehLimitePorMinuto(defeito.mensagem) && !jaEsperouAFila) {
+        jaEsperouAFila = true;
+        const espera = esperaDoRetryAfter(resposta.headers.get("retry-after"));
+        pedido.onAviso?.("Muitos pedidos em sequência — a LIA está esperando a fila andar para tentar de novo…");
+        await dormir(espera, signal);
+        indice--; // mesmo motor, última tentativa
+        continue;
+      }
+      if (defeito.status === 429 && ehCotaDiaria(defeito.mensagem)) cotaDiariaEsgotada = true;
       const falha = classificarFalha(defeito.status, defeito.mensagem);
       // Chave, saldo e cota são da conta: trocar de motor só gastaria tempo.
       if (falha !== "motor" || defeito.status === 402) throw erroDireto(defeito.status, defeito.mensagem);
@@ -410,6 +446,7 @@ export async function streamWithLia(input: { task: LiaTask; messages: LiaMessage
     maxTokens: input.maxTokens ?? (input.task === "reasoning" ? 7000 : 3000),
     responseFormat: input.responseFormat,
     stream: true,
+    onAviso: input.onThinking,
   }, input.signal);
   if (!response.ok) throw await erroDoServidor(response, "A LIA não conseguiu responder agora.");
   if (!response.body) return retryWithoutStream(input);
@@ -443,12 +480,27 @@ export async function streamWithLia(input: { task: LiaTask; messages: LiaMessage
 }
 
 async function retryWithoutStream(input: { task: LiaTask; messages: LiaMessage[]; onDelta: (text: string) => void; signal?: AbortSignal; maxTokens?: number; responseFormat?: unknown }) {
+  // Fluxo vazio depois de cota diária esgotada: refazer sem streaming é um
+  // segundo pedido condenado — tentativa falha também conta.
+  if (cotaDiariaEsgotada) throw erroDireto(429, "daily quota");
   const result = await completeWithLia({ task: input.task, messages: input.messages, maxTokens: input.maxTokens, responseFormat: input.responseFormat, signal: input.signal });
   input.onDelta(result.text);
   return { text: result.text, model: result.model };
 }
 
-export async function completeWithLia(input: { task: LiaTask; messages: LiaMessage[]; temperature?: number; maxTokens?: number; responseFormat?: unknown; model?: string; signal?: AbortSignal; aceitar?: (conteudo: string) => boolean }) {
+export async function completeWithLia(input: { task: LiaTask; messages: LiaMessage[]; temperature?: number; maxTokens?: number; responseFormat?: unknown; model?: string; signal?: AbortSignal; aceitar?: (conteudo: string) => boolean; cacheavel?: boolean }) {
+  // Resposta repetível idêntica não gasta cota duas vezes. Só quem pede
+  // explicitamente entra no cache (explicação, revisão, correção iguais);
+  // aula nova continua sendo pedido novo.
+  const assinaturaDoPedido = input.cacheavel
+    ? JSON.stringify({ task: input.task, messages: input.messages, responseFormat: input.responseFormat ?? null })
+    : null;
+  if (assinaturaDoPedido) {
+    const guardada = respostaDoCache(assinaturaDoPedido);
+    if (guardada && (!input.aceitar || input.aceitar(guardada.texto))) {
+      return { text: guardada.texto, model: guardada.modelo, usage: undefined };
+    }
+  }
   const comecou = Date.now();
   const response = await chamarLia({
     model: input.model || pickLiaModel(getLiaSettings(), input.task),
@@ -462,6 +514,7 @@ export async function completeWithLia(input: { task: LiaTask; messages: LiaMessa
   const data = await response.json() as { choices?: Array<{ message?: { content?: string } }>; model?: string; usage?: { prompt_tokens?: number; completion_tokens?: number } };
   const text = data.choices?.[0]?.message?.content;
   if (!text) throw new Error("A LIA não retornou conteúdo.");
+  if (assinaturaDoPedido) guardarNoCache(assinaturaDoPedido, text, data.model || pickLiaModel(getLiaSettings(), input.task));
   registrarChamada({
     ms: Date.now() - comecou,
     rotulo: ROTULO_DA_TAREFA[input.task],

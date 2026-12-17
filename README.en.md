@@ -14,8 +14,24 @@ It runs in two ways:
 - **Local PC mode:** an Express server on the student's machine, the key in
   `.env.local`, a disk mirror of the data, and workspace/terminal features.
 
-> A study and portfolio project by **GiddyZero15**, built as a complete application —
-> not just a screen wired to an AI API.
+> **Created by GiddyZero15 — Igor Lima Oliveira**, solo developer.
+> A study and portfolio project, built as a complete application — not just a
+> screen wired to an AI API.
+
+**Current version / Versão atual: v3.1.0** — AstraSchool Mobile (PWA) — version 3.1.0 ·
+AstraSchool Desktop (local) — version 3.1.0. What changed in each version is in
+[CHANGELOG.md](CHANGELOG.md).
+
+## What's new in v3.1.0
+
+Free engines under control: a **quota meter** on the "LIA key and engine"
+screen (the account's official OpenRouter counter, or this device's estimate
+labeled as an estimate), an honest explanation of the limit (20
+requests/minute and 50/day without credits; a one-time US$ 10 purchase raises
+it to 1,000/day — optional, with no "unlimited" promises), a smart wait on
+the per-minute limit, less invisible spending by LIA's memory, and a local
+cache for repeatable answers. Details in English and Portuguese in
+[CHANGELOG.md](CHANGELOG.md).
 
 ## What the platform does
 

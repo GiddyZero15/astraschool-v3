@@ -93,14 +93,14 @@ describe("consolidarCerebro", () => {
 
 describe("deveConsolidar", () => {
   it("espera juntar eventos suficientes", () => {
-    expect(deveConsolidar(comEventos(5), T0)).toBe(false);
-    expect(deveConsolidar(comEventos(6), T0)).toBe(true);
+    expect(deveConsolidar(comEventos(9), T0)).toBe(false);
+    expect(deveConsolidar(comEventos(10), T0)).toBe(true);
   });
 
   it("respeita o intervalo e o teto por dia — a cota é do aluno", () => {
-    const recente = { ...comEventos(6), consolidadoEm: T0 - 5 * MIN };
+    const recente = { ...comEventos(10), consolidadoEm: T0 - 5 * MIN };
     expect(deveConsolidar({ ...recente, eventos: recente.eventos.map((e) => ({ ...e, em: T0 })) }, T0)).toBe(false);
-    const cheio = { ...comEventos(6), consolidacoes: Array.from({ length: 6 }, (_, i) => ({ em: T0 - i * MIN, resumo: "" })) };
+    const cheio = { ...comEventos(10), consolidacoes: Array.from({ length: 3 }, (_, i) => ({ em: T0 - i * MIN, resumo: "" })) };
     expect(deveConsolidar(cheio, T0)).toBe(false);
   });
 });
