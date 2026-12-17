@@ -320,6 +320,9 @@ account of the person using it.
 
 ### Install
 
+Shareable visual guide for phone users (in Portuguese):
+**[how to install AstraSchool and set up LIA](https://giddyzero15.github.io/astraschool-v3/baixar.html)**.
+
 - **Android/Chrome:** open the link, tap **Install** when AstraSchool or Chrome offers
   it, or use the browser menu > **Install app/Add to Home screen**.
 - **iPhone/Safari:** open the link, tap **Share** > **Add to Home Screen** > **Add**.

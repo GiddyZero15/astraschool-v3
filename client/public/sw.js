@@ -1,11 +1,12 @@
 /* AstraSchool PWA: cache somente da interface estática deste escopo.
    API, OpenRouter, mercado, GitHub, leitor e dados do aluno nunca entram. */
-const VERSION = "astraschool-pwa-v2";
+const VERSION = "astraschool-pwa-v3";
 const BASE = new URL("./", self.location.href).pathname;
 const SHELL = [
   "./",
   "./index.html",
   "./offline.html",
+  "./baixar.html",
   "./manifest.webmanifest",
   "./icons/icon-192.png",
   "./icons/icon-512.png",
@@ -52,19 +53,20 @@ self.addEventListener("fetch", (event) => {
   ) return;
 
   if (request.mode === "navigate") {
+    const pagina = relativo === "baixar.html" ? "./baixar.html" : "./index.html";
     event.respondWith(
       fetch(request)
         .then((response) => {
-          // 404.html do GitHub Pages também abre o app; só a resposta boa
-          // vira a cópia offline da casca.
+          // Só a casca do app e a página de instalação viram cópia offline;
+          // uma nunca sobrescreve a outra.
           if (response.ok) {
             const copy = response.clone();
-            caches.open(VERSION).then((cache) => cache.put("./index.html", copy));
+            caches.open(VERSION).then((cache) => cache.put(pagina, copy));
           }
           return response;
         })
         .catch(async () =>
-          (await caches.match("./index.html", { ignoreSearch: true })) ||
+          (await caches.match(pagina, { ignoreSearch: true })) ||
           caches.match("./offline.html")
         )
     );

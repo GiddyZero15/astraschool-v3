@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#060b14">
+  <meta name="description" content="Aprenda a instalar o AstraSchool no Android ou iPhone e configurar sua própria chave da LIA.">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icons/icon-192.png">
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+  <title>Instalar o AstraSchool no celular</title>
+  <style>
+    :root{
+      color-scheme:dark;
+      --bg:#060b14; --panel:rgba(13,22,40,.88); --panel2:rgba(18,30,54,.92);
+      --text:#f2f0ff; --muted:#b9bdd2; --line:rgba(145,132,217,.34);
+      --violet:#9184d9; --cyan:#54e0d2; --pink:#ff6eb4; --amber:#ffc46b;
+      --radius:22px;
+    }
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{
+      margin:0; min-height:100dvh; color:var(--text);
+      font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+      background:
+        radial-gradient(700px 420px at 85% -5%,rgba(84,224,210,.18),transparent 65%),
+        radial-gradient(760px 520px at -15% 18%,rgba(145,132,217,.28),transparent 65%),
+        linear-gradient(rgba(84,224,210,.035) 1px,transparent 1px),
+        linear-gradient(90deg,rgba(84,224,210,.035) 1px,transparent 1px),
+        var(--bg);
+      background-size:auto,auto,34px 34px,34px 34px,auto;
+    }
+    a{color:inherit}
+    .wrap{width:min(760px,100%);margin:0 auto;padding:22px 16px calc(42px + env(safe-area-inset-bottom))}
+    .topbar{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:28px}
+    .brand{display:flex;align-items:center;gap:12px;font-weight:900;letter-spacing:.12em;text-transform:uppercase}
+    .brand img{width:46px;height:46px;border-radius:14px;box-shadow:0 0 0 1px var(--line),0 12px 34px rgba(0,0,0,.35)}
+    .brand small{display:block;margin-top:2px;color:var(--cyan);font:700 11px/1.2 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.16em}
+    .chip{padding:8px 11px;border:1px solid var(--line);border-radius:999px;color:var(--muted);font:700 11px/1 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.12em;text-transform:uppercase;white-space:nowrap}
+    .hero{padding:30px 22px;border:1px solid var(--line);border-radius:30px;background:linear-gradient(145deg,rgba(24,38,70,.94),rgba(8,15,29,.9));box-shadow:0 28px 80px rgba(0,0,0,.38);overflow:hidden;position:relative}
+    .hero:after{content:"";position:absolute;inset:auto -70px -110px auto;width:240px;height:240px;border:1px solid rgba(84,224,210,.28);border-radius:50%;box-shadow:0 0 0 28px rgba(84,224,210,.035),0 0 0 58px rgba(145,132,217,.035)}
+    .eyebrow{margin:0 0 12px;color:var(--cyan);font:800 12px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.18em;text-transform:uppercase}
+    h1{max-width:11ch;margin:0;font-size:clamp(42px,12vw,72px);line-height:.96;letter-spacing:-.055em}
+    h1 span{color:transparent;background:linear-gradient(90deg,var(--cyan),var(--violet),var(--pink));-webkit-background-clip:text;background-clip:text}
+    .lead{max-width:58ch;margin:20px 0 0;color:#d8d8e9;font-size:18px;line-height:1.65}
+    .actions{display:grid;gap:12px;margin-top:26px;position:relative;z-index:1}
+    .button{display:flex;align-items:center;justify-content:center;min-height:58px;padding:15px 20px;border-radius:16px;text-decoration:none;font-weight:900;text-align:center}
+    .primary{color:#06111d;background:linear-gradient(90deg,var(--cyan),#9ff3e8);box-shadow:0 14px 36px rgba(84,224,210,.22)}
+    .secondary{border:1px solid var(--line);background:rgba(255,255,255,.045);color:var(--text)}
+    button.button{width:100%;border:0;cursor:pointer;font:inherit}
+    button[hidden]{display:none}
+    .micro{margin:12px 2px 0;color:var(--muted);font-size:13px;line-height:1.55}
+    .detected{margin-top:18px;padding:14px 16px;border:1px solid rgba(84,224,210,.35);border-radius:16px;background:rgba(84,224,210,.08);color:#dffcf8;line-height:1.55}
+    section{margin-top:22px;padding:24px 20px;border:1px solid var(--line);border-radius:var(--radius);background:var(--panel);box-shadow:0 18px 50px rgba(0,0,0,.24)}
+    section.recommended{border-color:rgba(84,224,210,.72);box-shadow:0 0 0 1px rgba(84,224,210,.22),0 18px 54px rgba(0,0,0,.3)}
+    .section-head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px}
+    h2{margin:0;font-size:28px;line-height:1.12;letter-spacing:-.025em}
+    h3{margin:24px 0 8px;font-size:19px}
+    p{color:var(--muted);line-height:1.68}
+    .tag{flex:0 0 auto;padding:7px 9px;border-radius:999px;background:rgba(145,132,217,.16);color:#cfc8ff;font:800 10px/1 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.12em;text-transform:uppercase}
+    .recommended .tag{background:rgba(84,224,210,.16);color:var(--cyan)}
+    ol{counter-reset:step;display:grid;gap:14px;margin:22px 0 0;padding:0;list-style:none}
+    ol li{counter-increment:step;display:grid;grid-template-columns:38px 1fr;gap:13px;align-items:start;color:#e4e3f2;line-height:1.62}
+    ol li:before{content:counter(step);display:grid;place-items:center;width:38px;height:38px;border:1px solid rgba(84,224,210,.45);border-radius:12px;background:rgba(84,224,210,.09);color:var(--cyan);font:900 15px/1 ui-monospace,SFMono-Regular,Menlo,monospace}
+    strong{color:#fff}
+    .keybox{padding:16px;border:1px dashed rgba(255,196,107,.5);border-radius:16px;background:rgba(255,196,107,.07)}
+    .keybox p{margin:0}
+    .grid{display:grid;gap:12px;margin-top:18px}
+    .note{padding:16px;border:1px solid rgba(255,255,255,.09);border-radius:16px;background:rgba(255,255,255,.035)}
+    .note b{display:block;margin-bottom:5px}
+    .note p{margin:0;font-size:15px}
+    .warn{border-color:rgba(255,196,107,.42);background:rgba(255,196,107,.07)}
+    .danger{border-color:rgba(255,110,180,.42);background:rgba(255,110,180,.07)}
+    details{border-top:1px solid rgba(255,255,255,.1);padding:16px 0}
+    details:last-child{padding-bottom:0}
+    summary{cursor:pointer;font-weight:850;line-height:1.45}
+    details p{margin:10px 0 0}
+    .footer{padding:28px 8px 0;text-align:center;color:var(--muted);font-size:14px;line-height:1.65}
+    .footer a{color:var(--cyan);font-weight:800}
+    @media(min-width:640px){
+      .wrap{padding-inline:24px}.hero{padding:42px}.actions{grid-template-columns:1.25fr .85fr}.grid{grid-template-columns:1fr 1fr}section{padding:30px}
+    }
+    @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <header class="topbar">
+      <div class="brand">
+        <img src="./icons/icon-192.png" alt="" width="46" height="46">
+        <div>AstraSchool<small>Guia do celular</small></div>
+      </div>
+      <div class="chip">Android · iPhone</div>
+    </header>
+
+    <div class="hero">
+      <p class="eyebrow">Instale em poucos minutos</p>
+      <h1>Leve a <span>LIA</span> com você.</h1>
+      <p class="lead">O AstraSchool é uma plataforma de estudos com uma tutora de IA que monta módulos, escreve aulas, corrige exercícios e acompanha seu progresso.</p>
+
+      <div class="actions">
+        <a class="button primary" href="./">Abrir o AstraSchool</a>
+        <button class="button secondary" id="installButton" type="button" hidden>Instalar neste aparelho</button>
+        <a class="button secondary" id="guideButton" href="#android">Ver como instalar</a>
+      </div>
+      <p class="micro">Não é APK e não vem de loja de aplicativos: você instala pelo próprio navegador e o AstraSchool ganha um ícone na tela inicial.</p>
+      <p class="detected" id="detected" hidden></p>
+    </div>
+
+    <section id="android" aria-labelledby="android-title">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Android</p>
+          <h2 id="android-title">Instalar pelo Chrome</h2>
+        </div>
+        <span class="tag" data-device-tag="android">Passo a passo</span>
+      </div>
+      <ol>
+        <li><span>Abra <a href="./"><strong>o link do AstraSchool</strong></a> no <strong>Google Chrome</strong>.</span></li>
+        <li><span>Se aparecer um aviso para instalar, toque em <strong>Instalar</strong>. Se não aparecer, toque no menu <strong>⋮</strong>, no canto superior do Chrome.</span></li>
+        <li><span>Escolha <strong>Instalar aplicativo</strong>. Em alguns aparelhos, a opção se chama <strong>Adicionar à tela inicial</strong>.</span></li>
+        <li><span>Confirme em <strong>Instalar</strong> ou <strong>Adicionar</strong>.</span></li>
+        <li><span>Volte à tela inicial e abra o AstraSchool pelo novo ícone.</span></li>
+      </ol>
+    </section>
+
+    <section id="iphone" aria-labelledby="iphone-title">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">iPhone</p>
+          <h2 id="iphone-title">Instalar pelo Safari</h2>
+        </div>
+        <span class="tag" data-device-tag="iphone">Passo a passo</span>
+      </div>
+      <ol>
+        <li><span>Abra <a href="./"><strong>o link do AstraSchool</strong></a> no <strong>Safari</strong>.</span></li>
+        <li><span>Toque no botão <strong>Compartilhar</strong> — o quadrado com uma seta para cima.</span></li>
+        <li><span>Role a lista e toque em <strong>Adicionar à Tela de Início</strong>.</span></li>
+        <li><span>Confira o nome e toque em <strong>Adicionar</strong>, no canto superior.</span></li>
+        <li><span>Volte à tela de início e abra o AstraSchool pelo novo ícone.</span></li>
+      </ol>
+    </section>
+
+    <section id="chave" aria-labelledby="chave-title">
+      <p class="eyebrow">Primeiro uso</p>
+      <h2 id="chave-title">Ative a LIA com a sua chave</h2>
+      <p>Cada pessoa usa a própria conta do OpenRouter. Assim, ninguém depende do PC ou da chave de outra pessoa.</p>
+      <ol>
+        <li><span>Abra o AstraSchool pelo ícone que você acabou de instalar.</span></li>
+        <li><span>Toque em <strong>Chave e motor</strong>.</span></li>
+        <li><span>Em outra aba, entre em <a href="https://openrouter.ai/keys" target="_blank" rel="noopener noreferrer"><strong>openrouter.ai/keys</strong></a>, crie sua conta/chave e copie a chave.</span></li>
+        <li><span>Volte ao AstraSchool, cole a chave no campo indicado e toque em <strong>Salvar e testar</strong>.</span></li>
+        <li><span>Se o teste passar, a LIA já pode responder. Depois é só começar pelo diagnóstico ou criar seu primeiro módulo.</span></li>
+      </ol>
+
+      <h3>Proteja seu bolso e sua conta</h3>
+      <div class="keybox">
+        <p>Ao criar a chave no OpenRouter, coloque um <strong>limite de gasto</strong>. E nunca mande sua chave para outra pessoa, nem cole em sites ou conversas: ela funciona como uma senha da sua conta.</p>
+      </div>
+    </section>
+
+    <section aria-labelledby="avisos-title">
+      <p class="eyebrow">Antes de começar</p>
+      <h2 id="avisos-title">O que você precisa saber</h2>
+      <div class="grid">
+        <div class="note">
+          <b>Seus dados ficam neste celular</b>
+          <p>Cursos, progresso, agenda e outros dados do modo celular ficam guardados neste aparelho.</p>
+        </div>
+        <div class="note warn">
+          <b>Não sincroniza sozinho</b>
+          <p>Trocar de celular ou navegador não leva os dados automaticamente. Faça um backup manual antes de trocar.</p>
+        </div>
+        <div class="note">
+          <b>O backup não leva a chave</b>
+          <p>Por segurança, o arquivo de backup não inclui sua chave. No aparelho novo, você informa a chave de novo.</p>
+        </div>
+        <div class="note">
+          <b>A IA precisa de internet</b>
+          <p>Para a LIA responder, o celular precisa estar online e com a sua chave configurada.</p>
+        </div>
+        <div class="note danger">
+          <b>Não compartilhe a chave</b>
+          <p>Quem tiver sua chave pode usar sua conta do OpenRouter. Trate ela como senha.</p>
+        </div>
+        <div class="note">
+          <b>Instalar é opcional</b>
+          <p>Se preferir, você também pode usar o AstraSchool direto pelo link no navegador.</p>
+        </div>
+      </div>
+    </section>
+
+    <section aria-labelledby="ajuda-title">
+      <p class="eyebrow">Deu algum problema?</p>
+      <h2 id="ajuda-title">Soluções rápidas</h2>
+
+      <details>
+        <summary>Não aparece “Instalar aplicativo”</summary>
+        <p>No Android, abra o link direto no <strong>Chrome</strong> e procure a opção no menu <strong>⋮</strong>. No iPhone, abra direto no <strong>Safari</strong> e use <strong>Compartilhar → Adicionar à Tela de Início</strong>. Se ainda não aparecer, atualize o navegador e abra o link novamente.</p>
+      </details>
+      <details>
+        <summary>Abri pelo WhatsApp, Instagram ou outro aplicativo</summary>
+        <p>Esses aplicativos costumam abrir uma janela interna que pode esconder a instalação. Copie o link do AstraSchool e cole no Chrome, se for Android, ou no Safari, se for iPhone.</p>
+      </details>
+      <details>
+        <summary>Instalei, mas a LIA não responde</summary>
+        <p>Confira se o celular está com internet. Depois abra <strong>Chave e motor</strong>, veja se a chave foi colada inteira e toque em <strong>Salvar e testar</strong>. Se o OpenRouter recusar, crie outra chave e confira o limite/crédito da sua conta.</p>
+      </details>
+      <details>
+        <summary>Vou trocar de celular</summary>
+        <p>No aparelho antigo, exporte o backup pelos dados do AstraSchool. No novo, instale o app, importe o backup e informe sua chave novamente. Sem esse backup manual, os dados não passam sozinhos.</p>
+      </details>
+    </section>
+
+    <footer class="footer">
+      Pronto para estudar?<br>
+      <a href="./">Abrir o AstraSchool agora</a>
+    </footer>
+  </main>
+
+  <script>
+    (() => {
+      const ua = navigator.userAgent || "";
+      const isIPhone = /iPhone|iPod/i.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+      const isAndroid = /Android/i.test(ua);
+      const detected = document.getElementById("detected");
+      const guideButton = document.getElementById("guideButton");
+
+      const destacar = (id, nome) => {
+        const secao = document.getElementById(id);
+        if (!secao) return;
+        secao.classList.add("recommended");
+        const tag = secao.querySelector("[data-device-tag]");
+        if (tag) tag.textContent = "Seu aparelho";
+        guideButton.href = "#" + id;
+        guideButton.textContent = "Ver instalação no " + nome;
+        detected.hidden = false;
+        detected.textContent = "Parece que você está em um " + nome + ". Destaquei o passo a passo certo para você; o outro continua logo abaixo.";
+      };
+
+      if (isIPhone) destacar("iphone", "iPhone");
+      else if (isAndroid) destacar("android", "Android");
+
+      if ("serviceWorker" in navigator && window.isSecureContext) {
+        navigator.serviceWorker.register("./sw.js", { scope: "./" }).catch(() => {});
+      }
+
+      let installPrompt = null;
+      const installButton = document.getElementById("installButton");
+      window.addEventListener("beforeinstallprompt", (event) => {
+        event.preventDefault();
+        installPrompt = event;
+        installButton.hidden = false;
+      });
+      installButton.addEventListener("click", async () => {
+        if (!installPrompt) return;
+        installPrompt.prompt();
+        await installPrompt.userChoice.catch(() => null);
+        installPrompt = null;
+        installButton.hidden = true;
+      });
+      window.addEventListener("appinstalled", () => {
+        installPrompt = null;
+        installButton.hidden = true;
+        detected.hidden = false;
+        detected.textContent = "AstraSchool instalado. Agora abra pelo ícone na tela inicial e configure sua chave em “Chave e motor”.";
+      });
+    })();
+  </script>
+</body>
+</html>

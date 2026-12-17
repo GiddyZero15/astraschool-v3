@@ -316,6 +316,9 @@ OpenRouter usando a conta de quem está usando.
 
 ### Instalar
 
+Guia visual para compartilhar com quem vai usar no celular:
+**[como baixar/instalar e ativar a LIA](https://giddyzero15.github.io/astraschool-v3/baixar.html)**.
+
 - **Android/Chrome:** abra o link, toque em **Instalar** quando o AstraSchool ou o
   Chrome oferecer, ou use o menu do navegador > **Instalar app/Adicionar à tela
   inicial**.

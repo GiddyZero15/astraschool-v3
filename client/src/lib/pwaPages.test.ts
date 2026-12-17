@@ -26,6 +26,18 @@ describe("PWA sob /astraschool-v3/", () => {
     expect(sw).not.toContain("openrouter.ai/api/v1/chat");
   });
 
+  it("página de instalação entra no Pages sem sobrescrever a casca", () => {
+    const baixar = ler("client/public/baixar.html");
+    const sw = ler("client/public/sw.js");
+    expect(baixar).toContain("Instalar pelo Chrome");
+    expect(baixar).toContain("Adicionar à Tela de Início");
+    expect(baixar).toContain("https://openrouter.ai/keys");
+    expect(baixar).toContain('href="./"');
+    expect(sw).toContain('"./baixar.html"');
+    expect(sw).toContain('relativo === "baixar.html"');
+    expect(ler("scripts/prepare-pages.mjs")).toContain('"baixar.html"');
+  });
+
   it("workflow usa Pages oficial com permissões mínimas", () => {
     const workflow = ler(".github/workflows/pages.yml");
     expect(workflow).toContain("contents: read");
