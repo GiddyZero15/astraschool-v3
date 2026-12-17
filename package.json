@@ -110,5 +110,5 @@
     "build:pages": "node scripts/generate-pwa-icons.mjs && cross-env VITE_ASTRASCHOOL_STANDALONE=1 VITE_BASE_PATH=/astraschool-v3/ ASTRASCHOOL_OUT_DIR=dist/pages vite build && node scripts/prepare-pages.mjs dist/pages"
   },
   "type": "module",
-  "version": "3.2.0"
+  "version": "3.3.0"
 }

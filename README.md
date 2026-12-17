@@ -18,9 +18,23 @@ Ela roda de dois jeitos:
 > Projeto de estudo e portfólio, desenvolvido como uma aplicação completa —
 > não apenas uma tela ligada a uma API de IA.
 
-**Versão atual / Current version: v3.2.0** — AstraSchool Mobile (PWA) — versão 3.2.0 ·
-AstraSchool PC (local) — versão 3.2.0. O que mudou em cada versão está no
+**Versão atual / Current version: v3.3.0** — AstraSchool Mobile (PWA) — versão 3.3.0 ·
+AstraSchool PC (local) — versão 3.3.0. O que mudou em cada versão está no
 [CHANGELOG.md](CHANGELOG.md).
+
+## Novidades da v3.3.0
+
+Celular e PC juntos: **capas ilustradas das áreas** (Engenharia de Software,
+Fortnite · UEFN e Investimentos) desenhadas no app, sem imagem externa nem
+marca de terceiro — prateleira deslizável no celular e faixa ilustrada em
+cada área no PC; **fim das partes gigantes em cinza**; **navegação fluida**
+com barra flutuante, deslizar para trocar de aba, botão voltar previsível e,
+no PC, doca lateral flutuante no tema Meta; **“Atlas — construir módulo”**
+visível no menu e em destaque na tela de hoje; **leitor de pasta/.zip** em
+“Meu código”, com árvore de arquivos, prévia de gasto, segredos nunca lidos
+e roteiro guiado para refazer o projeto; e **harmonia de cores** no
+diagnóstico, nas seleções e no Construtor de Projeto. Nada foi cortado.
+Detalhes em português e inglês no [CHANGELOG.md](CHANGELOG.md).
 
 ## Novidades da v3.2.0
 

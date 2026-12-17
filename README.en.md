@@ -18,8 +18,23 @@ It runs in two ways:
 > A study and portfolio project, built as a complete application — not just a
 > screen wired to an AI API.
 
-**Current version / Versão atual: v3.2.0** — AstraSchool Mobile (PWA) — version 3.2.0 ·
-AstraSchool Desktop (local) — version 3.2.0. What changed in each version is in
+**Current version / Versão atual: v3.3.0** — AstraSchool Mobile (PWA) — version 3.3.0 ·
+AstraSchool Desktop (local) — version 3.3.0. What changed in each version is in
+[CHANGELOG.md](CHANGELOG.md).
+
+## What's new in v3.3.0
+
+Phone and PC together: **illustrated area covers** (Software Engineering,
+Fortnite · UEFN and Investments) drawn inside the app, with no external
+image and no third-party brand — a swipeable shelf on the phone and an
+illustrated banner in each area on PC; **no more giant gray areas**;
+**fluid navigation** with a floating bar, swipe to switch tabs, a
+predictable back button and, on PC, a floating side dock in the Meta theme;
+**“Atlas — build a module”** visible in the menu and highlighted on the
+Today screen; a **folder/.zip reader** in “My code”, with a file tree, cost
+preview, secrets never read and a guided roadmap to remake the project; and
+**color harmony** in the diagnostic, selections and the Project Builder.
+Nothing was cut. Details in Portuguese and English in
 [CHANGELOG.md](CHANGELOG.md).
 
 ## What's new in v3.2.0

@@ -9,6 +9,83 @@ Every release is a new milestone: previous versions are never overwritten.
 - **Celular / Mobile:** AstraSchool Mobile (PWA) — versão indicada em cada seção.
 - **PC / Desktop:** AstraSchool PC (local) / AstraSchool Desktop (local) — versão indicada em cada seção.
 
+## v3.3.0 — 2026-12-17
+
+**AstraSchool Mobile (PWA) — versão 3.3.0** · **AstraSchool PC (local) — versão 3.3.0**
+**AstraSchool Mobile (PWA) — version 3.3.0** · **AstraSchool Desktop (local) — version 3.3.0**
+
+### Português
+
+Celular e PC juntos: capas nas áreas, camada nova de verdade, leitor de
+pasta/.zip e harmonia de cores.
+
+- **Capas ilustradas das áreas:** Engenharia de Software, Fortnite · UEFN e
+  Investimentos ganham capa própria desenhada no app (SVG nas cores
+  originais, sem imagem externa e sem marca de terceiro). No celular, uma
+  prateleira que desliza de lado com o progresso real de cada área; no PC, a
+  faixa ilustrada abre cada área e a prateleira aparece no tema Meta. Tocar
+  numa área abre aquela área.
+- **Fim das partes gigantes em cinza:** a grade de PC (trilhos + coluna
+  central) vazava para o celular e superfícies vazias herdavam cinza
+  chapado. Agora a camada mobile ocupa a tela inteira, as superfícies usam
+  o gradiente da identidade e nada da interface antiga de PC aparece no
+  celular — nem no PC.
+- **Navegação fluida:** barra flutuante com indicador deslizante, deslizar
+  para o lado troca de aba (sem brigar com a rolagem nem com prateleiras),
+  botão **Voltar** flutuante e previsível, alvos de toque de 44px e
+  safe-area — padrão de uso inspirado em Meta Quest e iPhone, sem copiar
+  marca. No PC, o tema Meta vira doca lateral flutuante com busca em pílula,
+  mantendo as colunas úteis.
+- **Atlas fácil de achar:** o menu diz **“Atlas — construir módulo”** no PC e
+  no celular, com ação em destaque na tela de hoje.
+- **Leitor de pasta/.zip:** em “Meu código”, o aluno entrega a pasta inteira
+  ou um `.zip`; a leitura é só no aparelho, com árvore de arquivos, prévia
+  do gasto (1 pedido) antes de analisar, e segredos (`.env`),
+  `node_modules` e binários ignorados sem serem lidos nem enviados. Depois
+  da explicação por partes, um **roteiro guiado para refazer o projeto**,
+  sem gastar pedido extra.
+- **Harmonia de cores:** o diagnóstico (“Suas competências”), as seleções e
+  o **Construtor de Projeto** deixaram de brigar com a identidade —
+  gradiente único, seleção clara sem gritar e camadas com profundidade
+  coerente, no celular e no PC.
+- Nada foi cortado: Atlas e LIA seguem criando módulos do zero, layouts e
+  camadas intactos, e o tema original continua o padrão.
+
+### English
+
+Phone and PC together: area covers, a real new layer, a folder/.zip reader
+and color harmony.
+
+- **Illustrated area covers:** Software Engineering, Fortnite · UEFN and
+  Investments each get their own cover drawn inside the app (SVG in the
+  original colors, no external image and no third-party brand). On the
+  phone, a sideways-scrolling shelf with each area's real progress; on PC,
+  an illustrated banner opens each area and the shelf shows in the Meta
+  theme. Tapping an area opens that area.
+- **No more giant gray areas:** the PC grid (rails + center column) leaked
+  onto the phone and empty surfaces inherited flat gray. The mobile layer
+  now fills the screen, surfaces use the identity gradient, and nothing
+  from the old PC interface shows on the phone — or on PC.
+- **Fluid navigation:** floating bar with a sliding indicator, swipe
+  sideways to switch tabs (without fighting scrolling or shelves), a
+  predictable floating **Back** button, 44px touch targets and safe-area —
+  a usage pattern inspired by Meta Quest and iPhone, without copying any
+  brand. On PC, the Meta theme becomes a floating side dock with pill
+  search, keeping the useful columns.
+- **Atlas easy to find:** the menu says **“Atlas — build a module”** on PC
+  and phone, with a highlighted action on the Today screen.
+- **Folder/.zip reader:** in “My code”, the student hands over a whole
+  folder or a `.zip`; reading happens only on the device, with a file tree,
+  a preview of the cost (1 request) before analyzing, and secrets (`.env`),
+  `node_modules` and binaries skipped without being read or sent. After the
+  part-by-part explanation, a **guided roadmap to remake the project**, with
+  no extra request spent.
+- **Color harmony:** the diagnostic (“Your skills”), selections and the
+  **Project Builder** no longer fight the identity — one gradient, clear
+  selection without shouting and coherent layered depth, on phone and PC.
+- Nothing was cut: Atlas and LIA still create modules from scratch, layouts
+  and layers remain intact, and the original theme stays the default.
+
 ## v3.2.0 — 2026-12-17
 
 **AstraSchool Mobile (PWA) — versão 3.2.0** · **AstraSchool PC (local) — versão 3.2.0**
