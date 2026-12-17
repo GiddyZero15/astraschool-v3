@@ -1,3 +1,5 @@
+import { BASE_DO_APP, caminhoDoApp } from "./runtimeMode";
+
 export function isIosDevice(userAgent: string, platform = "", maxTouchPoints = 0): boolean {
   return /iPad|iPhone|iPod/i.test(userAgent) || (platform === "MacIntel" && maxTouchPoints > 1);
 }
@@ -16,7 +18,7 @@ export function registerServiceWorker(): void {
     window.location.reload();
   });
   window.addEventListener("load", () => {
-    void navigator.serviceWorker.register("/sw.js", { scope: "/" })
+    void navigator.serviceWorker.register(caminhoDoApp("sw.js"), { scope: BASE_DO_APP })
       .then((registration) => registration.update())
       .catch(() => undefined);
   });

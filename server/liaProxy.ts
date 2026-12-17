@@ -4,6 +4,10 @@ import type { Express, Request, Response } from "express";
 import { raciocinioPara } from "../shared/liaMotores";
 import { filaViva, raciocinioObrigatorio } from "./motoresCatalogo";
 import { pareceJson } from "../shared/jsonRepair";
+import { classificarFalha, lerErroDoCorpo, type FalhaOpenRouter } from "../shared/openRouterErros";
+
+export { classificarFalha, lerErroDoCorpo };
+export type Falha = FalhaOpenRouter;
 
 type LiaMessage = { role: "system" | "user" | "assistant"; content: string };
 type LiaRequest = {
@@ -56,47 +60,6 @@ function isValidRequest(value: unknown): value is LiaRequest & { messages: LiaMe
   return Array.isArray(request.messages) && request.messages.length > 0 && request.messages.length <= 32 && request.messages.every((message) =>
     message && ["system", "user", "assistant"].includes(message.role) && typeof message.content === "string" && message.content.length <= MAX_CARACTERES_POR_MENSAGEM,
   );
-}
-
-/**
- * De quem é a culpa quando uma tentativa falha — é isso que decide o próximo passo.
- *
- * - "motor": o modelo saiu do ar (404), está congestionado no provedor (429
- *   "upstream"), não aceita o pedido, devolveu vazio ou fora do formato. Outra
- *   chave falaria com o mesmo motor quebrado: a saída é o próximo motor.
- * - "chave": chave inválida ou desativada. A outra chave pode resolver.
- * - "cota": o limite gratuito do OpenRouter é da CONTA, não do modelo. Trocar
- *   de motor não adianta nada — só gastaria tempo para receber o mesmo 429.
- *   Antes o proxy tratava todo 429 igual e ia tentando tudo até o fim.
- */
-export type Falha = "motor" | "chave" | "cota";
-
-export function classificarFalha(status: number, mensagem = ""): Falha {
-  const texto = mensagem.toLowerCase();
-  if (status === 429) return texto.includes("upstream") ? "motor" : "cota";
-  if (status === 401) return "chave";
-  if (status === 403 && /\bkey\b|chave/.test(texto)) return "chave";
-  return "motor";
-}
-
-/**
- * Lê o erro que o OpenRouter manda no corpo.
- *
- * Medido: um motor congestionado responde HTTP **200** com `{"error":{...}}`
- * no corpo. Como o status era 200, o proxy repassava isso como sucesso, o
- * navegador procurava o texto da resposta, não achava, e o aluno lia "a LIA não
- * retornou conteúdo" — sem a reserva sequer ser tentada.
- */
-export function lerErroDoCorpo(corpo: string): { status: number; mensagem: string } | null {
-  try {
-    const dados = JSON.parse(corpo) as { error?: { message?: unknown; code?: unknown; metadata?: { raw?: unknown } } };
-    if (!dados || typeof dados !== "object" || !dados.error) return null;
-    const bruto = typeof dados.error.metadata?.raw === "string" ? dados.error.metadata.raw : "";
-    const mensagem = `${typeof dados.error.message === "string" ? dados.error.message : ""} ${bruto}`.trim();
-    return { status: Number(dados.error.code) || 502, mensagem };
-  } catch {
-    return null;
-  }
 }
 
 function humanApiError(status: number, falha?: Falha, mensagem = "") {

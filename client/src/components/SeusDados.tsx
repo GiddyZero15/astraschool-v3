@@ -88,7 +88,14 @@ export function SeusDados() {
         </div>
       </header>
 
-      {cofre.ligado ? (
+      {cofre.independente ? (
+        <p className="dados-estado ok">
+          <b>Guardados neste aparelho.</b> Cursos, Cérebro, agenda, finanças, planilha e progresso ficam neste
+          navegador/app. Não há servidor nem sincronização automática: trocar de celular ou navegador não leva os
+          dados sozinho. Baixe o backup para mudar de aparelho. A chave do OpenRouter nunca entra nesse arquivo.
+          {cofre.restauradas > 0 && <> Nesta abertura, {cofre.restauradas} {cofre.restauradas === 1 ? "parte grande voltou" : "partes grandes voltaram"} do armazenamento interno.</>}
+        </p>
+      ) : cofre.ligado ? (
         <p className="dados-estado ok">
           <b>Salvos no disco.</b> Cada mudança é copiada para <code>{cofre.pasta ?? "dados/"}</code> — se o navegador
           apagar os dados ou o app abrir em outra porta, tudo volta sozinho.
@@ -105,7 +112,7 @@ export function SeusDados() {
       {cofre.navegadorCheio && (
         <p className="dados-estado alerta">
           <TriangleAlert size={15} aria-hidden="true" />
-          <span><b>O navegador encheu.</b> Seus módulos passaram do limite dele, mas continuam inteiros no disco e o app segue funcionando. Arquivar ou excluir módulos antigos deixa a abertura mais rápida.</span>
+          <span><b>O armazenamento principal encheu.</b> {cofre.independente ? "O que não coube foi guardado no armazenamento interno deste aparelho; baixe um backup para ter uma cópia sua." : "Seus módulos passaram do limite dele, mas continuam inteiros no disco e o app segue funcionando."} Arquivar ou excluir módulos antigos deixa a abertura mais rápida.</span>
         </p>
       )}
 

@@ -14,7 +14,13 @@
  * Para não depender de cada tela lembrar de avisar, o cofre se instala em
  * `Storage.prototype`: qualquer `setItem` de chave do app passa por aqui,
  * inclusive os que ainda vão ser escritos. É um gancho só, neste arquivo.
+ *
+ * No modo independente não há arquivo do PC: o cofre vira a camada de backup
+ * deste aparelho, protege a chave da IA contra exportação e guarda no
+ * IndexedDB o que não couber no localStorage.
  */
+import { chaveOpenRouter } from "./openRouterKey";
+import { MODO_INDEPENDENTE } from "./runtimeMode";
 
 const PREFIXOS = ["astraschool.", "atlas-v2-"];
 /** A hora da última mudança local de cada chave. */
@@ -33,6 +39,8 @@ export const guardadaNoCofre = (chave: string): boolean =>
 export type EstadoDoCofre = {
   /** O servidor respondeu na abertura: há arquivo por trás. */
   ligado: boolean;
+  /** GitHub Pages/celular: dados só neste aparelho, sem servidor. */
+  independente: boolean;
   /** Chaves mudadas que ainda não chegaram ao arquivo. */
   pendentes: number;
   ultimaGravacao: number | null;
@@ -54,7 +62,7 @@ const sujas = new Set<string>();
 let relogio: Record<string, number> = {};
 let temporizador: ReturnType<typeof setTimeout> | null = null;
 let gravando: Promise<void> | null = null;
-let estado: EstadoDoCofre = { ligado: false, pendentes: 0, ultimaGravacao: null, navegadorCheio: false, restauradas: 0, pasta: null, backups: [] };
+let estado: EstadoDoCofre = { ligado: false, independente: MODO_INDEPENDENTE, pendentes: 0, ultimaGravacao: null, navegadorCheio: false, restauradas: 0, pasta: null, backups: [] };
 const ouvintes = new Set<(e: EstadoDoCofre) => void>();
 
 function avisar(mudanca: Partial<EstadoDoCofre> = {}) {
@@ -101,7 +109,7 @@ function marcar(chave: string, agora = Date.now()) {
 }
 
 function agendar(espera = ESPERA_MS) {
-  if (!estado.ligado) return;
+  if (MODO_INDEPENDENTE || !estado.ligado) return;
   if (temporizador) clearTimeout(temporizador);
   temporizador = setTimeout(() => { temporizador = null; void gravarPendentes(); }, espera);
 }
@@ -109,6 +117,84 @@ function agendar(espera = ESPERA_MS) {
 /** O valor atual de uma chave, venha do navegador ou do que não coube nele. */
 function valorAtual(chave: string): string | null {
   return sobra.has(chave) ? sobra.get(chave)! : lerCru(chave);
+}
+
+/* ---------------- IndexedDB: só o que não coube no localStorage ---------- */
+
+const BANCO_DA_SOBRA = "astraschool-independente";
+const LOJA_DA_SOBRA = "sobra-localstorage";
+
+function abrirBancoDaSobra(): Promise<IDBDatabase | null> {
+  if (typeof indexedDB === "undefined") return Promise.resolve(null);
+  return new Promise((resolve) => {
+    try {
+      const pedido = indexedDB.open(BANCO_DA_SOBRA, 1);
+      pedido.onupgradeneeded = () => {
+        if (!pedido.result.objectStoreNames.contains(LOJA_DA_SOBRA)) pedido.result.createObjectStore(LOJA_DA_SOBRA);
+      };
+      pedido.onsuccess = () => resolve(pedido.result);
+      pedido.onerror = () => resolve(null);
+      pedido.onblocked = () => resolve(null);
+    } catch {
+      resolve(null);
+    }
+  });
+}
+
+async function guardarSobra(chave: string, valor: string | null): Promise<void> {
+  const banco = await abrirBancoDaSobra();
+  if (!banco) return;
+  await new Promise<void>((resolve) => {
+    try {
+      const transacao = banco.transaction(LOJA_DA_SOBRA, "readwrite");
+      const loja = transacao.objectStore(LOJA_DA_SOBRA);
+      if (valor === null) loja.delete(chave);
+      else loja.put({ valor, em: relogio[chave] ?? Date.now() }, chave);
+      transacao.oncomplete = () => resolve();
+      transacao.onerror = () => resolve();
+      transacao.onabort = () => resolve();
+    } catch {
+      resolve();
+    } finally {
+      banco.close();
+    }
+  });
+}
+
+async function carregarSobras(): Promise<number> {
+  const banco = await abrirBancoDaSobra();
+  if (!banco) return 0;
+  const itens = await new Promise<Array<{ chave: string; valor: string; em: number }>>((resolve) => {
+    const saida: Array<{ chave: string; valor: string; em: number }> = [];
+    try {
+      const transacao = banco.transaction(LOJA_DA_SOBRA, "readonly");
+      const cursor = transacao.objectStore(LOJA_DA_SOBRA).openCursor();
+      cursor.onsuccess = () => {
+        const atual = cursor.result;
+        if (!atual) return resolve(saida);
+        const dado = atual.value as { valor?: unknown; em?: unknown };
+        if (typeof atual.key === "string" && typeof dado?.valor === "string") {
+          saida.push({ chave: atual.key, valor: dado.valor, em: typeof dado.em === "number" ? dado.em : 0 });
+        }
+        atual.continue();
+      };
+      cursor.onerror = () => resolve(saida);
+    } catch {
+      resolve(saida);
+    } finally {
+      banco.close();
+    }
+  });
+  let restauradas = 0;
+  for (const item of itens) {
+    if (!guardadaNoCofre(item.chave)) continue;
+    if (item.em >= (relogio[item.chave] ?? 0)) {
+      sobra.set(item.chave, item.valor);
+      relogio[item.chave] = item.em;
+      restauradas += 1;
+    }
+  }
+  return restauradas;
 }
 
 async function enviar(chave: string): Promise<"ok" | "antigo" | "falhou"> {
@@ -191,13 +277,17 @@ export function instalarCofre(alvo: Storage = window.localStorage): void {
     if (valorAtual(chave) === texto) return;
     try {
       setItem.call(this, chave, texto);
-      sobra.delete(chave);
+      if (sobra.delete(chave) && MODO_INDEPENDENTE) void guardarSobra(chave, null);
     } catch (erro) {
-      // Sem arquivo por trás, a memória sozinha seria fingir que gravou.
-      if (!estado.ligado) throw erro;
+      // Sem arquivo/IndexedDB por trás, a memória sozinha seria fingir que gravou.
+      if (!estado.ligado && !MODO_INDEPENDENTE) throw erro;
       // Cheio. A cópia antiga fica no navegador de propósito: se o servidor
       // cair antes de gravar, perde-se a última mudança, não a chave inteira.
       sobra.set(chave, texto);
+      if (MODO_INDEPENDENTE) {
+        relogio[chave] = Math.max(Date.now(), (relogio[chave] ?? 0) + 1);
+        void guardarSobra(chave, texto);
+      }
     }
     marcar(chave);
   };
@@ -206,6 +296,7 @@ export function instalarCofre(alvo: Storage = window.localStorage): void {
     if (this !== alvo || !guardadaNoCofre(chave)) return removeItem.call(this, chave);
     const tinha = valorAtual(chave) !== null;
     sobra.delete(chave);
+    if (MODO_INDEPENDENTE) void guardarSobra(chave, null);
     removeItem.call(this, chave);
     if (tinha) marcar(chave);
   };
@@ -232,7 +323,7 @@ export function desinstalarCofre(): void {
   sobra.clear();
   sujas.clear();
   relogio = {};
-  estado = { ligado: false, pendentes: 0, ultimaGravacao: null, navegadorCheio: false, restauradas: 0, pasta: null, backups: [] };
+  estado = { ligado: false, independente: MODO_INDEPENDENTE, pendentes: 0, ultimaGravacao: null, navegadorCheio: false, restauradas: 0, pasta: null, backups: [] };
 }
 
 function chavesLocais(): string[] {
@@ -260,6 +351,15 @@ async function comPrazo<T>(promessa: Promise<T>, ms: number): Promise<T> {
  */
 export async function abrirCofre(prazoMs = 5000): Promise<EstadoDoCofre> {
   instalarCofre();
+  if (MODO_INDEPENDENTE) {
+    const restauradas = await carregarSobras().catch(() => 0);
+    guardarRelogio();
+    avisar({ independente: true, ligado: false, restauradas, pasta: null, backups: [] });
+    // Pede armazenamento persistente quando o navegador oferece; se recusar,
+    // o backup exportável continua sendo a cópia que a pessoa controla.
+    try { void navigator.storage?.persist?.().catch(() => false); } catch { /* sem persistência */ }
+    return estado;
+  }
   try {
     const resposta = await comPrazo(fetch("/api/cofre"), prazoMs);
     if (!resposta.ok) return estado;
@@ -313,6 +413,25 @@ async function puxar(chave: string): Promise<boolean> {
 
 /* ------------------------- exportar, importar, restaurar ------------------ */
 
+/** Remove credenciais de um valor antes de ele virar arquivo de backup. */
+export function limparSegredosDoBackup(chave: string, valor: string): string {
+  let limpo = valor;
+  const chaveAtual = chaveOpenRouter();
+  if (chaveAtual) limpo = limpo.split(chaveAtual).join("[chave removida do backup]");
+  if (chave === "astraschool.ai.settings") {
+    try {
+      const dados = JSON.parse(limpo) as Record<string, unknown>;
+      delete dados.apiKey;
+      delete dados.fallbackApiKey;
+      delete dados.apiKeys;
+      limpo = JSON.stringify(dados);
+    } catch {
+      // Configuração ilegível não carrega credencial legível; mantém o resto.
+    }
+  }
+  return limpo;
+}
+
 export type ArquivoDeBackup = { app: "astraschool"; versao: 1; em: number; chaves: Record<string, string> };
 
 /** Tudo do aluno num objeto só — inclusive o Cérebro — para ele levar embora. */
@@ -324,9 +443,9 @@ export function exportarTudo(agora = Date.now()): ArquivoDeBackup {
       const chave = alvo.key(i);
       if (!chave || chave === CHAVE_DO_RELOGIO || !PREFIXOS.some((p) => chave.startsWith(p))) continue;
       const valor = sobra.get(chave) ?? alvo.getItem(chave);
-      if (valor !== null) chaves[chave] = valor;
+      if (valor !== null) chaves[chave] = limparSegredosDoBackup(chave, valor);
     }
-    sobra.forEach((valor, chave) => { chaves[chave] = valor; });
+    sobra.forEach((valor, chave) => { chaves[chave] = limparSegredosDoBackup(chave, valor); });
   }
   return { app: "astraschool", versao: 1, em: agora, chaves };
 }
@@ -345,7 +464,9 @@ export function lerArquivoDeBackup(texto: string): ArquivoDeBackup {
   const chaves: Record<string, string> = {};
   for (const [chave, valor] of Object.entries(d.chaves)) {
     // Só chave do app e só texto: um arquivo de fora não escreve o que quiser aqui.
-    if (typeof valor === "string" && chave !== CHAVE_DO_RELOGIO && PREFIXOS.some((p) => chave.startsWith(p))) chaves[chave] = valor;
+    if (typeof valor === "string" && chave !== CHAVE_DO_RELOGIO && PREFIXOS.some((p) => chave.startsWith(p))) {
+      chaves[chave] = limparSegredosDoBackup(chave, valor);
+    }
   }
   if (Object.keys(chaves).length === 0) throw new Error("O backup está vazio.");
   return { app: "astraschool", versao: 1, em: typeof d.em === "number" ? d.em : 0, chaves };
@@ -364,7 +485,9 @@ export async function importarTudo(texto: string, agora = Date.now()): Promise<n
       try {
         const cerebro = { ...(JSON.parse(valor) as Record<string, unknown>), atualizadoEm: agora };
         gravarCru(chave, JSON.stringify(cerebro));
-        await fetch("/api/cerebro", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ cerebro }) });
+        if (!MODO_INDEPENDENTE) {
+          await fetch("/api/cerebro", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ cerebro }) });
+        }
       } catch { /* cérebro ilegível no backup: o resto entra mesmo assim */ }
       continue;
     }
@@ -376,6 +499,7 @@ export async function importarTudo(texto: string, agora = Date.now()): Promise<n
 
 /** Volta para um backup do servidor. A página precisa ser recarregada depois. */
 export async function restaurarDoServidor(backup: string): Promise<number> {
+  if (MODO_INDEPENDENTE) throw new Error("No modo independente não há backup no servidor. Importe o arquivo de backup deste aparelho.");
   await gravarPendentes();
   const resposta = await fetch("/api/cofre/restaurar", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ backup }) });
   const dados = (await resposta.json().catch(() => ({}))) as { restauradas?: string[]; error?: string };

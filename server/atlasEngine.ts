@@ -1,6 +1,8 @@
 import type { Express, Request, Response } from "express";
 import { falarComOpenRouter, getOpenRouterKeys } from "./liaProxy";
-import { ATLAS_SHAPE_INSTRUCTION, ATLAS_SPEC_SCHEMA, normalizeAtlasSpec, type AtlasSpec } from "../shared/atlasSpec";
+import { ATLAS_SHAPE_INSTRUCTION, ATLAS_SPEC_SCHEMA, normalizeAtlasSpec, validateAtlasSpec, type AtlasSpec } from "../shared/atlasSpec";
+
+export { validateAtlasSpec };
 import { repairTruncatedJson } from "../shared/jsonRepair";
 import { filaDeMotores } from "../shared/liaMotores";
 import { filaViva, raciocinioObrigatorio } from "./motoresCatalogo";
@@ -13,26 +15,6 @@ const words = (value: unknown) => Array.isArray(value) ? value.map(text).filter(
 export function isAtlasIntent(value: unknown): value is Intent {
   const item = asRecord(value);
   return Boolean(item && text(item.objective) && text(item.expectedResult) && words(item.successCriteria).length);
-}
-
-export function validateAtlasSpec(value: unknown) {
-  const spec = asRecord(value);
-  const identity = asRecord(spec?.identity);
-  const flow = asRecord(spec?.flow);
-  const validation = asRecord(spec?.validation);
-  const inputs = Array.isArray(spec?.inputs) ? spec.inputs : [];
-  const processing = words(spec?.processing);
-  const rules = Array.isArray(spec?.rules) ? spec.rules : [];
-  const outputs = Array.isArray(spec?.outputs) ? spec.outputs : [];
-  const missing = words(validation?.missingDependencies);
-  const issues: string[] = [];
-  if (!text(identity?.name) || !text(identity?.purpose) || !text(identity?.description)) issues.push("identity");
-  if (!inputs.length) issues.push("inputs");
-  if (processing.length < 2) issues.push("processing");
-  if (!rules.length) issues.push("rules");
-  if (!outputs.length) issues.push("outputs");
-  if (!flow || !text(flow.input) || !text(flow.processing) || !text(flow.rules) || !text(flow.result)) issues.push("flow");
-  return { valid: !issues.length && !missing.length, issues, missingDependencies: missing };
 }
 
 /**

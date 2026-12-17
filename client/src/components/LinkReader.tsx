@@ -5,15 +5,16 @@ import { streamWithLia } from "../lib/liaRuntime";
 import { learnerContext } from "../lib/learner";
 import { startJob } from "../lib/backgroundJobs";
 import { useJob } from "../lib/useJob";
+import { lerPagina, paginaDeTextoColado, type PaginaLida } from "../lib/readerRuntime";
+import { MODO_INDEPENDENTE } from "../lib/runtimeMode";
 
-type Source = { url: string; title: string; text: string; chars: number; embeddable?: boolean };
+type Source = PaginaLida;
 
 /**
  * Navegador interno.
  *
- * Ao abrir um link, o servidor lê a página e a LIA monta primeiro uma
- * estrutura curta e direta do conteúdo — o aluno entende do que se trata antes
- * de encarar o texto inteiro. O original continua a um clique.
+ * Ao abrir um link, o PC lê pelo servidor e o celular independente tenta
+ * direto. Quando o site bloqueia, colar o texto mantém o estudo andando.
  */
 export function LinkReader({
   url,
@@ -30,6 +31,7 @@ export function LinkReader({
   const [error, setError] = useState<string | null>(null);
   const [tab, setTab] = useState<"estudo" | "pagina" | "texto">("estudo");
   const [blocked, setBlocked] = useState(false);
+  const [textoColado, setTextoColado] = useState("");
 
   const jobKey = `leitura:${url}`;
   const job = useJob(jobKey);
@@ -40,13 +42,7 @@ export function LinkReader({
       setError(null);
       setSource(null);
       try {
-        const response = await fetch("/api/read-url", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ url }),
-        });
-        const data = (await response.json()) as Source & { error?: string };
-        if (!response.ok) throw new Error(data.error || "Não consegui abrir esta página.");
+        const data = await lerPagina(url);
         if (!alive) return;
         setSource(data);
         summarize(data);
@@ -57,6 +53,17 @@ export function LinkReader({
     return () => { alive = false; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [url]);
+
+  function usarTextoColado() {
+    try {
+      const data = paginaDeTextoColado(url, title || "Texto colado", textoColado);
+      setError(null);
+      setSource(data);
+      summarize(data);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Não consegui usar esse texto.");
+    }
+  }
 
   function summarize(from: Source) {
     void startJob(`leitura:${from.url}`, `Resumindo ${from.title || "página"}`, async (onDelta) => {
@@ -93,7 +100,26 @@ export function LinkReader({
         </header>
 
         <div className="reader-body">
-          {error && <p className="course-error">{error}</p>}
+          {error && (
+            <div className="reader-colado">
+              <p className="course-error">{error}</p>
+              {MODO_INDEPENDENTE && (
+                <>
+                  <label htmlFor="reader-texto-colado">Cole o texto da página</label>
+                  <textarea
+                    id="reader-texto-colado"
+                    value={textoColado}
+                    onChange={(event) => setTextoColado(event.target.value)}
+                    placeholder="Abra o original, copie o trecho principal e cole aqui."
+                    rows={6}
+                  />
+                  <button type="button" onClick={usarTextoColado} disabled={textoColado.trim().length < 40}>
+                    Estudar texto colado
+                  </button>
+                </>
+              )}
+            </div>
+          )}
 
           {!error && !source && (
             <p className="reader-loading"><Loader2 size={16} className="spin" /> abrindo a página…</p>

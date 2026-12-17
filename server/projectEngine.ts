@@ -1,6 +1,8 @@
 import type { Express, Request, Response } from "express";
 import { falarComOpenRouter, getOpenRouterKeys } from "./liaProxy";
-import { PROJECT_SHAPE_INSTRUCTION, PROJECT_SPEC_SCHEMA, normalizeProjectSpec, type ProjectSpec } from "../shared/projectSpec";
+import { PROJECT_SHAPE_INSTRUCTION, PROJECT_SPEC_SCHEMA, normalizeProjectSpec, validateProjectSpec, type ProjectSpec } from "../shared/projectSpec";
+
+export { validateProjectSpec };
 import { extractJson } from "./atlasEngine";
 import { filaDeMotores } from "../shared/liaMotores";
 import { filaViva, raciocinioObrigatorio } from "./motoresCatalogo";
@@ -13,24 +15,6 @@ const words = (value: unknown) => Array.isArray(value) ? value.map(text).filter(
 export function isProjectIntent(value: unknown): value is ProjectIntent {
   const item = asRecord(value);
   return Boolean(item && text(item.objective) && text(item.expectedResult) && (item.area === "engenharia" || item.area === "uefn"));
-}
-
-export function validateProjectSpec(value: unknown) {
-  const spec = asRecord(value);
-  const identity = asRecord(spec?.identity);
-  const validation = asRecord(spec?.validation);
-  const structure = Array.isArray(spec?.structure) ? spec.structure : [];
-  const files = Array.isArray(spec?.files) ? spec.files : [];
-  const missing = words(validation?.missingSteps);
-  const issues: string[] = [];
-  if (!text(identity?.name) || !text(identity?.purpose) || !text(identity?.description)) issues.push("identity");
-  if (!structure.length) issues.push("structure");
-  if (!files.length) issues.push("files");
-  // Todo arquivo com conteúdo precisa aparecer na árvore — senão o aluno vê um
-  // arquivo surgir do nada ao extrair o zip, sem a pasta que o description prometeu.
-  const caminhosDaArvore = new Set(structure.map((item) => text(asRecord(item)?.path)));
-  if (files.some((item) => !caminhosDaArvore.has(text(asRecord(item)?.path)))) issues.push("filesMatchStructure");
-  return { valid: !issues.length && !missing.length, issues, missingSteps: missing };
 }
 
 /** Os motores que o Construtor de projeto tenta, mesmo padrão do Atlas. */

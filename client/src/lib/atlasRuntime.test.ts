@@ -19,6 +19,17 @@ const intent = {
   missingInformation: [],
 };
 
+const specValida = (nome = "Revisão TypeScript") => ({
+  identity: { name: nome, purpose: "Revisar com prática", description: "Módulo de revisão", category: "Estudo" },
+  inputs: [{ name: "objetivo", type: "texto", required: true, format: "livre", description: "Meta" }],
+  processing: ["diagnosticar", "praticar"],
+  rules: [{ name: "ritmo", condition: "errou", behavior: "revisar" }],
+  outputs: [{ name: "plano", type: "texto", format: "lista", description: "Plano", condition: "sempre" }],
+  flow: { input: "objetivo", processing: "prática", rules: "ritmo", result: "plano" },
+  dependencies: [],
+  validation: { missingDependencies: [] },
+});
+
 describe("buildWithAtlas", () => {
   afterEach(() => {
     completeWithLia.mockReset();
@@ -46,7 +57,7 @@ describe("buildWithAtlas", () => {
 
   it("mantém a geração disponível pela LIA quando a rota local não responde", async () => {
     vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new Error("servidor indisponível")));
-    completeWithLia.mockResolvedValue({ text: JSON.stringify({ identity: { name: "Revisão TypeScript via LIA" } }) });
+    completeWithLia.mockResolvedValue({ text: JSON.stringify(specValida("Revisão TypeScript via LIA")) });
 
     const spec = await buildWithAtlas(intent) as { identity: { name: string } };
     expect(spec.identity.name).toBe("Revisão TypeScript via LIA");
@@ -56,7 +67,9 @@ describe("buildWithAtlas", () => {
   it("normaliza a resposta da reserva em vez de descartá-la por causa do nome do campo", async () => {
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: false, json: async () => ({ error: "tempo excedido" }) }));
     // Esta é a forma que fazia o Atlas falhar: "title" no lugar de "name".
-    completeWithLia.mockResolvedValue({ text: JSON.stringify({ identity: { title: "Plano alternativo", description: "curso" } }) });
+    const alternativa = specValida("Plano alternativo") as unknown as { identity: Record<string, string> };
+    alternativa.identity = { title: "Plano alternativo", description: "curso" };
+    completeWithLia.mockResolvedValue({ text: JSON.stringify(alternativa) });
 
     const spec = await buildWithAtlas(intent) as { identity: { name: string; purpose: string } };
     expect(spec.identity.name).toBe("Plano alternativo");
@@ -66,7 +79,7 @@ describe("buildWithAtlas", () => {
 
   it("pede o formato ao modelo em vez de torcer para ele acertar", async () => {
     vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new Error("sem servidor")));
-    completeWithLia.mockResolvedValue({ text: JSON.stringify({ identity: { name: "n" } }) });
+    completeWithLia.mockResolvedValue({ text: JSON.stringify(specValida("n")) });
 
     await buildWithAtlas(intent);
     const pedido = completeWithLia.mock.calls[0][0];

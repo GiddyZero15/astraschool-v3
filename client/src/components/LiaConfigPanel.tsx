@@ -1,17 +1,28 @@
 import React from "react";
 import { useState } from "react";
-import { Check, Cpu, SlidersHorizontal, X, Zap } from "lucide-react";
+import { Check, Cpu, ExternalLink, KeyRound, ShieldCheck, SlidersHorizontal, Trash2, X, Zap } from "lucide-react";
 import { getLiaSettings, LIASettings, saveLiaSettings } from "../lib/liaRuntime";
 import { MOTORES, motorVivo, type MotorDoCatalogo } from "@shared/liaMotores";
 import { useMotores } from "../lib/motoresCatalogo";
 import { CabecalhoDoCatalogo, DetalhesDoMotor, FilaDeMotores } from "./CatalogoDeMotores";
+import { MODO_INDEPENDENTE } from "../lib/runtimeMode";
+import {
+  apagarChaveOpenRouter,
+  assinarChaveOpenRouter,
+  chaveOpenRouter,
+  persistenciaDaChave,
+  salvarChaveOpenRouter,
+  temChaveOpenRouter,
+  testarChaveOpenRouter,
+  type PersistenciaDaChave,
+} from "../lib/openRouterKey";
 
 /**
  * Escolha do motor da LIA.
  *
- * O aluno não digita chave nenhuma — elas ficam no servidor. Aqui ele só
- * escolhe entre os motores disponíveis, com uma descrição do que cada um faz
- * melhor, e opcionalmente fixa um motor por tipo de tarefa.
+ * No PC, a chave fica no servidor. No celular independente, a pessoa informa
+ * a própria chave nesta tela e ela fica só naquele aparelho/navegador. Nos
+ * dois modos, aqui também se escolhe o motor por tipo de tarefa.
  *
  * A lista é a do OpenRouter AGORA, não uma lista escrita à mão: motor gratuito
  * some sem aviso, e mostrar um que saiu do ar seria convidar o aluno a escolhê-lo.
@@ -62,7 +73,137 @@ export function motoresParaEscolher(catalogo: { motores: MotorDoCatalogo[] } | n
   return [...medidos, ...outros];
 }
 
+function ConfiguracaoDaChave({ registrarSalvarPendente }: { registrarSalvarPendente: (salvar: (() => boolean) | null) => void }) {
+  const [configurada, setConfigurada] = useState(() => temChaveOpenRouter());
+  const [persistencia, setPersistencia] = useState<PersistenciaDaChave>(() => persistenciaDaChave() ?? "aparelho");
+  const [novaChave, setNovaChave] = useState("");
+  const [mensagem, setMensagem] = useState<{ tom: "ok" | "erro"; texto: string } | null>(null);
+  const [testando, setTestando] = useState(false);
+
+  React.useEffect(() => assinarChaveOpenRouter(() => {
+    setConfigurada(temChaveOpenRouter());
+    setPersistencia(persistenciaDaChave() ?? "aparelho");
+  }), []);
+
+  // O botão Salvar do rodapé também vale para a chave digitada aqui: ninguém
+  // deve fechar a janela achando que salvou e perder a chave colada.
+  React.useEffect(() => {
+    registrarSalvarPendente(() => {
+      try {
+        if (novaChave.trim()) {
+          salvarChaveOpenRouter(novaChave, persistencia);
+          setNovaChave("");
+        } else if (configurada && persistenciaDaChave() !== persistencia) {
+          const atual = chaveOpenRouter();
+          if (atual) salvarChaveOpenRouter(atual, persistencia);
+        }
+        return true;
+      } catch (erro) {
+        setMensagem({ tom: "erro", texto: erro instanceof Error ? erro.message : "Não consegui guardar a chave." });
+        return false;
+      }
+    });
+    return () => registrarSalvarPendente(null);
+  }, [novaChave, persistencia, configurada, registrarSalvarPendente]);
+
+  function salvar() {
+    try {
+      salvarChaveOpenRouter(novaChave, persistencia);
+      setNovaChave("");
+      setMensagem({ tom: "ok", texto: persistencia === "aparelho" ? "Chave guardada neste aparelho." : "Chave guardada só nesta sessão." });
+    } catch (erro) {
+      setMensagem({ tom: "erro", texto: erro instanceof Error ? erro.message : "Não consegui guardar a chave." });
+    }
+  }
+
+  async function testar() {
+    setTestando(true);
+    setMensagem(null);
+    try {
+      if (novaChave.trim()) salvarChaveOpenRouter(novaChave, persistencia);
+      await testarChaveOpenRouter();
+      setNovaChave("");
+      setMensagem({ tom: "ok", texto: "Chave conferida no OpenRouter. A LIA já pode responder neste aparelho." });
+    } catch (erro) {
+      setMensagem({ tom: "erro", texto: erro instanceof Error ? erro.message : "Não consegui conferir a chave." });
+    } finally {
+      setTestando(false);
+    }
+  }
+
+  function apagar() {
+    apagarChaveOpenRouter();
+    setNovaChave("");
+    setMensagem({ tom: "ok", texto: "Chave apagada deste aparelho. A LIA fica pausada até você informar outra." });
+  }
+
+  return (
+    <section className="lia-chave" aria-label="Sua chave do OpenRouter">
+      <div className="lia-chave-topo">
+        <KeyRound size={18} aria-hidden="true" />
+        <div>
+          <b>{configurada ? "Sua chave está configurada" : "Falta a sua chave da LIA"}</b>
+          <p>
+            Neste modo não há servidor do AstraSchool: o celular fala direto com o OpenRouter usando a sua conta.
+            Os motores mostrados abaixo são gratuitos, mas o uso conta na sua cota e qualquer crédito consumido é da sua conta.
+          </p>
+        </div>
+      </div>
+
+      <label className="lia-chave-campo">
+        <span>{configurada ? "Trocar a chave" : "Chave do OpenRouter"}</span>
+        <input
+          type="password"
+          value={novaChave}
+          onChange={(event) => setNovaChave(event.target.value)}
+          placeholder={configurada ? "Cole uma nova chave para trocar" : "Cole a chave criada no OpenRouter"}
+          autoComplete="off"
+          autoCapitalize="none"
+          spellCheck={false}
+        />
+      </label>
+
+      <div className="lia-chave-persistencia" role="radiogroup" aria-label="Onde guardar a chave">
+        <label>
+          <input type="radio" name="persistencia-chave" checked={persistencia === "aparelho"} onChange={() => setPersistencia("aparelho")} />
+          <span><b>Lembrar neste aparelho</b><small>Continua depois de fechar o app, neste navegador.</small></span>
+        </label>
+        <label>
+          <input type="radio" name="persistencia-chave" checked={persistencia === "sessao"} onChange={() => setPersistencia("sessao")} />
+          <span><b>Só nesta sessão</b><small>Some ao fechar o navegador/app.</small></span>
+        </label>
+      </div>
+
+      <p className="lia-chave-aviso">
+        <ShieldCheck size={15} aria-hidden="true" />
+        <span>
+          A chave fica só neste aparelho/navegador, fora do backup. Ela não vai para o GitHub nem para um servidor do AstraSchool.
+          Para se proteger, crie a chave com limite de gasto no OpenRouter.
+        </span>
+      </p>
+
+      <div className="lia-chave-acoes">
+        <a href="https://openrouter.ai/keys" target="_blank" rel="noopener noreferrer">
+          Criar ou ver minha chave <ExternalLink size={13} aria-hidden="true" />
+        </a>
+        <button type="button" onClick={salvar} disabled={!novaChave.trim()}>Salvar chave</button>
+        <button type="button" onClick={() => void testar()} disabled={testando || (!configurada && !novaChave.trim())}>
+          {testando ? "Conferindo…" : "Salvar e testar"}
+        </button>
+        {configurada && (
+          <button type="button" className="perigo" onClick={apagar}><Trash2 size={14} aria-hidden="true" /> Apagar chave</button>
+        )}
+      </div>
+      {mensagem && <p className={`lia-chave-mensagem ${mensagem.tom}`} role="status">{mensagem.texto}</p>}
+    </section>
+  );
+}
+
 export function LiaConfigPanel({ open, onClose, onSaved }: { open: boolean; onClose: () => void; onSaved: () => void }) {
+  const salvarChavePendente = React.useRef<(() => boolean) | null>(null);
+  const registrarSalvarPendente = React.useCallback((salvar: (() => boolean) | null) => {
+    salvarChavePendente.current = salvar;
+  }, []);
   const [draft, setDraft] = useState<LIASettings>(() => getLiaSettings());
   const [abertoAntes, setAbertoAntes] = useState(open);
   const { catalogo, carregando, erro, atualizar } = useMotores();
@@ -82,6 +223,7 @@ export function LiaConfigPanel({ open, onClose, onSaved }: { open: boolean; onCl
   const auto = draft.auto !== false;
 
   function save() {
+    if (MODO_INDEPENDENTE && salvarChavePendente.current && !salvarChavePendente.current()) return;
     const roles = Object.fromEntries(ROLES.map((role) => [role.id, motorVivo(draft.roles?.[role.id])])) as LIASettings["roles"];
     saveLiaSettings({ ...draft, model: selected || undefined, auto, roles });
     onSaved();
@@ -89,20 +231,27 @@ export function LiaConfigPanel({ open, onClose, onSaved }: { open: boolean; onCl
   }
 
   return (
-    <div className="lia-config-backdrop" role="dialog" aria-modal="true" aria-label="Motor da LIA">
+    <div className="lia-config-backdrop" role="dialog" aria-modal="true" aria-label={MODO_INDEPENDENTE ? "Chave e motor da LIA" : "Motor da LIA"}>
       <section className="lia-config">
         <header>
           <div>
-            <span><SlidersHorizontal size={14} /> MOTOR DA LIA</span>
-            <h3>Qual cérebro a LIA usa</h3>
+            <span><SlidersHorizontal size={14} /> {MODO_INDEPENDENTE ? "CHAVE E MOTOR DA LIA" : "MOTOR DA LIA"}</span>
+            <h3>{MODO_INDEPENDENTE ? "Sua chave e o cérebro da LIA" : "Qual cérebro a LIA usa"}</h3>
           </div>
           <button onClick={onClose} aria-label="Fechar"><X size={18} /></button>
         </header>
 
-        <p>
-          Todos os motores são gratuitos e já vêm configurados — você não precisa cadastrar nada.
-          No Automático a LIA escolhe sozinha; escolha um motor só se quiser fixar.
-        </p>
+        {MODO_INDEPENDENTE ? (
+          <>
+            <ConfiguracaoDaChave registrarSalvarPendente={registrarSalvarPendente} />
+            <p>Os motores abaixo são os gratuitos do catálogo. No Automático a LIA escolhe sozinha; escolha um motor só se quiser fixar.</p>
+          </>
+        ) : (
+          <p>
+            Todos os motores são gratuitos e já vêm configurados — você não precisa cadastrar nada.
+            No Automático a LIA escolhe sozinha; escolha um motor só se quiser fixar.
+          </p>
+        )}
 
         <CabecalhoDoCatalogo catalogo={catalogo} carregando={carregando} erro={erro} onAtualizar={atualizar} />
         {catalogo && (
@@ -166,7 +315,7 @@ export function LiaConfigPanel({ open, onClose, onSaved }: { open: boolean; onCl
 
         <footer>
           <button className="lia-config-cancel" onClick={onClose}>Cancelar</button>
-          <button className="lia-config-save" onClick={save}><Check size={16} /> Salvar</button>
+          <button className="lia-config-save" onClick={save}><Check size={16} /> {MODO_INDEPENDENTE ? "Salvar chave e motor" : "Salvar"}</button>
         </footer>
       </section>
     </div>

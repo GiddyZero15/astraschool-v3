@@ -153,10 +153,41 @@ function vitePluginZerosDebugCollector(): Plugin {
 // O plugin de runtime do template de origem saiu daqui: não fazia falta
 // nenhuma para o app rodar local e carregava o nome da plataforma para dentro
 // do projeto. A dependência também foi removida do package.json.
-const plugins = [react(), tailwindcss(), jsxLocPlugin(), vitePluginZerosDebugCollector()];
 
-export default defineConfig({
-  plugins,
+const modoIndependente = ["1", "true"].includes(
+  String(process.env.VITE_ASTRASCHOOL_STANDALONE ?? "").toLowerCase(),
+);
+
+function normalizarBase(valor: string | undefined): string {
+  const base = valor?.trim() || (modoIndependente ? "/astraschool-v3/" : "/");
+  if (base === "." || base === "./") return "./";
+  return `/${base.replace(/^\/+|\/+$/g, "")}/`.replace("//", "/");
+}
+
+/** O coletor de debug é ferramenta de desenvolvimento: nunca vai no artefato. */
+function removerDebugCollectorDoBuild(): Plugin {
+  let outDir = "";
+  return {
+    name: "astraschool-remover-debug-collector",
+    apply: "build",
+    configResolved(config) {
+      outDir = config.build.outDir;
+    },
+    closeBundle() {
+      if (outDir) fs.rmSync(path.join(outDir, "__zeros__"), { recursive: true, force: true });
+    },
+  };
+}
+
+export default defineConfig(({ command }) => ({
+  // GitHub Pages serve o projeto em /astraschool-v3/; no PC a raiz continua /.
+  base: normalizarBase(process.env.VITE_BASE_PATH),
+  plugins: [
+    react(),
+    tailwindcss(),
+    ...(command === "serve" ? [jsxLocPlugin(), vitePluginZerosDebugCollector()] : []),
+    removerDebugCollectorDoBuild(),
+  ],
   resolve: {
     alias: {
       "@": path.resolve(import.meta.dirname, "client", "src"),
@@ -168,7 +199,9 @@ export default defineConfig({
   root: path.resolve(import.meta.dirname, "client"),
   publicDir: path.resolve(import.meta.dirname, "client", "public"),
   build: {
-    outDir: path.resolve(import.meta.dirname, "dist/public"),
+    outDir: process.env.ASTRASCHOOL_OUT_DIR
+      ? path.resolve(import.meta.dirname, process.env.ASTRASCHOOL_OUT_DIR)
+      : path.resolve(import.meta.dirname, "dist/public"),
     emptyOutDir: true,
   },
   server: {
@@ -181,4 +214,4 @@ export default defineConfig({
       deny: ["**/.*"],
     },
   },
-});
+}));

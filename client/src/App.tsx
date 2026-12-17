@@ -28,6 +28,7 @@ import { LIMITE_DIARIO, latenciaAtual } from "./lib/liaTelemetry";
 import { duracaoDaSessao, inicial } from "./lib/painel";
 import { estimativa, fracaoDecorrida, type TrabalhoTipo } from "./lib/liaTiming";
 import { LinkReader } from "./components/LinkReader";
+import { MODO_INDEPENDENTE } from "./lib/runtimeMode";
 import { closeReader, getReader, subscribeReader } from "./lib/readerStore";
 import "./rebuild.css";
 import "./hightech.css";
@@ -153,8 +154,8 @@ function Readouts() {
   const trabalhos = useActiveJobs();
   const latencia = latenciaAtual(telemetria);
   const ocupada = trabalhos.length > 0;
-  // A porta é a de quem está servindo a página — o `.bat` escolhe outra quando
-  // a 3020 está tomada, e mostrar um número fixo enganaria na hora do socorro.
+  // No PC, a porta ajuda no socorro. No celular independente não há servidor:
+  // o medidor diz o modo em vez de fingir uma porta.
   const porta = typeof window !== "undefined" ? window.location.port || "80" : "—";
 
   return (
@@ -165,7 +166,7 @@ function Readouts() {
       </div>
       <div className="nx-readout">LAT <b>{latencia === null ? "—" : `${latencia}ms`}</b></div>
       <div className="nx-readout">REQ <b>{telemetria.requisicoes}/{LIMITE_DIARIO}</b></div>
-      <div className="nx-readout">PORT <b>{porta}</b></div>
+      {MODO_INDEPENDENTE ? <div className="nx-readout">MODO <b>CELULAR</b></div> : <div className="nx-readout">PORT <b>{porta}</b></div>}
     </div>
   );
 }
@@ -239,8 +240,8 @@ export default function App() {
 
   useEffect(() => { localStorage.setItem(profileKey, JSON.stringify(profile)); }, [profile]);
 
-  // O cérebro mora num arquivo do servidor: na abertura, fica com o mais novo
-  // entre ele e o navegador (outra porta ou navegador limpo começariam vazios).
+  // No PC, o cérebro também mora num arquivo do servidor e a abertura fica
+  // com o mais novo. No modo independente, sincronizarCerebro é só local.
   useEffect(() => { void sincronizarCerebro(); }, []);
 
   function saveToNotebook(entry: { title: string; body: string; tags: string[] }) {
@@ -305,8 +306,8 @@ export default function App() {
 
         <Readouts />
 
-        <button className="nx-btn primary" onClick={() => setConfigOpen(true)} title="Escolher qual motor a LIA usa">
-          <SlidersHorizontal size={13} /> MOTOR DA LIA
+        <button className="nx-btn primary" onClick={() => setConfigOpen(true)} title={MODO_INDEPENDENTE ? "Configurar sua chave e o motor da LIA" : "Escolher qual motor a LIA usa"} aria-label={MODO_INDEPENDENTE ? "Chave e motor da LIA" : "Motor da LIA"}>
+          <SlidersHorizontal size={13} /> {MODO_INDEPENDENTE ? "CHAVE E MOTOR" : "MOTOR DA LIA"}
         </button>
       </header>
 

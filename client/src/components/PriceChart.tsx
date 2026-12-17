@@ -1,15 +1,14 @@
 import React, { useEffect, useId, useRef, useState } from "react";
 import { amostrar, areaDoPreco, caminhoDoPreco, faixaDaSerie, rumoDaSerie, variacaoDaSerie } from "../lib/grafico";
 import { formatMoney } from "../lib/alb5";
+import { buscarHistoricoMercado } from "../lib/marketRuntime";
 import "./price-chart.css";
 
 /**
  * O gráfico de preço do mercado.
  *
- * O servidor já servia `/api/market/history` desde sempre; a tela nunca
- * chamava, então o painel de investimentos mostrava número sem nenhuma
- * história por trás. Aqui a série vira linha — miúda dentro da tabela, grande
- * no detalhe do ativo.
+ * A série vem do servidor local ou, no celular independente, direto da fonte
+ * pública. Aqui ela vira linha — miúda dentro da tabela, grande no detalhe.
  *
  * A cor sai do RUMO da série, não de gosto: subiu é verde, caiu é âmbar, de
  * lado é o acento. Pintar de verde uma queda seria mentir em silêncio.
@@ -31,12 +30,7 @@ export async function buscarHistorico(symbol: string): Promise<number[]> {
 
   const pedido = (async () => {
     try {
-      const resposta = await fetch(`/api/market/history?symbol=${encodeURIComponent(chave)}`);
-      if (!resposta.ok) return [];
-      const dados = (await resposta.json()) as { prices?: unknown };
-      const precos = Array.isArray(dados.prices)
-        ? dados.prices.filter((n): n is number => typeof n === "number" && Number.isFinite(n))
-        : [];
+      const precos = (await buscarHistoricoMercado(chave)).filter((n) => Number.isFinite(n));
       cache.set(chave, precos);
       return precos;
     } catch {

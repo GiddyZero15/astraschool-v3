@@ -350,3 +350,70 @@
   opacity: 0.6;
 }
 .motores-atlas .motores-fila { flex: 1; min-width: 180px; }
+
+/* Chave da pessoa no modo independente */
+.lia-chave {
+  margin-top: 16px;
+  padding: 16px;
+  border: 1px solid rgba(145, 132, 217, 0.42);
+  border-radius: 14px;
+  background: rgba(145, 132, 217, 0.08);
+}
+.lia-chave-topo { display: flex; gap: 12px; align-items: flex-start; }
+.lia-chave-topo > svg { flex: 0 0 auto; margin-top: 2px; color: #b7adff; }
+.lia-chave-topo b { font-size: 1rem; }
+.lia-chave-topo p { margin: 6px 0 0; font-size: 0.86rem; line-height: 1.55; opacity: 0.78; }
+.lia-chave-campo { margin-top: 14px; }
+.lia-chave-campo input { width: 100%; box-sizing: border-box; min-height: 48px; font-size: 16px; }
+.lia-chave-persistencia { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+.lia-chave-persistencia label {
+  flex-direction: row !important;
+  align-items: flex-start;
+  gap: 10px !important;
+  min-height: 52px;
+  box-sizing: border-box;
+  padding: 11px 12px;
+  border: 1px solid rgba(255,255,255,.14);
+  border-radius: 11px;
+  background: rgba(255,255,255,.03);
+  cursor: pointer;
+}
+.lia-chave-persistencia input { width: 20px; height: 20px; margin-top: 1px; accent-color: #9184d9; }
+.lia-chave-persistencia span { display: grid; gap: 2px; opacity: 1 !important; }
+.lia-chave-persistencia small { opacity: .68; line-height: 1.4; }
+.lia-chave-aviso { display: flex; gap: 8px; margin: 12px 0 0; font-size: .82rem; line-height: 1.5; opacity: .8; }
+.lia-chave-aviso svg { flex: 0 0 auto; margin-top: 2px; }
+.lia-chave-acoes { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 14px; }
+.lia-chave-acoes a,
+.lia-chave-acoes button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  box-sizing: border-box;
+  padding: 9px 13px;
+  border-radius: 10px;
+  border: 1px solid rgba(255,255,255,.18);
+  background: rgba(255,255,255,.05);
+  color: inherit;
+  font: inherit;
+  font-size: .86rem;
+  text-decoration: none;
+  cursor: pointer;
+}
+.lia-chave-acoes button:not(.perigo) { background: rgba(145,132,217,.22); border-color: rgba(145,132,217,.55); }
+.lia-chave-acoes button:disabled { opacity: .45; cursor: not-allowed; }
+.lia-chave-acoes .perigo { color: #ffb4a2; }
+.lia-chave-mensagem { margin: 12px 0 0; padding: 10px 12px; border-radius: 10px; font-size: .86rem; line-height: 1.5; }
+.lia-chave-mensagem.ok { background: rgba(126,225,168,.12); border: 1px solid rgba(126,225,168,.4); }
+.lia-chave-mensagem.erro { background: rgba(255,107,107,.12); border: 1px solid rgba(255,107,107,.45); }
+@media (max-width: 620px) {
+  .lia-config-backdrop { padding: 10px; place-items: start center; }
+  .lia-config { padding: 18px 16px; max-height: calc(100dvh - 20px); overflow-y: auto; box-sizing: border-box; }
+  .lia-chave { padding: 14px; }
+  .lia-chave-persistencia { grid-template-columns: 1fr; }
+  .lia-chave-acoes > * { flex: 1 1 100%; }
+  .lia-config footer { flex-wrap: wrap; }
+  .lia-config footer button { flex: 1; justify-content: center; min-height: 48px; }
+}

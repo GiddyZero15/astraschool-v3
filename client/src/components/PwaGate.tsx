@@ -1,5 +1,6 @@
-import { useEffect, useState, type FormEvent, type ReactNode } from "react";
+import React, { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { isIosDevice, isStandaloneDisplay } from "@/lib/pwa";
+import { MODO_INDEPENDENTE } from "@/lib/runtimeMode";
 
 interface BeforeInstallPromptEvent extends Event {
   prompt: () => Promise<void>;
@@ -9,7 +10,7 @@ interface BeforeInstallPromptEvent extends Event {
 type GateState = "checking" | "ready" | "pairing";
 
 export default function PwaGate({ children }: { children: ReactNode }) {
-  const [state, setState] = useState<GateState>("checking");
+  const [state, setState] = useState<GateState>(MODO_INDEPENDENTE ? "ready" : "checking");
   const [code, setCode] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -18,6 +19,7 @@ export default function PwaGate({ children }: { children: ReactNode }) {
   const [online, setOnline] = useState(() => navigator.onLine);
 
   useEffect(() => {
+    if (MODO_INDEPENDENTE) return; // Pages: sem PC, sem pareamento, sem /api.
     let cancelled = false;
     fetch("/api/mobile/status", { credentials: "include", cache: "no-store" })
       .then(async (response) => {
@@ -30,7 +32,7 @@ export default function PwaGate({ children }: { children: ReactNode }) {
   }, []);
 
   useEffect(() => {
-    const standalone = isStandaloneDisplay(window.matchMedia.bind(window), (navigator as Navigator & { standalone?: boolean }).standalone);
+    const standalone = isStandaloneDisplay(window.matchMedia?.bind(window) ?? (() => ({ matches: false })), (navigator as Navigator & { standalone?: boolean }).standalone);
     const dismissedAt = Number(localStorage.getItem("astraschool.pwa.install.dismissedAt") ?? 0);
     const recentlyDismissed = Date.now() - dismissedAt < 14 * 24 * 60 * 60 * 1000;
     if (!standalone && !recentlyDismissed && isIosDevice(navigator.userAgent, navigator.platform, navigator.maxTouchPoints)) {
@@ -55,6 +57,7 @@ export default function PwaGate({ children }: { children: ReactNode }) {
 
   async function pair(event: FormEvent) {
     event.preventDefault();
+    if (MODO_INDEPENDENTE) return;
     setBusy(true);
     setError("");
     try {
@@ -112,12 +115,12 @@ export default function PwaGate({ children }: { children: ReactNode }) {
   return (
     <>
       {children}
-      {!online && <div className="pwa-offline" role="status">Offline: a interface e os dados já neste aparelho continuam disponíveis; LIA e sincronização voltam quando o servidor estiver acessível.</div>}
+      {!online && <div className="pwa-offline" role="status">{MODO_INDEPENDENTE ? "Offline: a interface e os dados deste aparelho continuam disponíveis; LIA, mercado e leitura de links voltam com a internet." : "Offline: a interface e os dados já neste aparelho continuam disponíveis; LIA e sincronização voltam quando o servidor estiver acessível."}</div>}
       {showInstall && (
         <aside className="pwa-install" aria-label="Instalar AstraSchool">
           <div>
             <strong>Instalar o AstraSchool</strong>
-            <p>{installPrompt ? "Abra como aplicativo, em tela cheia, a partir da tela inicial." : "No iPhone: toque em Compartilhar e depois em “Adicionar à Tela de Início”."}</p>
+            <p>{installPrompt ? "Abra como aplicativo, em tela cheia, a partir da tela inicial." : "No iPhone: toque em Compartilhar e depois em “Adicionar à Tela de Início”. No Android: menu do navegador → Instalar app/Adicionar à tela inicial."}</p>
           </div>
           {installPrompt && <button type="button" onClick={() => void install()}>Instalar</button>}
           <button type="button" className="pwa-dismiss" onClick={dismissInstall} aria-label="Fechar orientação de instalação">×</button>

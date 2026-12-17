@@ -189,3 +189,25 @@ Regra por área, porque misturar as duas é o erro mais comum:
 "npm install", "npm run dev", ou os passos no editor do UEFN). "risks" é o que
 pode dar errado ou limitar esse projeto — nada de encher linguiça: se não há
 risco real, a lista fica menor, não inventada.`;
+
+const registroProjeto = (value: unknown): Record<string, unknown> | null =>
+  value && typeof value === "object" && !Array.isArray(value) ? value as Record<string, unknown> : null;
+const textoProjeto = (value: unknown) => typeof value === "string" ? value.trim() : "";
+const palavrasProjeto = (value: unknown) => Array.isArray(value) ? value.map(textoProjeto).filter(Boolean) : [];
+
+/** A estrutura mínima para o projeto poder ser baixado e usado. */
+export function validateProjectSpec(value: unknown) {
+  const spec = registroProjeto(value);
+  const identity = registroProjeto(spec?.identity);
+  const validation = registroProjeto(spec?.validation);
+  const structure = Array.isArray(spec?.structure) ? spec.structure : [];
+  const files = Array.isArray(spec?.files) ? spec.files : [];
+  const missing = palavrasProjeto(validation?.missingSteps);
+  const issues: string[] = [];
+  if (!textoProjeto(identity?.name) || !textoProjeto(identity?.purpose) || !textoProjeto(identity?.description)) issues.push("identity");
+  if (!structure.length) issues.push("structure");
+  if (!files.length) issues.push("files");
+  const caminhosDaArvore = new Set(structure.map((item) => textoProjeto(registroProjeto(item)?.path)));
+  if (files.some((item) => !caminhosDaArvore.has(textoProjeto(registroProjeto(item)?.path)))) issues.push("filesMatchStructure");
+  return { valid: !issues.length && !missing.length, issues, missingSteps: missing };
+}

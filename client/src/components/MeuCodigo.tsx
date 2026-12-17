@@ -21,14 +21,14 @@ import {
 import { analisarArquivo, analisarProjeto, cursoDoProjeto, perguntarSobreOCodigo } from "../lib/meuCodigoLia";
 import type { ProjetoDeCodigo } from "@shared/codigoArquivos";
 import "../meu-codigo.css";
+import { MODO_INDEPENDENTE } from "../lib/runtimeMode";
 
 /**
  * "Meu código": o aluno manda o código DELE e a LIA estuda, explica, aponta
  * os erros e ensina a trabalhar nele.
  *
- * Três jeitos de mandar: arquivos/pasta pelo navegador, o caminho da pasta
- * que ele abre no VS Code (aí os erros abrem no VS Code na linha certa), ou
- * um repositório público do GitHub.
+ * No PC: arquivos/pasta pelo navegador, caminho da pasta do VS Code ou GitHub.
+ * No celular independente: arquivos deste aparelho ou GitHub público direto.
  */
 
 type Fonte = "arquivos" | "pasta" | "github";
@@ -55,7 +55,7 @@ export function MeuCodigo({ onAbrirArea }: { onAbrirArea?: (area: AreaId) => voi
         <span className="meucodigo-selo"><FileCode2 size={14} /> MEU CÓDIGO</span>
         <h1>A LIA estuda o seu código</h1>
         <p>
-          Mande um arquivo, uma pasta ou um repositório do GitHub. A LIA explica o que cada parte faz, aponta
+          {MODO_INDEPENDENTE ? "Mande arquivos deste aparelho ou um repositório público do GitHub. " : "Mande um arquivo, uma pasta ou um repositório do GitHub. "}A LIA explica o que cada parte faz, aponta
           os erros com a linha e o porquê, responde suas perguntas e monta um curso para você aprender a
           trabalhar nele. Arquivos de senha e chave (<code>.env</code>, <code>.pem</code>…) nunca são lidos.
         </p>
@@ -102,7 +102,9 @@ function EscolherFonte({ aoCarregar, podeCancelar, aoCancelar }: { aoCarregar: (
   return (
     <div className="meucodigo-fonte">
       <div className="meucodigo-abas" role="tablist" aria-label="De onde vem o código">
-        {([["arquivos", "Arquivos do computador", Upload], ["pasta", "Pasta do VS Code", FolderOpen], ["github", "GitHub", Github]] as const).map(([id, rotulo, Icone]) => (
+        {(MODO_INDEPENDENTE
+          ? ([["arquivos", "Arquivos deste aparelho", Upload], ["github", "GitHub público", Github]] as const)
+          : ([["arquivos", "Arquivos do computador", Upload], ["pasta", "Pasta do VS Code", FolderOpen], ["github", "GitHub", Github]] as const)).map(([id, rotulo, Icone]) => (
           <button key={id} role="tab" aria-selected={fonte === id} className={fonte === id ? "on" : ""} onClick={() => setFonte(id)}>
             <Icone size={14} /> {rotulo}
           </button>
@@ -130,7 +132,7 @@ function EscolherFonte({ aoCarregar, podeCancelar, aoCancelar }: { aoCarregar: (
         </div>
       )}
 
-      {fonte === "pasta" && (
+      {!MODO_INDEPENDENTE && fonte === "pasta" && (
         <div className="meucodigo-campo">
           <label htmlFor="meucodigo-caminho">Caminho da pasta do projeto</label>
           <div>
@@ -164,7 +166,7 @@ function EscolherFonte({ aoCarregar, podeCancelar, aoCancelar }: { aoCarregar: (
               {carregando ? <LoaderCircle size={14} className="spin" /> : <Github size={14} />} Ler repositório
             </button>
           </div>
-          <small>Também aceita o link de uma pasta ou de um arquivo do repositório. Repositório privado precisa de um GITHUB_TOKEN no .env.local.</small>
+          <small>{MODO_INDEPENDENTE ? "Também aceita link de pasta ou arquivo. Só repositório público: sem conta/token, o GitHub limita consultas por hora." : "Também aceita o link de uma pasta ou de um arquivo do repositório. Repositório privado precisa de um GITHUB_TOKEN no .env.local."}</small>
         </div>
       )}
 
@@ -229,7 +231,7 @@ function Projeto({ projeto, aoTrocar, onAbrirArea }: { projeto: ProjetoDeCodigo;
     }
   }
 
-  const linkDaPasta = projeto.origem.tipo === "pasta" ? `vscode://file/${encodeURI(projeto.origem.raiz.replace(/\\/g, "/"))}` : projeto.origem.tipo === "github" ? projeto.origem.url : null;
+  const linkDaPasta = projeto.origem.tipo === "pasta" && !MODO_INDEPENDENTE ? `vscode://file/${encodeURI(projeto.origem.raiz.replace(/\\/g, "/"))}` : projeto.origem.tipo === "github" ? projeto.origem.url : null;
 
   return (
     <div className="meucodigo-projeto">
@@ -246,7 +248,7 @@ function Projeto({ projeto, aoTrocar, onAbrirArea }: { projeto: ProjetoDeCodigo;
             <ExternalLink size={13} /> {projeto.origem.tipo === "github" ? "Abrir no GitHub" : "Abrir pasta no VS Code"}
           </a>
         )}
-        {projeto.origem.tipo !== "arquivos" && (
+        {projeto.origem.tipo !== "arquivos" && !(MODO_INDEPENDENTE && projeto.origem.tipo === "pasta") && (
           <button type="button" className="meucodigo-botao" onClick={() => void recarregar()} disabled={recarregando} title="Leu de novo depois de mudar o código">
             <RefreshCw size={13} className={recarregando ? "spin" : undefined} /> Ler de novo
           </button>

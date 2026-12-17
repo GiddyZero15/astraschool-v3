@@ -75,10 +75,11 @@ describe("sessão de revisão", () => {
 
 describe("textos de estado dos dados", () => {
   it("a faixa de baixo diz onde os dados estão", () => {
-    const base = { pendentes: 0, ultimaGravacao: null, navegadorCheio: false, restauradas: 0, pasta: null, backups: [] };
+    const base = { independente: false, pendentes: 0, ultimaGravacao: null, navegadorCheio: false, restauradas: 0, pasta: null, backups: [] };
     expect(rotuloDoCofre({ ...base, ligado: false })).toEqual({ texto: "DADOS · SÓ NO NAVEGADOR", tom: "alerta" });
     expect(rotuloDoCofre({ ...base, ligado: true, pendentes: 2 }).texto).toBe("DADOS · GRAVANDO…");
     expect(rotuloDoCofre({ ...base, ligado: true })).toEqual({ texto: "DADOS · SALVOS NO DISCO", tom: "ok" });
+    expect(rotuloDoCofre({ ...base, ligado: false, independente: true })).toEqual({ texto: "DADOS · NESTE APARELHO", tom: "ok" });
   });
 
   it("o nome do backup vira data de gente, com o motivo da cópia de emergência", () => {

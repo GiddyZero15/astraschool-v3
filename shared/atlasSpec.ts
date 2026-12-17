@@ -294,3 +294,29 @@ CAMADAS TÉCNICAS — é isto que faz o Atlas ser mais do que um resumo:
   que existiam e o TRADE-OFF assumido — o que se perdeu ao escolher.
 - "metrics": 3 a 4 formas de medir se está funcionando: nome, como medir e alvo.
 Nada de encher linguiça: se uma camada não tem risco real, não invente um.`;
+
+const registroAtlas = (value: unknown): Record<string, unknown> | null =>
+  value && typeof value === "object" && !Array.isArray(value) ? value as Record<string, unknown> : null;
+const textoAtlas = (value: unknown) => typeof value === "string" ? value.trim() : "";
+const palavrasAtlas = (value: unknown) => Array.isArray(value) ? value.map(textoAtlas).filter(Boolean) : [];
+
+/** A estrutura mínima para o Atlas virar módulo de verdade, no PC ou no celular. */
+export function validateAtlasSpec(value: unknown) {
+  const spec = registroAtlas(value);
+  const identity = registroAtlas(spec?.identity);
+  const flow = registroAtlas(spec?.flow);
+  const validation = registroAtlas(spec?.validation);
+  const inputs = Array.isArray(spec?.inputs) ? spec.inputs : [];
+  const processing = palavrasAtlas(spec?.processing);
+  const rules = Array.isArray(spec?.rules) ? spec.rules : [];
+  const outputs = Array.isArray(spec?.outputs) ? spec.outputs : [];
+  const missing = palavrasAtlas(validation?.missingDependencies);
+  const issues: string[] = [];
+  if (!textoAtlas(identity?.name) || !textoAtlas(identity?.purpose) || !textoAtlas(identity?.description)) issues.push("identity");
+  if (!inputs.length) issues.push("inputs");
+  if (processing.length < 2) issues.push("processing");
+  if (!rules.length) issues.push("rules");
+  if (!outputs.length) issues.push("outputs");
+  if (!flow || !textoAtlas(flow.input) || !textoAtlas(flow.processing) || !textoAtlas(flow.rules) || !textoAtlas(flow.result)) issues.push("flow");
+  return { valid: !issues.length && !missing.length, issues, missingDependencies: missing };
+}

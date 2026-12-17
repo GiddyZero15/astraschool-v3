@@ -2,13 +2,17 @@
 
 [Português](README.md) | **English**
 
-A local study platform built around **LIA**, an AI tutor that assesses the student's
-level, designs complete modules, writes the lessons, grades exercises, and tracks
-progress over time.
+A study platform built around **LIA**, an AI tutor that assesses the student's level,
+designs complete modules, writes the lessons, grades exercises, and tracks progress
+over time.
 
-The project is made to run on the student's own machine. The interface, the server, and
-the study data all stay local; external calls go mainly to OpenRouter's AI models and
-to market quote APIs.
+It runs in two ways:
+
+- **Independent phone mode:** **[open/install AstraSchool](https://giddyzero15.github.io/astraschool-v3/)**.
+  GitHub Pages serves only the static interface; each person uses their own OpenRouter
+  key and data stays on that device, with no one's PC left on.
+- **Local PC mode:** an Express server on the student's machine, the key in
+  `.env.local`, a disk mirror of the data, and workspace/terminal features.
 
 > A study and portfolio project by **GiddyZero15**, built as a complete application —
 > not just a screen wired to an AI API.
@@ -127,10 +131,12 @@ portfolio spreadsheet with up-to-date values.
 
 ### AI with engine failover and response repair
 
-OpenRouter keys live only on the server. LIA's proxy:
+On the PC, OpenRouter keys live only on the server. In independent phone mode, calls go
+directly from the device to OpenRouter with the person's own key. In both modes, LIA's
+queue:
 
 - picks models according to the task;
-- tries alternative engines and keys when a call fails;
+- tries alternative engines when a call fails (and alternative keys on the PC);
 - distinguishes model failures, key failures, and quota limits;
 - repairs broken JSON responses, or JSON wrapped in extra text, before validation;
 - queries a live catalog of free models and their availability.
@@ -140,12 +146,11 @@ and server.
 
 ### Local persistence with a vault
 
-Screens use `localStorage`, but a layer called the **vault** (*cofre*) mirrors the
-student's data into local files under `dados/`. This makes it possible to recover
-courses and progress even if the browser is cleared or the application opens on a
-different port.
-
-The server also keeps backups and refuses stale writes that could overwrite newer data.
+Screens use `localStorage`. On the PC, a layer called the **vault** (*cofre*) mirrors
+the student's data into local files under `dados/`, with backups. In independent phone
+mode there is no server or synchronization: data stays in that device's browser/app,
+overflow goes to IndexedDB on the same device, and moving phones/browsers uses the
+exportable backup — which never includes the key.
 
 The `dados/` folder contains personal study information and is **not versioned**.
 
@@ -157,8 +162,8 @@ in the browser trying to reach the local AI, file, and lab routes.
 
 ### Tests
 
-The repository has **71 test files** and more than **860 test cases** written with
-Vitest and Testing Library.
+The repository has **85 test files** and **893 test cases** written with Vitest and
+Testing Library.
 
 Tests focus mainly on the parts that can fail silently: the spreadsheet engine, course
 generation, practice and review, persistence, proxies, market, lab, Atlas, the project
@@ -169,9 +174,9 @@ builder, and shared rules.
 | Part | Technologies |
 |---|---|
 | Interface | React 19, TypeScript, Vite, Tailwind CSS, Radix UI, Lucide |
-| Client state and data | React Query, tRPC Client, Zod, SuperJSON |
+| Client state and data | `localStorage`/IndexedDB, Zod |
 | Server | Node.js, Express, tRPC |
-| AI | OpenRouter, with a server-side proxy and model selection |
+| AI | OpenRouter: PC proxy or direct calls with the person’s own key on the phone |
 | Optional database | MySQL with Drizzle ORM |
 | Code in the browser | Web Workers, Pyodide, and sql.js |
 | Charts and content | Recharts, Mermaid, and Streamdown |
@@ -304,42 +309,97 @@ pnpm start
 The build outputs the interface and the server into `dist/`. The `pnpm start` command
 runs the compiled server in production mode.
 
-## PWA on Android and iPhone
+## Independent PWA on Android and iPhone
 
-AstraSchool can be installed as a PWA, but it remains a local application:
-**the PC must stay on with the server running** for LIA, synchronization,
-market data, and other `/api` routes. Offline, the service worker opens the
-previously visited interface and data already stored on the device; API and
-LIA responses are never cached.
+**Installable link:** https://giddyzero15.github.io/astraschool-v3/
 
-By default, the server listens only on `127.0.0.1`. To use it from a phone,
-explicitly enable mobile mode in the PC's `.env.local`:
+This is the **each phone independent** mode: GitHub Pages hosts only the static
+interface files. There is no AstraSchool server, no PC needs to stay on, and no one
+else's key is embedded. LIA talks directly from the phone to OpenRouter using the
+account of the person using it.
 
-```dotenv
-ASTRASCHOOL_MOBILE_MODE=1
-ASTRASCHOOL_MOBILE_PAIRING_TOKEN=<redacted>
+### Install
+
+- **Android/Chrome:** open the link, tap **Install** when AstraSchool or Chrome offers
+  it, or use the browser menu > **Install app/Add to Home screen**.
+- **iPhone/Safari:** open the link, tap **Share** > **Add to Home Screen** > **Add**.
+
+Installing is optional: the link also works directly in the browser.
+
+### Set up your own LIA key
+
+1. Create an account/key at https://openrouter.ai/keys. Recommended: create the key
+   with a **spending limit** on OpenRouter.
+2. In AstraSchool, open **CHAVE E MOTOR** (“Key and engine”) at the top.
+3. Paste the key into the masked field, choose **Remember on this device** or **This
+   session only**, and tap **Save and test** (or **Save key and engine** in the footer).
+4. To remove it, return to the same screen and tap **Delete key**.
+
+The screen shows free engines from the live catalog, but usage counts against the
+person's account quota; any credits consumed belong to that account. The key stays only
+on that device/browser, outside the exportable backup, and never goes to GitHub or an
+AstraSchool server. Remembering it on the device is convenience, not a strong vault:
+anyone with access to the unlocked browser can use the app; session-only disappears when
+the browser/app closes.
+
+### Where data lives and what works offline
+
+Courses, LIA's Brain, schedule, finances, spreadsheet, portfolio, and progress stay on
+this device (`localStorage`, with IndexedDB for overflow). **There is no automatic
+synchronization:** switching phones or browsers does not carry data by itself. Use
+**Your data > Download backup** on the old device and **Import backup** on the new one;
+the file does not include the key, so the key is entered again on the new device.
+
+Offline, after the first visit, the stored interface and data already on the device
+open; saved lessons/material, schedule, finances, spreadsheet, and the JS/TS/SQL lab
+remain usable as already loaded. LIA, the engine catalog, market data, link reading,
+GitHub, and Python's first load need internet. LIA/market/GitHub responses and any key
+or student data never enter the service-worker cache.
+
+### Real limitations of independent mode
+
+- Without an OpenRouter key, LIA does not answer; the local remainder still opens.
+- Free engines can get congested, leave the catalog, or hit the account quota.
+- Direct market data: FX and crypto come from public sources; stocks use the public
+  source when it allows access without a token. A symbol without a quote is shown as
+  such — the app does not invent prices; the manual portfolio remains saved.
+- Link reading tries directly from the phone. A site that blocks cross-origin reading
+  (CORS), requires login, or is video/PDF needs the real alternative: open the original,
+  copy the text, and paste it into AstraSchool.
+- My code accepts files/folders chosen on this device and **public** GitHub repositories
+  directly; private repositories do not open without an account/token and GitHub limits
+  public queries per hour. A typed PC folder path cannot be read.
+- Lab: JavaScript, TypeScript, Python, and SQL run on the device. Python downloads
+  Pyodide (about 10 MB) the first time. Other languages are for writing,
+  downloading/copying, and LIA analysis. There is no opening a PC terminal, folder, or
+  VS Code.
+- Clearing browser/app data can erase that device's study data. A downloaded backup is
+  the copy the person controls.
+
+### Difference from local PC mode
+
+|  | Independent phone | Local PC |
+|---|---|---|
+| Hosting | GitHub Pages, interface only | Express server on the machine |
+| LIA key | The person's own, on the device | In the PC's `.env.local` |
+| Data | On this device; manual backup | Browser + mirror under `dados/` |
+| PC left on | Not required | Required for LIA/local routes |
+| Workspace/terminal/VS Code | No | Yes |
+| Typed folder path | No | Yes |
+| Link reading | Direct when the site allows; otherwise paste text | Through the local server |
+| Market | Direct public sources, with limits | Local proxy |
+
+The older phone-to-PC pairing mode still exists for local use: set
+`ASTRASCHOOL_MOBILE_MODE=1` and a random 32+ character
+`ASTRASCHOOL_MOBILE_PAIRING_TOKEN` in `.env.local`, run `pnpm build` + `pnpm start`, and
+open the PC address behind HTTPS/a secure tunnel. It is optional and is not used by the
+GitHub Pages link.
+
+To generate the Pages artifact locally:
+
+```bash
+pnpm build:pages
 ```
-
-Use a random token with at least 32 characters. Without one, the server
-refuses to expose itself. Then run the production build (`pnpm build` and
-`pnpm start`) and open the PC address on the phone. On the first visit, enter
-the token on the pairing screen. The token is not embedded in the app: the
-server creates an `HttpOnly`, `SameSite=Strict` session cookie valid for 30
-days. Rotating the token on the PC invalidates paired sessions.
-
-For installation and service-worker registration outside `localhost`, Android
-and iPhone require **HTTPS** (or a private network/secure tunnel that provides
-HTTPS, such as an authenticated tunnel). Opening `http://PC-IP:3000` on the
-same Wi-Fi may load the interface and pair, but the browser may not offer
-installation or a service worker. Do not expose the port directly to the
-internet without HTTPS and a clear understanding of the risk: authenticated
-routes include local lab features.
-
-- **Android/Chrome:** open the HTTPS address, tap **Install** when AstraSchool
-  or Chrome offers it, or use the browser menu > **Install app/Add to Home
-  screen**.
-- **iPhone/Safari:** open the HTTPS address, tap **Share** > **Add to Home
-  Screen** > **Add**.
 
 ## Environment variables
 
@@ -347,7 +407,7 @@ The documented variables are in [`.env.example`](.env.example):
 
 | Variable | Purpose |
 |---|---|
-| `OPENROUTER_API_KEY` | Main AI key, used only on the server |
+| `OPENROUTER_API_KEY` | Main AI key in PC mode, used only on the server |
 | `OPENROUTER_API_KEY_2` | Optional alternative key |
 | `DATABASE_URL` | Optional MySQL connection |
 | `PORT` | Preferred server port |
@@ -385,7 +445,8 @@ infrastructure. Courses, progress, and other study data do not depend on this da
 
 ## Project status and limitations
 
-- It is a local study and portfolio application, not a public multi-user service.
+- It is a study and portfolio application with local and independent PWA modes, not a
+  public multi-user service with accounts or synchronization.
 - LIA's features depend on the availability and limits of OpenRouter's models. Free
   models can leave the catalog, get congested, or hit the account's daily quota.
 - Quotes depend on external APIs and can be delayed or unavailable.
@@ -395,8 +456,9 @@ infrastructure. Courses, progress, and other study data do not depend on this da
   run inside AstraSchool.
 - The MySQL database and part of the OAuth infrastructure are optional and are not the
   core of the current product.
-- Local data stays on the student's machine; backing up the `dados/` folder remains
-  the user's responsibility.
+- In independent mode, data and key stay on the person's device; without a downloaded
+  backup, clearing the browser/app can erase study data. On the PC, backing up `dados/`
+  remains the user's responsibility.
 
 ## License
 

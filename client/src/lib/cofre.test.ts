@@ -11,6 +11,7 @@ import {
   importarTudo,
   lerArquivoDeBackup,
 } from "./cofre";
+import { apagarChaveOpenRouter, salvarChaveOpenRouter } from "./openRouterKey";
 
 /** Um servidor de mentira com o mesmo contrato do cofre de verdade. */
 function servidor(inicial: Record<string, { em: number; valor: string | null }> = {}) {
@@ -47,7 +48,7 @@ function servidor(inicial: Record<string, { em: number; valor: string | null }> 
 }
 
 beforeEach(() => { localStorage.clear(); });
-afterEach(() => { desinstalarCofre(); vi.unstubAllGlobals(); vi.useRealTimers(); });
+afterEach(() => { desinstalarCofre(); apagarChaveOpenRouter(); sessionStorage.clear(); vi.unstubAllGlobals(); vi.useRealTimers(); });
 
 describe("o que vai para o cofre", () => {
   it("dados do aluno sim; Cérebro (tem arquivo próprio), telemetria e chaves de fora não", () => {
@@ -231,5 +232,23 @@ describe("backup em arquivo", () => {
     expect(localStorage.getItem("astraschool.courses")).toBe("[9]");
     expect(localStorage.getItem("token")).toBeNull();
     expect(s.arquivo.get("astraschool.courses")?.valor).toBe("[9]");
+  });
+
+  it("backup nunca leva a chave OpenRouter, nem escondida nas configurações", async () => {
+    const chave = "sk-or-v1-chave-de-teste-sem-valor-real";
+    salvarChaveOpenRouter(chave, "aparelho");
+    localStorage.setItem("astraschool.ai.settings", JSON.stringify({ apiKey: chave, model: "modelo:free" }));
+    localStorage.setItem("astraschool.notebook", `anotação com ${chave}`);
+    servidor();
+    await abrirCofre();
+    const texto = JSON.stringify(exportarTudo());
+    expect(texto).not.toContain(chave);
+    expect(texto).toContain("modelo:free");
+
+    const lido = lerArquivoDeBackup(JSON.stringify({
+      app: "astraschool", versao: 1, em: 1,
+      chaves: { "astraschool.ai.settings": JSON.stringify({ apiKeys: [chave], model: "x:free" }) },
+    }));
+    expect(JSON.stringify(lido)).not.toContain(chave);
   });
 });

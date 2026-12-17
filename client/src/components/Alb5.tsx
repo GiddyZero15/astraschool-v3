@@ -5,6 +5,8 @@ import { streamWithLia } from "../lib/liaRuntime";
 import { startJob } from "../lib/backgroundJobs";
 import { useJob } from "../lib/useJob";
 import { PriceChart, Sparkline } from "./PriceChart";
+import { buscarAtivos, buscarCambio, buscarCatalogoMercado, buscarCotacoes, buscarHistoricoMercado } from "../lib/marketRuntime";
+import { MODO_INDEPENDENTE } from "../lib/runtimeMode";
 import { Planilha } from "./Planilha";
 import {
   addPosition,
@@ -104,10 +106,8 @@ export function Alb5() {
   useEffect(() => {
     void (async () => {
       try {
-        const resposta = await fetch("/api/market/rates");
-        if (!resposta.ok) return;
-        const dados = (await resposta.json()) as { rates?: { USD?: number; EUR?: number } };
-        setTaxas({ USD: dados.rates?.USD, EUR: dados.rates?.EUR });
+        const rates = await buscarCambio();
+        setTaxas({ USD: rates.USD, EUR: rates.EUR });
         setCambioPronto(true);
         setMoedaEstado(getMoeda());
       } catch {
@@ -120,8 +120,7 @@ export function Alb5() {
   useEffect(() => {
     void (async () => {
       try {
-        const response = await fetch("/api/market/catalog");
-        const data = (await response.json()) as { totals?: { acoes: number; cripto: number }; topCripto?: string[]; topAcoes?: string[] };
+        const data = await buscarCatalogoMercado();
         setCatalog(data.totals ?? null);
         const list = [...(data.topCripto ?? []).slice(0, 8), ...(data.topAcoes ?? [])];
         if (list.length) setBoard(list);
@@ -137,9 +136,7 @@ export function Alb5() {
     setSearching(true);
     const timer = window.setTimeout(async () => {
       try {
-        const response = await fetch(`/api/market/search?q=${encodeURIComponent(term)}`);
-        const data = (await response.json()) as { results?: Array<{ symbol: string; name: string; kind: AssetKind }> };
-        setFound(data.results ?? []);
+        setFound(await buscarAtivos(term));
       } catch {
         setFound([]);
       } finally {
@@ -175,11 +172,8 @@ export function Alb5() {
     setError(null);
     try {
       const lotes = emLotesDeCodigos(ativosRef.current);
-      const respostas = await Promise.all(lotes.map(async (lote) => {
-        const response = await fetch(`/api/market/quotes?symbols=${lote.join(",")}`);
-        const data = (await response.json().catch(() => ({}))) as { quotes?: Quote[]; error?: string };
-        return response.ok ? data.quotes ?? [] : Promise.reject(new Error(data.error || "Mercado indisponível."));
-      }).map((p) => p.then((q) => ({ ok: true as const, q }), (e: unknown) => ({ ok: false as const, e }))));
+      const respostas = await Promise.all(lotes.map((lote) => buscarCotacoes(lote))
+        .map((p) => p.then((q) => ({ ok: true as const, q }), (e: unknown) => ({ ok: false as const, e }))));
       // saiu da aba, ou um pedido mais novo já respondeu: não mexe mais em estado
       if (!alive.current || pedido !== ultimoPedido.current) return;
       const cotadas = respostas.flatMap((r) => (r.ok ? r.q : []));
@@ -213,9 +207,9 @@ export function Alb5() {
     setSerie(null);
     setStatsLoading(true);
     try {
-      const response = await fetch(`/api/market/history?symbol=${code}`);
-      const data = (await response.json()) as { prices?: number[]; error?: string };
-      if (!response.ok) throw new Error(data.error || "Sem histórico.");
+      const prices = await buscarHistoricoMercado(code);
+      if (prices.length < 5) throw new Error("Histórico insuficiente para este ativo na fonte pública.");
+      const data = { prices };
       if (!alive.current) return;
       const computed = computeStats(data.prices ?? []);
       // A serie tambem alimenta o grafico: antes ela era descartada aqui e a
@@ -299,7 +293,7 @@ Não recomende operação alguma.`,
         <div>
           <span>ALB5 · MERCADO</span>
           <h1>Investimentos em tempo real</h1>
-          <p>Cotações de cripto e da B3, sua carteira e os indicadores medidos sobre o histórico real.</p>
+          <p>{MODO_INDEPENDENTE ? "Cripto e câmbio vêm direto das fontes públicas; ações aparecem quando a fonte libera sem token. Sua carteira fica neste aparelho." : "Cotações de cripto e da B3, sua carteira e os indicadores medidos sobre o histórico real."}</p>
         </div>
         <button onClick={() => void refresh()} disabled={loading}>
           <RefreshCw size={15} className={loading ? "spin" : ""} /> {loading ? "Atualizando" : "Atualizar"}

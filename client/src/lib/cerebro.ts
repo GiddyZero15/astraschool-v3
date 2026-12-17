@@ -18,6 +18,7 @@
  * Este arquivo só tem dados e regras, sem falar com a LIA, para dar para
  * testar tudo sem rede.
  */
+import { MODO_INDEPENDENTE } from "./runtimeMode";
 import type { AreaId } from "./areas";
 
 export type TipoDeLembranca = "lacuna" | "forca" | "erro" | "preferencia" | "aluno";
@@ -387,14 +388,17 @@ export function mudarCerebro(mudanca: (c: Cerebro) => Cerebro): Cerebro {
   if (typeof window !== "undefined") {
     try { window.localStorage.setItem(CHAVE_LOCAL, JSON.stringify(atual)); } catch { /* cheio: o arquivo ainda guarda */ }
     if (gravacao) clearTimeout(gravacao);
-    // Em lote: uma aula com cinco respostas seguidas grava uma vez só.
-    gravacao = setTimeout(() => { gravacao = null; void gravarNoServidor(atual); }, 800);
+    if (!MODO_INDEPENDENTE) {
+      // Em lote: uma aula com cinco respostas seguidas grava uma vez só.
+      gravacao = setTimeout(() => { gravacao = null; void gravarNoServidor(atual); }, 800);
+    }
   }
   for (const ouvinte of ouvintes) ouvinte(atual);
   return atual;
 }
 
 async function gravarNoServidor(c: Cerebro): Promise<void> {
+  if (MODO_INDEPENDENTE) return;
   try {
     await fetch("/api/cerebro", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ cerebro: c }) });
   } catch { /* servidor fora: o navegador segura até a próxima */ }
@@ -407,6 +411,7 @@ async function gravarNoServidor(c: Cerebro): Promise<void> {
  * a memória. Se o navegador é mais novo (servidor estava fora), ele sobe.
  */
 export async function sincronizarCerebro(): Promise<Cerebro> {
+  if (MODO_INDEPENDENTE) return atual;
   try {
     const resposta = await fetch("/api/cerebro");
     if (!resposta.ok) return atual;

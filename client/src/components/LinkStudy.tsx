@@ -5,15 +5,18 @@ import { streamWithLia } from "../lib/liaRuntime";
 import { learnerContext } from "../lib/learner";
 import { startJob } from "../lib/backgroundJobs";
 import { useJob } from "../lib/useJob";
+import { lerPagina, paginaDeTextoColado, type PaginaLida } from "../lib/readerRuntime";
+import { MODO_INDEPENDENTE } from "../lib/runtimeMode";
 
-type Source = { url: string; title: string; text: string; chars: number };
+type Source = PaginaLida;
 
 /**
- * Cole um link: o servidor lê a página, a LIA transforma em material de estudo
- * e a fonte fica sempre citada — nada de conteúdo sem origem.
+ * Cole um link: no PC o servidor lê a página; no celular independente, a
+ * leitura tenta direto e, quando o site bloqueia, o texto colado resolve.
  */
 export function LinkStudy({ onSaveToNotebook }: { onSaveToNotebook: (entry: { title: string; body: string; tags: string[] }) => void }) {
   const [url, setUrl] = useState("");
+  const [textoColado, setTextoColado] = useState("");
   const [source, setSource] = useState<Source | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -29,19 +32,24 @@ export function LinkStudy({ onSaveToNotebook }: { onSaveToNotebook: (entry: { ti
     setLoading(true);
     setSource(null);
     try {
-      const response = await fetch("/api/read-url", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ url: target }),
-      });
-      const data = (await response.json()) as Source & { error?: string };
-      if (!response.ok) throw new Error(data.error || "Não consegui abrir esse link.");
+      const data = await lerPagina(target);
       setSource(data);
       summarize(data);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Não consegui abrir esse link.");
     } finally {
       setLoading(false);
+    }
+  }
+
+  function estudarTextoColado() {
+    setError(null);
+    try {
+      const data = paginaDeTextoColado(url, "Texto colado", textoColado);
+      setSource(data);
+      summarize(data);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Não consegui usar esse texto.");
     }
   }
 
@@ -72,8 +80,9 @@ export function LinkStudy({ onSaveToNotebook }: { onSaveToNotebook: (entry: { ti
         <b>Aprender a partir de um link</b>
       </div>
       <p className="today-empty">
-        Cole o endereço de um artigo ou documentação: eu leio a página e transformo em material de estudo,
-        com a fonte sempre citada.
+        {MODO_INDEPENDENTE
+          ? "Cole o endereço de um artigo ou documentação. Se o site não deixar o celular ler direto, cole o texto abaixo — a LIA estuda do mesmo jeito, com a fonte citada."
+          : "Cole o endereço de um artigo ou documentação: eu leio a página e transformo em material de estudo, com a fonte sempre citada."}
       </p>
 
       <div className="linkstudy-form">
@@ -89,6 +98,22 @@ export function LinkStudy({ onSaveToNotebook }: { onSaveToNotebook: (entry: { ti
           {loading ? <Loader2 size={15} className="spin" /> : <Link2 size={15} />} Ler página
         </button>
       </div>
+
+      {MODO_INDEPENDENTE && (
+        <div className="linkstudy-colado">
+          <label htmlFor="linkstudy-texto">Ou cole o texto da página</label>
+          <textarea
+            id="linkstudy-texto"
+            value={textoColado}
+            onChange={(event) => setTextoColado(event.target.value)}
+            placeholder="Abra a página no navegador, copie o trecho principal e cole aqui."
+            rows={5}
+          />
+          <button type="button" onClick={estudarTextoColado} disabled={textoColado.trim().length < 40}>
+            Estudar texto colado
+          </button>
+        </div>
+      )}
 
       {error && <p className="course-error">{error}</p>}
 

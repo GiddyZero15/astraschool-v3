@@ -9,6 +9,7 @@ import { assinarCofre, estadoDoCofre, type EstadoDoCofre } from "../lib/cofre";
  * estiver ruim, pede atitude — por isso diz com todas as letras.
  */
 export function rotuloDoCofre(cofre: EstadoDoCofre): { texto: string; tom: "ok" | "alerta" | undefined } {
+  if (cofre.independente) return { texto: "DADOS · NESTE APARELHO", tom: "ok" };
   if (!cofre.ligado) return { texto: "DADOS · SÓ NO NAVEGADOR", tom: "alerta" };
   if (cofre.pendentes > 0) return { texto: "DADOS · GRAVANDO…", tom: undefined };
   return { texto: "DADOS · SALVOS NO DISCO", tom: "ok" };
@@ -57,7 +58,7 @@ export function StatusStrip({ versao, temDiagnostico }: { versao: string; temDia
         {temDiagnostico ? "DIAGNÓSTICO SINCRONIZADO" : "DIAGNÓSTICO PENDENTE"}
       </span>
       <span aria-hidden="true">·</span>
-      <span className={dados.tom} title={cofre.pasta ? `Cópia em ${cofre.pasta}` : "O servidor não respondeu na abertura: recarregue a página para tentar de novo."}>
+      <span className={dados.tom} title={cofre.independente ? "Sem sincronização automática: baixe o backup para trocar de aparelho." : cofre.pasta ? `Cópia em ${cofre.pasta}` : "O servidor não respondeu na abertura: recarregue a página para tentar de novo."}>
         {dados.texto}
       </span>
       <span className="grow" />
