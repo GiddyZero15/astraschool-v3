@@ -3,6 +3,15 @@ import { Send, Sparkles, Trash2 } from "lucide-react";
 import { completeWithLia } from "../lib/liaRuntime";
 import { cerebroAtual, contextoDoCerebro } from "../lib/cerebro";
 import { RichText } from "./RichText";
+import { InterruptorModoCriador } from "./ModoCriador";
+import {
+  INSTRUCAO_EXPLORACAO_MAXIMA,
+  assinarModoCriador,
+  contextoCompletoDoCerebro,
+  modoCriadorLigado,
+  motorMaisForte,
+} from "../lib/modoCriador";
+import { catalogoDeMotoresAtual } from "../lib/motoresCatalogo";
 
 /**
  * Conversar com a LIA — chat de verdade, não simulação.
@@ -49,6 +58,8 @@ export function LiaChat({ nome }: { nome?: string }) {
   const [rascunho, setRascunho] = useState("");
   const [pensando, setPensando] = useState(false);
   const [erro, setErro] = useState("");
+  const [criador, setCriador] = useState(modoCriadorLigado);
+  useEffect(() => assinarModoCriador(setCriador), []);
   const fimRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
@@ -70,9 +81,14 @@ export function LiaChat({ nome }: { nome?: string }) {
     setErro("");
     setPensando(true);
     try {
-      const contexto = contextoDoCerebro(cerebroAtual(), { assunto: texto });
+      const contexto = criador
+        ? contextoCompletoDoCerebro(cerebroAtual())
+        : contextoDoCerebro(cerebroAtual(), { assunto: texto });
       const resposta = await completeWithLia({
-        task: "chat",
+        task: criador ? "reasoning" : "chat",
+        ...(criador
+          ? { model: motorMaisForte(catalogoDeMotoresAtual()), maxTokens: 7000, temperature: 0.4 }
+          : {}),
         messages: [
           {
             role: "system",
@@ -80,9 +96,10 @@ export function LiaChat({ nome }: { nome?: string }) {
               "Você é a LIA, tutora do AstraSchool. Converse em português brasileiro, direto e concreto, como uma professora que conhece o aluno. " +
               "Use o que você lembra dele quando ajudar, sem fingir lembrar do que não está aqui. Se ele pedir um módulo novo, explique que pode criar em Construir módulo (Atlas) e ajude a desenhar o pedido. " +
               (nome ? `O nome do aluno é ${nome}. ` : "") +
+              (criador ? `${INSTRUCAO_EXPLORACAO_MAXIMA} ` : "") +
               (contexto ? `\n\nO que você lembra deste aluno:\n${contexto}` : ""),
           },
-          ...historico.slice(-12).map((m) => ({
+          ...historico.slice(criador ? -30 : -12).map((m) => ({
             role: m.de === "aluno" ? ("user" as const) : ("assistant" as const),
             content: m.texto,
           })),
@@ -116,6 +133,7 @@ export function LiaChat({ nome }: { nome?: string }) {
         )}
       </header>
 
+      <InterruptorModoCriador />
       <div className="lia-chat-corpo">
         {mensagens.length === 0 && (
           <div className="lia-chat-vazio">

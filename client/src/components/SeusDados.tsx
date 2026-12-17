@@ -9,6 +9,7 @@ import {
   restaurarDoServidor,
   usoDoNavegador,
 } from "../lib/cofre";
+import { registrarBackup, textoDoUltimoBackup, ultimoBackupEm } from "../lib/boasVindas";
 
 /**
  * "Seus dados": onde está o que o aluno construiu e como não perder.
@@ -48,6 +49,7 @@ export function SeusDados() {
     link.download = `astraschool-backup-${new Date().toISOString().slice(0, 10)}.json`;
     link.click();
     URL.revokeObjectURL(link.href);
+    registrarBackup();
     setMensagem({ tom: "ok", texto: `Backup baixado com ${Object.keys(backup.chaves).length} partes dos seus dados.` });
   }
 
@@ -121,6 +123,12 @@ export function SeusDados() {
         <div><i className={porcento > 80 ? "cheio" : undefined} style={{ width: `${porcento}%` }} /></div>
         <b className="nx-mono">{porcento}%</b>
       </div>
+
+      <p className="dados-estado">
+        {ultimoBackupEm()
+          ? <>Backup exportado: <b>{textoDoUltimoBackup()}</b>. O app lembra de novo depois de um tempo sem exportar.</>
+          : <>Você ainda não exportou backup neste aparelho. Baixe um para não perder seus estudos ao trocar de celular.</>}
+      </p>
 
       <div className="dados-acoes">
         <button type="button" className="nx-btn" onClick={baixar} disabled={ocupado}>

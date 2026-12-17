@@ -247,7 +247,7 @@ export function SeletorDeTema({ tema, onTrocar }: { tema: TemaId; onTrocar: (tem
 
 export type DestinoDoMais =
   | "cerebro" | "codigo" | "atlas" | "construtor" | "laboratorio"
-  | "caderno" | "agenda" | "perfil";
+  | "caderno" | "agenda" | "perfil" | "criador";
 
 const FERRAMENTAS: Array<{ id: DestinoDoMais; label: string; detalhe: string; icon: typeof Brain }> = [
   { id: "atlas", label: "Atlas — construir módulo", detalhe: "Atlas e LIA criam um módulo do zero", icon: Sparkles },
@@ -258,6 +258,7 @@ const FERRAMENTAS: Array<{ id: DestinoDoMais; label: string; detalhe: string; ic
   { id: "caderno", label: "Caderno", detalhe: "Definições e evidências guardadas", icon: NotebookPen },
   { id: "agenda", label: "Agenda", detalhe: "Compromissos e prazos", icon: CalendarDays },
   { id: "perfil", label: "Meu perfil", detalhe: "Diagnóstico e seus dados", icon: Compass },
+  { id: "criador", label: "Versão do criador", detalhe: "Versão, criador, novidades e links", icon: Sparkles },
 ];
 
 export function TelaMais({

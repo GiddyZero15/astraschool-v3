@@ -3,6 +3,8 @@ import { Brain, CheckCircle2, CircleX, LoaderCircle, RotateCcw, Sparkles, Trash2
 import {
   apagarLembranca,
   assinarCerebro,
+  definirPerfil,
+  lerPerfil,
   cerebroAtual,
   ensinar,
   eventosNovos,
@@ -165,6 +167,8 @@ export function Cerebro() {
           </ul>
         </section>
       )}
+
+      <PerfilDoAlunoNaTela cerebro={c} />
 
       <section className="cerebro-bloco">
         <h2>O que a LIA sabe sobre você</h2>
@@ -376,5 +380,67 @@ function Revisao({ conceito, aoTerminar }: { conceito: Conceito; aoTerminar: () 
         </div>
       )}
     </div>
+  );
+}
+
+/**
+ * Perfil explícito: o que o aluno declarou sobre si. Visível, corrigível e
+ * sem gastar pedido — a LIA usa em toda aula, mas quem manda é o aluno.
+ * Não é a LIA "virando uma IA": é memória declarada que o motor lê.
+ */
+function PerfilDoAlunoNaTela({ cerebro }: { cerebro: CerebroDados }) {
+  const salvo = lerPerfil(cerebro.perfil);
+  const [objetivo, setObjetivo] = useState(salvo.objetivo);
+  const [minutos, setMinutos] = useState(salvo.minutosPorDia ? String(salvo.minutosPorDia) : "");
+  const [jeito, setJeito] = useState(salvo.jeitoDeAprender);
+  const [prazo, setPrazo] = useState(salvo.prazo);
+  const [guardado, setGuardado] = useState(false);
+  useEffect(() => {
+    const atual = lerPerfil(cerebro.perfil);
+    setObjetivo(atual.objetivo);
+    setMinutos(atual.minutosPorDia ? String(atual.minutosPorDia) : "");
+    setJeito(atual.jeitoDeAprender);
+    setPrazo(atual.prazo);
+    // Só quando o perfil salvo muda de verdade (ex.: backup importado).
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [cerebro.perfil?.atualizadoEm]);
+  function guardar() {
+    const numero = Number(minutos);
+    mudarCerebro((c) => definirPerfil(c, {
+      objetivo,
+      minutosPorDia: Number.isFinite(numero) && numero > 0 ? numero : null,
+      jeitoDeAprender: jeito,
+      prazo,
+    }));
+    setGuardado(true);
+    window.setTimeout(() => setGuardado(false), 2500);
+  }
+  return (
+    <section className="cerebro-bloco" aria-label="Seu perfil de aluno">
+      <h2>Seu perfil de aluno</h2>
+      <p className="cerebro-nota">
+        O que você declarar aqui a LIA usa em toda aula e conversa — objetivo, tempo, jeito de aprender e prazo.
+        Fica neste aparelho, você corrige quando quiser e guardar não gasta pedido da cota.
+      </p>
+      <div className="cerebro-perfil">
+        <label>Objetivo
+          <input value={objetivo} onChange={(e) => setObjetivo(e.target.value)} maxLength={200}
+            placeholder="Ex.: conseguir um estágio remoto de programação" />
+        </label>
+        <label>Tempo por dia (minutos)
+          <input value={minutos} onChange={(e) => setMinutos(e.target.value.replace(/[^0-9]/g, ""))}
+            inputMode="numeric" placeholder="Ex.: 60" />
+        </label>
+        <label>Jeito de aprender
+          <input value={jeito} onChange={(e) => setJeito(e.target.value)} maxLength={200}
+            placeholder="Ex.: exemplo prático antes da teoria, passo a passo" />
+        </label>
+        <label>Prazo
+          <input value={prazo} onChange={(e) => setPrazo(e.target.value)} maxLength={80}
+            placeholder="Ex.: prova em dezembro" />
+        </label>
+        <button type="button" onClick={guardar}>{guardado ? "Perfil salvo ✓" : "Salvar perfil"}</button>
+      </div>
+    </section>
   );
 }
