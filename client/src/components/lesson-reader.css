@@ -262,7 +262,7 @@
 .aula-cartao.revelado { border-color: var(--nova-mint, #7ee1a8); }
 .aula-cartao > b { font-size: 0.93rem; font-weight: 650; line-height: 1.4; }
 .aula-cartao > span { font-size: 0.88rem; line-height: 1.55; color: var(--nova-muted, #9caac3); }
-.aula-cartao > small { font-size: 0.75rem; color: var(--nova-muted, #9caac3); opacity: 0.65; }
+.aula-cartao > small { font-size: 0.78rem; color: var(--nova-muted, #9caac3); opacity: 0.85; }
 
 /* --- links --- */
 .aula-links { display: grid; gap: 0.5rem; margin: 0; padding: 0; list-style: none; }
@@ -411,7 +411,7 @@
 .pratica-alternativa.correta > svg { color: var(--nova-mint, #7ee1a8); }
 .pratica-alternativa.escolhida-errada { border-color: #ef6b6b; background: rgba(239, 107, 107, 0.1); }
 .pratica-alternativa.escolhida-errada > svg { color: #ef6b6b; }
-.pratica-alternativa.apagada { opacity: 0.5; }
+.pratica-alternativa.apagada { opacity: 0.62; }
 .pratica-explicacao {
   margin-top: 0.7rem;
   padding: 0.6rem 0.8rem;

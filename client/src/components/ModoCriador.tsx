@@ -27,6 +27,7 @@ export function InterruptorModoCriador({ idioma = "pt" }: { idioma?: "pt" | "en"
         type="button"
         role="switch"
         aria-checked={ligado}
+        aria-label={pt ? "Modo Criador — explorar tudo" : "Creator Mode — explore everything"}
         className={ligado ? "on" : ""}
         onClick={() => definirModoCriador(!ligado)}
       >
