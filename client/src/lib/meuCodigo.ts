@@ -19,6 +19,7 @@ import {
 } from "@shared/codigoArquivos";
 import type { AreaId } from "./areas";
 import { MODO_INDEPENDENTE } from "./runtimeMode";
+import { lerZip } from "./lerZip";
 
 export type Gravidade = "erro" | "risco" | "melhoria";
 
@@ -199,6 +200,15 @@ export async function carregarArquivosDoNavegador(arquivos: File[]): Promise<Pro
   let ignorados = 0;
   const candidatos: Array<{ caminho: string; conteudo: string }> = [];
   for (const arquivo of arquivos) {
+    // Um .zip é uma pasta inteira empacotada: abre aqui no aparelho, com as
+    // mesmas travas (segredo nem é descomprimido).
+    if (/\.zip$/i.test(arquivo.name)) {
+      const doZip = await lerZip(arquivo);
+      candidatos.push(...doZip.candidatos);
+      segredos.push(...doZip.segredos);
+      ignorados += doZip.ignorados;
+      continue;
+    }
     const caminho = todosNaMesma ? caminhoDe(arquivo).slice(primeiraPasta!.length + 1) : caminhoDe(arquivo);
     const decisao = vaiLer(caminho, arquivo.size);
     if (decisao === "segredo") { segredos.push(caminho); continue; }
@@ -208,7 +218,10 @@ export async function carregarArquivosDoNavegador(arquivos: File[]): Promise<Pro
   if (!candidatos.length) {
     throw new Error(segredos.length ? "Só vieram arquivos de senha ou chave — e esses não são lidos." : "Nenhum desses arquivos parece código.");
   }
-  const nome = todosNaMesma ? primeiraPasta! : candidatos.length === 1 ? candidatos[0]!.caminho : `${candidatos.length} arquivos`;
+  const zipUnico = arquivos.length === 1 && /\.zip$/i.test(arquivos[0]!.name)
+    ? arquivos[0]!.name.replace(/\.zip$/i, "")
+    : null;
+  const nome = zipUnico ?? (todosNaMesma ? primeiraPasta! : candidatos.length === 1 ? candidatos[0]!.caminho : `${candidatos.length} arquivos`);
   return montarProjeto({ tipo: "arquivos", nome }, candidatos, { omitidos: ignorados, segredosPulados: segredos });
 }
 
